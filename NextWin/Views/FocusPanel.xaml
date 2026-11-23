@@ -1,0 +1,342 @@
+<UserControl x:Class="NextWin.Views.FocusPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:inf="clr-namespace:NextWin.Infrastructure"
+             xmlns:c="clr-namespace:NextWin.Controls"
+             xmlns:v="clr-namespace:NextWin.Views">
+    <!-- Right side: idle invitation, "now running" focus card, completion moment; the terminal slides in on demand. -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+        <inf:InverseBoolVisConverter x:Key="InvVis" />
+        <inf:UpperConverter x:Key="Upper" />
+
+        <Style x:Key="FocusDot" TargetType="Ellipse">
+            <Setter Property="Width" Value="8" />
+            <Setter Property="Height" Value="8" />
+            <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Opacity" Value="0.7" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                    <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard x:Name="DotPulse">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.25" Duration="0:0:0.8"
+                                                 AutoReverse="True" RepeatBehavior="Forever" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="DotPulse" /></DataTrigger.ExitActions>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="Satellite" TargetType="Border">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Background" Value="{DynamicResource PopupBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <Style x:Key="StatTile" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource TileBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PanelBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Margin" Value="5,0" />
+            <Setter Property="MinWidth" Value="96" />
+        </Style>
+        <Style x:Key="StatNum" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <c:GlowCard Style="{StaticResource Panel}" SpotRadius="360" SpotColor="{DynamicResource SpotColor}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <DockPanel Margin="22,14,14,0" Height="34">
+                <ToggleButton DockPanel.Dock="Right" Style="{StaticResource PillToggle}" IsChecked="{Binding ShowDetails}"
+                              AutomationProperties.Name="{Binding [Details], Source={x:Static inf:Loc.Instance}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE756;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,7,0" />
+                        <TextBlock Text="{Binding [Details], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ToggleButton>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Style="{StaticResource FocusDot}" Margin="0,0,9,0" />
+                    <TextBlock Style="{StaticResource Eyebrow}"
+                               Text="{Binding FocusLabel, Converter={StaticResource Upper}}" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Body -->
+            <Grid Grid.Row="1" x:Name="BodyHost" Margin="24,4,24,4">
+                <Viewbox StretchDirection="DownOnly" Stretch="Uniform" VerticalAlignment="Center">
+                    <Grid Width="{Binding ActualWidth, ElementName=BodyHost}">
+
+                        <!-- Idle: invitation -->
+                        <StackPanel x:Name="IdleView" VerticalAlignment="Center"
+                                    Visibility="{Binding IsIdle, Converter={StaticResource BoolVis}}">
+                            <Canvas x:Name="Illus" Width="220" Height="150" HorizontalAlignment="Center" Margin="0,0,0,10">
+                                <Canvas.Triggers>
+                                    <EventTrigger RoutedEvent="Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="DashRing" Storyboard.TargetProperty="RenderTransform.Angle"
+                                                                 From="0" To="360" Duration="0:1:0" RepeatBehavior="Forever" />
+                                                <DoubleAnimation Storyboard.TargetName="Sat1" Storyboard.TargetProperty="RenderTransform.Y"
+                                                                 From="0" To="-6" Duration="0:0:2.6" AutoReverse="True" RepeatBehavior="Forever">
+                                                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                                <DoubleAnimation Storyboard.TargetName="Sat2" Storyboard.TargetProperty="RenderTransform.Y"
+                                                                 From="-5" To="2" Duration="0:0:3.1" AutoReverse="True" RepeatBehavior="Forever">
+                                                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                                <DoubleAnimation Storyboard.TargetName="Sat3" Storyboard.TargetProperty="RenderTransform.Y"
+                                                                 From="2" To="-5" Duration="0:0:2.2" AutoReverse="True" RepeatBehavior="Forever">
+                                                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Canvas.Triggers>
+                                <Ellipse Canvas.Left="30" Canvas.Top="-5" Width="160" Height="160">
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="#447C5CFF" Offset="0" />
+                                            <GradientStop Color="#002EC5FF" Offset="1" />
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <Ellipse x:Name="DashRing" Canvas.Left="44" Canvas.Top="9" Width="132" Height="132"
+                                         Stroke="{DynamicResource AccentBorderBrush}" StrokeThickness="1.4" StrokeDashArray="0.5 5"
+                                         StrokeDashCap="Round" RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform><RotateTransform /></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Ellipse Canvas.Left="62" Canvas.Top="27" Width="96" Height="96" Stroke="{DynamicResource BorderBrush}"
+                                         StrokeThickness="1" Fill="{DynamicResource TileBrush}" />
+                                <Border Canvas.Left="80" Canvas.Top="45" Width="60" Height="60" CornerRadius="19" Background="{DynamicResource AccentGradient}" Opacity="0.7">
+                                    <Border.Effect><BlurEffect Radius="18" /></Border.Effect>
+                                    <Border.CacheMode><BitmapCache /></Border.CacheMode>
+                                </Border>
+                                <Border Canvas.Left="80" Canvas.Top="45" Width="60" Height="60" CornerRadius="19" Background="{DynamicResource AccentGradient}">
+                                    <TextBlock Text="&#xE90F;" Style="{StaticResource Glyph}" FontSize="26" Foreground="White" />
+                                </Border>
+                                <Border x:Name="Sat1" Style="{StaticResource Satellite}" Canvas.Left="36" Canvas.Top="18">
+                                    <Border.RenderTransform><TranslateTransform /></Border.RenderTransform>
+                                    <TextBlock Text="&#xEA18;" Style="{StaticResource Glyph}" FontSize="13" Foreground="{DynamicResource AccentBrush}" />
+                                </Border>
+                                <Border x:Name="Sat2" Style="{StaticResource Satellite}" Canvas.Left="160" Canvas.Top="30">
+                                    <Border.RenderTransform><TranslateTransform /></Border.RenderTransform>
+                                    <TextBlock Text="&#xE895;" Style="{StaticResource Glyph}" FontSize="13" Foreground="{DynamicResource Accent2Brush}" />
+                                </Border>
+                                <Border x:Name="Sat3" Style="{StaticResource Satellite}" Canvas.Left="150" Canvas.Top="104">
+                                    <Border.RenderTransform><TranslateTransform /></Border.RenderTransform>
+                                    <TextBlock Text="&#xEDA2;" Style="{StaticResource Glyph}" FontSize="13" Foreground="{DynamicResource AccentBrush}" />
+                                </Border>
+                            </Canvas>
+                            <TextBlock Text="{Binding [IdleTitle], Source={x:Static inf:Loc.Instance}}" HorizontalAlignment="Center"
+                                       FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding [IdleBody], Source={x:Static inf:Loc.Instance}}" HorizontalAlignment="Center"
+                                       TextAlignment="Center" TextWrapping="Wrap" MaxWidth="380" FontSize="13" LineHeight="19"
+                                       Foreground="{DynamicResource DimBrush}" Margin="0,6,0,0" />
+                            <TextBlock Text="{Binding PlanText}" HorizontalAlignment="Center" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}" Margin="0,18,0,10" />
+                            <ItemsControl ItemsSource="{Binding PlannedTasks}" HorizontalAlignment="Center" MaxWidth="520">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource TileBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                                CornerRadius="13" Padding="9,4,11,5" Margin="3">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Icon}" Style="{StaticResource Glyph}" FontSize="11"
+                                                           Foreground="{DynamicResource AccentBrush}" Margin="0,1,7,0" />
+                                                <TextBlock Text="{Binding Title}" FontSize="12" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Running: focus card -->
+                        <StackPanel x:Name="RunView" VerticalAlignment="Center" DataContext="{Binding CurrentTask}"
+                                    Visibility="{Binding DataContext.IsRunning, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolVis}}">
+                            <Grid Width="112" Height="112" HorizontalAlignment="Center">
+                                <Grid.Triggers>
+                                    <EventTrigger RoutedEvent="Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="RunOrbit" Storyboard.TargetProperty="RenderTransform.Angle"
+                                                                 From="0" To="360" Duration="0:0:2.4" RepeatBehavior="Forever" />
+                                                <DoubleAnimation Storyboard.TargetName="RunHalo" Storyboard.TargetProperty="Opacity"
+                                                                 From="0.35" To="0.8" Duration="0:0:1.4" AutoReverse="True" RepeatBehavior="Forever">
+                                                    <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Grid.Triggers>
+                                <Border x:Name="RunHalo" Width="76" Height="76" CornerRadius="24" Background="{DynamicResource AccentGradient}" Opacity="0.5">
+                                    <Border.Effect><BlurEffect Radius="26" /></Border.Effect>
+                                    <Border.CacheMode><BitmapCache /></Border.CacheMode>
+                                </Border>
+                                <Ellipse Width="108" Height="108" Stroke="{DynamicResource TrackBrush}" StrokeThickness="1.5" />
+                                <Grid x:Name="RunOrbit" Width="108" Height="108" RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform><RotateTransform /></Grid.RenderTransform>
+                                    <Path Data="M 54,0.75 A 53.25,53.25 0 0 1 107.25,54" Stroke="{DynamicResource Accent2Brush}" StrokeThickness="2.5"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <Ellipse Width="7" Height="7" Fill="White" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-2.5,0" />
+                                </Grid>
+                                <Border Width="72" Height="72" CornerRadius="23" Background="{DynamicResource AccentGradient}">
+                                    <TextBlock Text="{Binding Icon}" Style="{StaticResource Glyph}" FontSize="30" Foreground="White" />
+                                </Border>
+                            </Grid>
+                            <TextBlock HorizontalAlignment="Center" Margin="0,18,0,0" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       Text="{Binding DataContext.StepText, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Upper}}" />
+                            <TextBlock Text="{Binding Title}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                                       FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" Margin="0,4,0,0" />
+
+                            <Grid Height="76" Margin="0,6,0,0">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            Visibility="{Binding HasProgress, Converter={StaticResource BoolVis}}">
+                                    <TextBlock Text="%" FontFamily="{StaticResource DisplayFont}" FontSize="30" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource DimBrush}" VerticalAlignment="Bottom" Margin="0,0,4,12"
+                                               Visibility="{Binding DataContext.PercentFirst, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolVis}}" />
+                                    <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="64" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentGradientH}"
+                                               Text="{Binding Value, ElementName=PctBar, StringFormat={}{0:0}}" />
+                                    <TextBlock Text="%" FontFamily="{StaticResource DisplayFont}" FontSize="30" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource DimBrush}" VerticalAlignment="Bottom" Margin="4,0,0,12"
+                                               Visibility="{Binding DataContext.PercentFirst, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InvVis}}" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding [Working], Source={x:Static inf:Loc.Instance}}" FontSize="16"
+                                           Foreground="{DynamicResource DimBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="{Binding HasProgress, Converter={StaticResource InvVis}}" />
+                            </Grid>
+                            <Grid MaxWidth="360" Margin="0,2,0,0">
+                                <c:SmoothBar x:Name="PctBar" Style="{StaticResource SlimBar}" Height="6" Target="{Binding ProgressValue}"
+                                             Visibility="{Binding HasProgress, Converter={StaticResource BoolVis}}" />
+                                <Border Style="{StaticResource ShimmerBar}" Height="6"
+                                        Visibility="{Binding HasProgress, Converter={StaticResource InvVis}}" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                                <TextBlock Text="&#xE916;" Style="{StaticResource Glyph}" FontSize="12" Foreground="{DynamicResource DimBrush}" Margin="0,0,6,0" />
+                                <TextBlock FontSize="12.5" Foreground="{DynamicResource DimBrush}"
+                                           Text="{Binding DataContext.ElapsedText, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            </StackPanel>
+                            <Border Background="{DynamicResource TileBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                    CornerRadius="10" Padding="12,8" Margin="0,18,0,0" MaxWidth="520">
+                                <DockPanel>
+                                    <TextBlock Text="›" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="{DynamicResource AccentBrush}"
+                                               Margin="0,0,8,0" />
+                                    <TextBlock FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{DynamicResource DimBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="{Binding DataContext.LatestLine, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Done: celebration -->
+                        <StackPanel x:Name="DoneView" VerticalAlignment="Center"
+                                    Visibility="{Binding ShowSummary, Converter={StaticResource BoolVis}}">
+                            <Grid x:Name="Badge" Width="120" Height="120" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform>
+                                <Ellipse x:Name="BadgeGlow" Width="88" Height="88" Fill="{DynamicResource SuccessGradient}" Opacity="0.55">
+                                    <Ellipse.Effect><BlurEffect Radius="28" /></Ellipse.Effect>
+                                    <Ellipse.CacheMode><BitmapCache /></Ellipse.CacheMode>
+                                </Ellipse>
+                                <Ellipse x:Name="Ripple" Width="88" Height="88" StrokeThickness="2" Stroke="{DynamicResource SuccessBrush}"
+                                         Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform><ScaleTransform /></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Ellipse x:Name="Disc" Width="88" Height="88" Fill="{DynamicResource SuccessGradient}" />
+                                <Path x:Name="BigCheck" Data="M 42,61 L 54,72 L 78,48" Stroke="White" StrokeThickness="6"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      StrokeDashArray="9 9" StrokeDashOffset="0" />
+                                <Path x:Name="BigBang" Data="M 60,38 L 60,63" Stroke="White" StrokeThickness="6"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeDashArray="5 5" StrokeDashOffset="0"
+                                      Visibility="Collapsed" />
+                                <Ellipse x:Name="BigDot" Width="7" Height="7" Fill="White" Margin="0,40,0,0" Visibility="Collapsed" />
+                            </Grid>
+                            <TextBlock Text="{Binding Headline}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                                       FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Margin="0,14,0,0" />
+                            <TextBlock Text="{Binding SummaryDurationText}" HorizontalAlignment="Center" FontSize="13"
+                                       Foreground="{DynamicResource DimBrush}" Margin="0,4,0,0" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+                                <Border Style="{StaticResource StatTile}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource StatNum}" Text="{Binding SumOk}" Foreground="{DynamicResource SuccessBrush}" />
+                                        <TextBlock Style="{StaticResource StatLabel}" Text="{Binding [SumOk], Source={x:Static inf:Loc.Instance}}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource StatTile}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource StatNum}" Text="{Binding SumBad}" Foreground="{DynamicResource ErrorBrush}" />
+                                        <TextBlock Style="{StaticResource StatLabel}" Text="{Binding [SumFail], Source={x:Static inf:Loc.Instance}}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource StatTile}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource StatNum}" Text="{Binding SumSkipped}" Foreground="{DynamicResource DimBrush}" />
+                                        <TextBlock Style="{StaticResource StatLabel}" Text="{Binding [SumSkip], Source={x:Static inf:Loc.Instance}}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <Button HorizontalAlignment="Center" Margin="0,20,0,0" Padding="30,8" MinWidth="120"
+                                    Content="{Binding [Done], Source={x:Static inf:Loc.Instance}}"
+                                    Command="{Binding DismissSummaryCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Viewbox>
+                <c:ParticleBurst x:Name="Burst" />
+            </Grid>
+
+            <!-- Footer: report folder -->
+            <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}" Padding="22,10,14,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="14" Foreground="{DynamicResource AccentBrush}" Margin="0,0,10,0" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource DimBrush}"
+                               Text="{Binding [ReportFolder], Source={x:Static inf:Loc.Instance}}" Margin="0,0,10,0" />
+                    <TextBlock Grid.Column="2" VerticalAlignment="Center" FontSize="12" Text="{Binding ReportDir}"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding ReportDir}" />
+                    <Button Grid.Column="3" Style="{StaticResource ToolButton}" Padding="10,5" Margin="10,0,0,0" FontSize="12"
+                            Foreground="{DynamicResource AccentBrush}"
+                            Content="{Binding [ChooseFolder], Source={x:Static inf:Loc.Instance}}"
+                            Command="{Binding ChooseReportDirCommand}" />
+                </Grid>
+            </Border>
+
+            <!-- Terminal (slides in over body + footer) -->
+            <v:OutputPane x:Name="Term" Grid.Row="1" Grid.RowSpan="2" Margin="12,6,12,12" Opacity="0" IsHitTestVisible="False" IsEnabled="False">
+                <v:OutputPane.RenderTransform><TranslateTransform /></v:OutputPane.RenderTransform>
+            </v:OutputPane>
+        </Grid>
+    </c:GlowCard>
+</UserControl>

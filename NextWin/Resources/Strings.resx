@@ -1,0 +1,121 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="Tools" xml:space="preserve"><value>Tools</value></data>
+  <data name="UserAccounts" xml:space="preserve"><value>User accounts</value></data>
+  <data name="OpenLogFolder" xml:space="preserve"><value>Open log folder</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="AdminBanner" xml:space="preserve"><value>Not running as administrator — repair tasks will fail.</value></data>
+  <data name="RunSelected" xml:space="preserve"><value>Start maintenance</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Output" xml:space="preserve"><value>Live output</value></data>
+  <data name="ReportFolder" xml:space="preserve"><value>Report folder</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Change…</value></data>
+  <data name="RestartRequired" xml:space="preserve"><value>restart required</value></data>
+  <data name="Status_Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Status_Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Status_Succeeded" xml:space="preserve"><value>Succeeded</value></data>
+  <data name="Status_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Status_Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="Status_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Cat_Safety" xml:space="preserve"><value>SAFETY</value></data>
+  <data name="Cat_Update" xml:space="preserve"><value>UPDATES</value></data>
+  <data name="Cat_Repair" xml:space="preserve"><value>REPAIR</value></data>
+  <data name="Cat_Disk" xml:space="preserve"><value>DISK</value></data>
+  <data name="Cat_Diagnostics" xml:space="preserve"><value>DIAGNOSTICS</value></data>
+  <data name="Cat_Advanced" xml:space="preserve"><value>ADVANCED</value></data>
+  <data name="StatusReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="StatusRunning" xml:space="preserve"><value>Running: {0} ({1}/{2})</value></data>
+  <data name="StatusDone" xml:space="preserve"><value>Done: {0} succeeded, {1} failed, {2} skipped</value></data>
+  <data name="StatusCancelled" xml:space="preserve"><value>Cancelled: {0} succeeded, {1} failed, {2} skipped</value></data>
+  <data name="NoTasksSelected" xml:space="preserve"><value>No tasks selected.</value></data>
+  <data name="CloseWhileRunningMsg" xml:space="preserve"><value>Tasks are still running. If you close nextwin, the running task will be stopped and the remaining tasks will not run.
+
+Stop and close?</value></data>
+  <data name="ExitCodeLine" xml:space="preserve"><value>Exit code: {0}</value></data>
+  <data name="ReportSaved" xml:space="preserve"><value>Report saved: {0}</value></data>
+  <data name="StepSkipped" xml:space="preserve"><value>(not applicable on this machine, skipped)</value></data>
+  <data name="RestorePointFailedMsg" xml:space="preserve"><value>The restore point could not be created. Windows allows one per 24 hours and System Protection must be turned on.
+
+Continue with the remaining tasks anyway?</value></data>
+  <data name="RebootTitle" xml:space="preserve"><value>Restart required</value></data>
+  <data name="RebootPrompt" xml:space="preserve"><value>A completed task needs a restart to finish. Restart now?</value></data>
+  <data name="Unavail_winget" xml:space="preserve"><value>winget (App Installer) was not found on this PC.</value></data>
+  <data name="GetAppInstaller" xml:space="preserve"><value>Get App Installer</value></data>
+
+  <data name="Task_restorepoint_Title" xml:space="preserve"><value>Create restore point</value></data>
+  <data name="Task_restorepoint_Desc" xml:space="preserve"><value>Created first so changes can be rolled back. Windows allows one per 24 hours and System Protection must be on.</value></data>
+  <data name="Task_winget_Title" xml:space="preserve"><value>Update apps (winget)</value></data>
+  <data name="Task_winget_Desc" xml:space="preserve"><value>Silently upgrades all installed apps, including ones with unknown versions.</value></data>
+  <data name="Task_dism_Title" xml:space="preserve"><value>Repair system image (DISM)</value></data>
+  <data name="Task_dism_Desc" xml:space="preserve"><value>Restores the Windows component store. Needs internet and runs before SFC.</value></data>
+  <data name="Task_sfc_Title" xml:space="preserve"><value>Scan system files (SFC)</value></data>
+  <data name="Task_sfc_Desc" xml:space="preserve"><value>Checks protected system files and repairs corrupted ones.</value></data>
+  <data name="Task_chkdskscan_Title" xml:space="preserve"><value>Check disk C: (online scan)</value></data>
+  <data name="Task_chkdskscan_Desc" xml:space="preserve"><value>Scans the volume while Windows is running. No restart needed.</value></data>
+  <data name="Task_chkdskfix_Title" xml:space="preserve"><value>Repair disk C: (offline)</value></data>
+  <data name="Task_chkdskfix_Desc" xml:space="preserve"><value>Schedules an offline scan and fix that completes at the next restart.</value></data>
+  <data name="Task_report_Title" xml:space="preserve"><value>System report</value></data>
+  <data name="Task_report_Desc" xml:space="preserve"><value>Collects system info, network configuration and open connections, plus a battery report if a battery exists. Saved to the report folder.</value></data>
+  <data name="Task_wsl_Title" xml:space="preserve"><value>Shut down WSL</value></data>
+  <data name="Task_wsl_Desc" xml:space="preserve"><value>Stops the WSL virtual machine. Running distros will be closed.</value></data>
+  <data name="Task_memoryusage_Title" xml:space="preserve"><value>Increase NTFS memory usage</value></data>
+  <data name="Task_memoryusage_Desc" xml:space="preserve"><value>Permanent NTFS setting: more paged pool for the file system cache.</value></data>
+  <data name="Task_winsat_Title" xml:space="preserve"><value>Run WinSAT benchmark</value></data>
+  <data name="Task_winsat_Desc" xml:space="preserve"><value>Benchmark only; it does not repair anything.</value></data>
+  <data name="HealthWindows" xml:space="preserve"><value>Windows</value></data>
+  <data name="HealthDisk" xml:space="preserve"><value>C: drive</value></data>
+  <data name="HealthMemory" xml:space="preserve"><value>Memory</value></data>
+  <data name="HealthLast" xml:space="preserve"><value>Last tune-up</value></data>
+  <data name="DiskFree" xml:space="preserve"><value>{0} GB free of {1} GB</value></data>
+  <data name="MemTotal" xml:space="preserve"><value>{0} GB installed</value></data>
+  <data name="MemUsed" xml:space="preserve"><value>{0}% in use</value></data>
+  <data name="Never" xml:space="preserve"><value>Never</value></data>
+  <data name="JustNow" xml:space="preserve"><value>Just now</value></data>
+  <data name="MinutesAgo" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="HoursAgo" xml:space="preserve"><value>{0} hours ago</value></data>
+  <data name="DaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="ProgressText" xml:space="preserve"><value>{0} / {1} tasks</value></data>
+  <data name="Duration" xml:space="preserve"><value>Duration: {0}</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="BuildLabel" xml:space="preserve"><value>Build {0}</value></data>
+  <data name="Percent" xml:space="preserve"><value>{0}%</value></data>
+  <data name="HealthScore" xml:space="preserve"><value>Health score</value></data>
+  <data name="VerdictExcellent" xml:space="preserve"><value>Excellent</value></data>
+  <data name="VerdictGood" xml:space="preserve"><value>Good</value></data>
+  <data name="VerdictCare" xml:space="preserve"><value>Needs a tune-up</value></data>
+  <data name="DiskFreeBig" xml:space="preserve"><value>{0} GB free</value></data>
+  <data name="DiskOf" xml:space="preserve"><value>of {0} GB</value></data>
+  <data name="LastMaintHint" xml:space="preserve"><value>Monthly is ideal</value></data>
+  <data name="UnderAMinute" xml:space="preserve"><value>under a minute</value></data>
+  <data name="AboutMinutes" xml:space="preserve"><value>about {0} min</value></data>
+  <data name="PlanLine" xml:space="preserve"><value>{0} tasks selected  ·  {1}</value></data>
+  <data name="PlanEmpty" xml:space="preserve"><value>Pick at least one task to begin</value></data>
+  <data name="HeadlineIdle" xml:space="preserve"><value>Your PC is ready for a tune-up</value></data>
+  <data name="HeadlineRunning" xml:space="preserve"><value>Tune-up in progress…</value></data>
+  <data name="HeadlineDone" xml:space="preserve"><value>Tune-up complete</value></data>
+  <data name="HeadlineDoneWarn" xml:space="preserve"><value>Done — a few steps need a look</value></data>
+  <data name="HeadlineCancelled" xml:space="preserve"><value>Tune-up cancelled</value></data>
+  <data name="SubtitleRunning" xml:space="preserve"><value>{0} of {1} tasks done  ·  {2}</value></data>
+  <data name="FocusNow" xml:space="preserve"><value>Now running</value></data>
+  <data name="FocusNext" xml:space="preserve"><value>Up next</value></data>
+  <data name="FocusSummary" xml:space="preserve"><value>Summary</value></data>
+  <data name="Elapsed" xml:space="preserve"><value>Elapsed {0}</value></data>
+  <data name="StepOf" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Plan" xml:space="preserve"><value>Maintenance plan</value></data>
+  <data name="IdleTitle" xml:space="preserve"><value>Ready when you are</value></data>
+  <data name="IdleBody" xml:space="preserve"><value>Your selected steps run one after another, safely. Follow everything live right here.</value></data>
+  <data name="Working" xml:space="preserve"><value>Working…</value></data>
+  <data name="SumOk" xml:space="preserve"><value>succeeded</value></data>
+  <data name="SumFail" xml:space="preserve"><value>failed</value></data>
+  <data name="SumSkip" xml:space="preserve"><value>skipped</value></data>
+  <data name="Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Back" xml:space="preserve"><value>Back to focus view</value></data>
+</root>

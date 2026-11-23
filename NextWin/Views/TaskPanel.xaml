@@ -1,0 +1,351 @@
+<UserControl x:Class="NextWin.Views.TaskPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:inf="clr-namespace:NextWin.Infrastructure"
+             xmlns:m="clr-namespace:NextWin.Models"
+             xmlns:c="clr-namespace:NextWin.Controls">
+    <!-- Maintenance plan as a vertical pipeline: nodes on a rail, the run lights the rail as it advances. -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+        <inf:InverseBoolVisConverter x:Key="InvVis" />
+        <inf:UpperConverter x:Key="Upper" />
+
+        <Style x:Key="Rail" TargetType="Rectangle">
+            <Setter Property="Width" Value="2" />
+            <Setter Property="RadiusX" Value="1" />
+            <Setter Property="RadiusY" Value="1" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Fill" Value="{DynamicResource TrackBrush}" />
+        </Style>
+
+        <!-- A bright band that glides down a connector (toward the running step). -->
+        <LinearGradientBrush x:Key="FlowBrush" StartPoint="0,0" EndPoint="0,1">
+            <LinearGradientBrush.RelativeTransform><TranslateTransform Y="-1" /></LinearGradientBrush.RelativeTransform>
+            <GradientStop Color="#002EC5FF" Offset="0.2" />
+            <GradientStop Color="#FFE8FBFF" Offset="0.5" />
+            <GradientStop Color="#002EC5FF" Offset="0.8" />
+        </LinearGradientBrush>
+
+        <DataTemplate DataType="{x:Type m:MaintenanceTask}">
+            <StackPanel>
+                <!-- Section label (first task of a category) -->
+                <Grid Visibility="{Binding ShowCategory, Converter={StaticResource BoolVis}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="32" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Grid x:Name="HeadRail">
+                        <Rectangle Style="{StaticResource Rail}" />
+                        <Rectangle x:Name="HeadLit" Style="{StaticResource Rail}" Fill="{DynamicResource AccentGradient}" Opacity="0" />
+                    </Grid>
+                    <TextBlock Grid.Column="1" Text="{Binding CategoryName}" FontSize="10.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource FaintBrush}" Margin="20,10,0,0" />
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="32" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+
+                    <!-- Rail + node -->
+                    <Grid x:Name="RailCol">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="11" /><RowDefinition Height="28" /><RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid x:Name="TopSeg" Grid.Row="0">
+                            <Rectangle Style="{StaticResource Rail}" />
+                            <Rectangle x:Name="TopLit" Style="{StaticResource Rail}" Fill="{DynamicResource AccentGradient}" Opacity="0" />
+                        </Grid>
+                        <Grid x:Name="BotSeg" Grid.Row="2" Margin="0,0,0,0">
+                            <Rectangle Style="{StaticResource Rail}" />
+                            <Rectangle x:Name="BotLit" Style="{StaticResource Rail}" Fill="{DynamicResource AccentGradient}" Opacity="0" />
+                            <Rectangle x:Name="BotFlow" Style="{StaticResource Rail}" Width="3" Fill="{StaticResource FlowBrush}" Opacity="0" />
+                        </Grid>
+
+                        <Grid Grid.Row="1" Width="28" Height="28">
+                            <Ellipse x:Name="Halo" Fill="{DynamicResource AccentGradient}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform><ScaleTransform /></Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse x:Name="Node" Fill="{DynamicResource PopupBgBrush}" Stroke="{DynamicResource AccentBorderBrush}" StrokeThickness="1.5" />
+                            <TextBlock x:Name="NodeIcon" Text="{Binding Icon}" Style="{StaticResource Glyph}" FontSize="12"
+                                       Foreground="{DynamicResource AccentBrush}" />
+                            <Path x:Name="Check" Data="M 8.5,14.5 L 12.5,18.5 L 19.5,10" Stroke="White" StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  StrokeDashArray="8 8" StrokeDashOffset="8" Visibility="Collapsed" />
+                            <Path x:Name="Cross" Data="M 10,10 L 18,18 M 18,10 L 10,18" Stroke="White" StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeDashArray="6 6" StrokeDashOffset="6"
+                                  Visibility="Collapsed" />
+                            <Path x:Name="Dash" Data="M 9.5,14 L 18.5,14" Stroke="{DynamicResource DimBrush}" StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed" />
+                            <Grid x:Name="Orbit" Margin="-4" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform><RotateTransform /></Grid.RenderTransform>
+                                <Path Data="M 18,0 A 18,18 0 0 1 36,18" Stroke="{DynamicResource Accent2Brush}" StrokeThickness="2"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            </Grid>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Step card -->
+                    <Border x:Name="Card" Grid.Column="1" CornerRadius="12" Margin="8,2,0,2" BorderThickness="1"
+                            BorderBrush="Transparent" Background="Transparent">
+                        <Grid>
+                            <Border x:Name="Hv" CornerRadius="12" Background="{DynamicResource SurfaceHoverBrush}" Opacity="0" Margin="-1" />
+                            <Grid x:Name="Content" Margin="12,9,12,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock x:Name="TitleText" Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="Desc" Text="{Binding Description}" TextTrimming="CharacterEllipsis" FontSize="12" ToolTip="{Binding Description}"
+                                               Foreground="{DynamicResource DimBrush}" Margin="0,2,0,0" />
+                                    <TextBlock Text="{Binding UnavailableReason}" TextWrapping="Wrap" FontSize="12"
+                                               Foreground="{DynamicResource WarnBrush}" Margin="0,5,0,0"
+                                               Visibility="{Binding ShowUnavailable, Converter={StaticResource BoolVis}}" />
+                                    <Button Content="{Binding LinkLabel}" Style="{StaticResource LinkButton}"
+                                            HorizontalAlignment="Left" Margin="0,6,0,0"
+                                            Command="{Binding DataContext.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding LinkUri}"
+                                            Visibility="{Binding HasLink, Converter={StaticResource BoolVis}}" />
+                                    <Border Background="{DynamicResource WarnBgBrush}" CornerRadius="9" Padding="8,2" Margin="0,6,0,0"
+                                            HorizontalAlignment="Left"
+                                            Visibility="{Binding RequiresReboot, Converter={StaticResource BoolVis}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE777;" Style="{StaticResource Glyph}" FontSize="10"
+                                                       Foreground="{DynamicResource WarnBrush}" Margin="0,0,5,0" />
+                                            <TextBlock Text="{Binding [RestartRequired], Source={x:Static inf:Loc.Instance}}"
+                                                       FontSize="11" Foreground="{DynamicResource WarnBrush}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <StackPanel x:Name="StatusRow" Orientation="Horizontal" Margin="0,6,0,0" Visibility="Collapsed">
+                                        <TextBlock x:Name="StatusLine" Text="{Binding StatusText}" FontSize="11.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding ProgressText}" FontSize="11.5" Margin="8,0,0,0"
+                                                   Foreground="{DynamicResource DimBrush}"
+                                                   Visibility="{Binding HasProgress, Converter={StaticResource BoolVis}}" />
+                                    </StackPanel>
+                                    <Grid x:Name="Bar" Margin="0,8,0,2" Visibility="Collapsed">
+                                        <c:SmoothBar Style="{StaticResource SlimBar}" Height="4" Target="{Binding ProgressValue}"
+                                                     Visibility="{Binding HasProgress, Converter={StaticResource BoolVis}}" />
+                                        <Border Style="{StaticResource ShimmerBar}" Height="4"
+                                                Visibility="{Binding HasProgress, Converter={StaticResource InvVis}}" />
+                                    </Grid>
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Top" Margin="12,0,0,0"
+                                          AutomationProperties.AutomationId="{Binding Id, StringFormat=task_{0}}"
+                                          AutomationProperties.Name="{Binding Title}"
+                                          IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanToggle}" Content="{Binding Title}" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="Card" Property="IsMouseOver" Value="True">
+                    <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource HoverIn}" /></Trigger.EnterActions>
+                    <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource HoverOut}" /></Trigger.ExitActions>
+                </Trigger>
+                <DataTrigger Binding="{Binding IsFirstStep}" Value="True">
+                    <Setter TargetName="TopSeg" Property="Visibility" Value="Hidden" />
+                    <Setter TargetName="HeadRail" Property="Visibility" Value="Hidden" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsLastStep}" Value="True">
+                    <Setter TargetName="BotSeg" Property="Visibility" Value="Hidden" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TopLit}" Value="True">
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="TopLit" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.3" />
+                                <DoubleAnimation Storyboard.TargetName="HeadLit" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.3" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="TopLit" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3" />
+                                <DoubleAnimation Storyboard.TargetName="HeadLit" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.ExitActions>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsPassed}" Value="True">
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="BotLit" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.45" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="BotLit" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.ExitActions>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsFeeding}" Value="True">
+                    <Setter TargetName="BotFlow" Property="Opacity" Value="1" />
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard x:Name="Flow">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="BotFlow"
+                                                 Storyboard.TargetProperty="(Shape.Fill).(Brush.RelativeTransform).(TranslateTransform.Y)"
+                                                 From="-1" To="1" Duration="0:0:1.1" RepeatBehavior="Forever" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="Flow" /></DataTrigger.ExitActions>
+                </DataTrigger>
+
+                <DataTrigger Binding="{Binding IsChecked}" Value="False">
+                    <Setter TargetName="Content" Property="Opacity" Value="0.6" />
+                    <Setter TargetName="Node" Property="Stroke" Value="{DynamicResource BorderBrush}" />
+                    <Setter TargetName="NodeIcon" Property="Foreground" Value="{DynamicResource FaintBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsAvailable}" Value="False">
+                    <Setter TargetName="Content" Property="Opacity" Value="0.5" />
+                    <Setter TargetName="Node" Property="StrokeDashArray" Value="2 2" />
+                </DataTrigger>
+
+                <DataTrigger Binding="{Binding Status}" Value="Running">
+                    <Setter TargetName="Node" Property="Fill" Value="{DynamicResource AccentGradient}" />
+                    <Setter TargetName="Node" Property="Stroke" Value="Transparent" />
+                    <Setter TargetName="NodeIcon" Property="Foreground" Value="White" />
+                    <Setter TargetName="Orbit" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Card" Property="Background" Value="{DynamicResource RunningStepBrush}" />
+                    <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+                    <Setter TargetName="Content" Property="Opacity" Value="1" />
+                    <Setter TargetName="StatusRow" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="StatusLine" Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                    <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Desc" Property="TextWrapping" Value="Wrap" />
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard x:Name="Pulse">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Orbit" Storyboard.TargetProperty="RenderTransform.Angle"
+                                                 From="0" To="360" Duration="0:0:1.1" RepeatBehavior="Forever" />
+                                <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity"
+                                                 From="0.55" To="0" Duration="0:0:1.5" RepeatBehavior="Forever" />
+                                <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                                 From="1" To="2" Duration="0:0:1.5" RepeatBehavior="Forever">
+                                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                                 From="1" To="2" Duration="0:0:1.5" RepeatBehavior="Forever">
+                                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="Pulse" /></DataTrigger.ExitActions>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Succeeded">
+                    <Setter TargetName="Node" Property="Fill" Value="{DynamicResource SuccessBrush}" />
+                    <Setter TargetName="Node" Property="Stroke" Value="Transparent" />
+                    <Setter TargetName="NodeIcon" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="StatusRow" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="StatusLine" Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Check" Storyboard.TargetProperty="StrokeDashOffset"
+                                                 From="8" To="0" Duration="0:0:0.45" BeginTime="0:0:0.05">
+                                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Failed">
+                    <Setter TargetName="Node" Property="Fill" Value="{DynamicResource ErrorBrush}" />
+                    <Setter TargetName="Node" Property="Stroke" Value="Transparent" />
+                    <Setter TargetName="NodeIcon" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Cross" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="StatusRow" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="StatusLine" Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Cross" Storyboard.TargetProperty="StrokeDashOffset"
+                                                 From="6" To="0" Duration="0:0:0.4" BeginTime="0:0:0.05" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Skipped">
+                    <Setter TargetName="Node" Property="Fill" Value="{DynamicResource TrackBrush}" />
+                    <Setter TargetName="NodeIcon" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Dash" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="StatusRow" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="StatusLine" Property="Foreground" Value="{DynamicResource DimBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Cancelled">
+                    <Setter TargetName="Node" Property="Fill" Value="{DynamicResource TrackBrush}" />
+                    <Setter TargetName="NodeIcon" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Dash" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="StatusRow" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="StatusLine" Property="Foreground" Value="{DynamicResource DimBrush}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <c:GlowCard Style="{StaticResource Panel}" SpotRadius="320" SpotColor="{DynamicResource SpotColor}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <DockPanel Margin="22,18,20,6">
+                <Border DockPanel.Dock="Right" Background="{DynamicResource AccentSoftBrush}" CornerRadius="10" Padding="9,2"
+                        VerticalAlignment="Center">
+                    <TextBlock FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}">
+                        <Run Text="{Binding PlannedTasks.Count, Mode=OneWay}" /><Run Text=" / " /><Run Text="{Binding Tasks.Count, Mode=OneWay}" />
+                    </TextBlock>
+                </Border>
+                <TextBlock Style="{StaticResource Eyebrow}" VerticalAlignment="Center"
+                           Text="{Binding [Plan], Source={x:Static inf:Loc.Instance}, Converter={StaticResource Upper}}" />
+            </DockPanel>
+
+            <!-- Steps -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,6,0">
+                <ScrollViewer.OpacityMask>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00000000" Offset="0" />
+                        <GradientStop Color="#FF000000" Offset="0.03" />
+                        <GradientStop Color="#FF000000" Offset="0.94" />
+                        <GradientStop Color="#00000000" Offset="1" />
+                    </LinearGradientBrush>
+                </ScrollViewer.OpacityMask>
+                <ItemsControl x:Name="Steps" ItemsSource="{Binding TasksView}" Margin="12,2,8,14" inf:Fx.Stagger="40" inf:Fx.Enter="260" />
+            </ScrollViewer>
+
+            <!-- Action area -->
+            <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}" Padding="20,14,20,18">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding ProgressText}" FontSize="12" FontWeight="SemiBold" Margin="12,0,0,0" />
+                        <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource DimBrush}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <c:SmoothBar Style="{StaticResource SlimBar}" Height="4" Target="{Binding Progress}" Margin="0,0,0,14" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button AutomationProperties.AutomationId="runBtn" Grid.Column="0" Style="{StaticResource PrimaryButton}"
+                                AutomationProperties.Name="{Binding [RunSelected], Source={x:Static inf:Loc.Instance}}"
+                                Command="{Binding RunCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE768;" Style="{StaticResource Glyph}" FontSize="14" Margin="0,0,10,0" />
+                                <TextBlock Text="{Binding [RunSelected], Source={x:Static inf:Loc.Instance}}" />
+                            </StackPanel>
+                        </Button>
+                        <Button AutomationProperties.AutomationId="cancelBtn" Grid.Column="2" Padding="20,0" Height="48"
+                                Content="{Binding [Cancel], Source={x:Static inf:Loc.Instance}}"
+                                Command="{Binding CancelCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </c:GlowCard>
+</UserControl>

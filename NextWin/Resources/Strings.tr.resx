@@ -1,0 +1,121 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="Tools" xml:space="preserve"><value>Araçlar</value></data>
+  <data name="UserAccounts" xml:space="preserve"><value>Kullanıcı hesapları</value></data>
+  <data name="OpenLogFolder" xml:space="preserve"><value>Günlük klasörünü aç</value></data>
+  <data name="Language" xml:space="preserve"><value>Dil</value></data>
+  <data name="AdminBanner" xml:space="preserve"><value>Yönetici olarak çalışmıyor — onarım görevleri başarısız olur.</value></data>
+  <data name="RunSelected" xml:space="preserve"><value>Bakımı başlat</value></data>
+  <data name="Cancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="Copy" xml:space="preserve"><value>Kopyala</value></data>
+  <data name="Clear" xml:space="preserve"><value>Temizle</value></data>
+  <data name="Output" xml:space="preserve"><value>Canlı çıktı</value></data>
+  <data name="ReportFolder" xml:space="preserve"><value>Rapor klasörü</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Değiştir…</value></data>
+  <data name="RestartRequired" xml:space="preserve"><value>yeniden başlatma gerekir</value></data>
+  <data name="Status_Pending" xml:space="preserve"><value>Bekliyor</value></data>
+  <data name="Status_Running" xml:space="preserve"><value>Çalışıyor</value></data>
+  <data name="Status_Succeeded" xml:space="preserve"><value>Başarılı</value></data>
+  <data name="Status_Failed" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="Status_Skipped" xml:space="preserve"><value>Atlandı</value></data>
+  <data name="Status_Cancelled" xml:space="preserve"><value>İptal edildi</value></data>
+  <data name="Cat_Safety" xml:space="preserve"><value>GÜVENLİK</value></data>
+  <data name="Cat_Update" xml:space="preserve"><value>GÜNCELLEMELER</value></data>
+  <data name="Cat_Repair" xml:space="preserve"><value>ONARIM</value></data>
+  <data name="Cat_Disk" xml:space="preserve"><value>DİSK</value></data>
+  <data name="Cat_Diagnostics" xml:space="preserve"><value>TANILAMA</value></data>
+  <data name="Cat_Advanced" xml:space="preserve"><value>GELİŞMİŞ</value></data>
+  <data name="StatusReady" xml:space="preserve"><value>Hazır</value></data>
+  <data name="StatusRunning" xml:space="preserve"><value>Çalışıyor: {0} ({1}/{2})</value></data>
+  <data name="StatusDone" xml:space="preserve"><value>Bitti: {0} başarılı, {1} başarısız, {2} atlandı</value></data>
+  <data name="StatusCancelled" xml:space="preserve"><value>İptal edildi: {0} başarılı, {1} başarısız, {2} atlandı</value></data>
+  <data name="NoTasksSelected" xml:space="preserve"><value>Hiç görev seçilmedi.</value></data>
+  <data name="CloseWhileRunningMsg" xml:space="preserve"><value>Görevler hâlâ çalışıyor. nextwin'i kapatırsan çalışan görev durdurulur, kalan görevler çalışmaz.
+
+Durdurup kapatılsın mı?</value></data>
+  <data name="ExitCodeLine" xml:space="preserve"><value>Çıkış kodu: {0}</value></data>
+  <data name="ReportSaved" xml:space="preserve"><value>Rapor kaydedildi: {0}</value></data>
+  <data name="StepSkipped" xml:space="preserve"><value>(bu bilgisayarda geçerli değil, atlandı)</value></data>
+  <data name="RestorePointFailedMsg" xml:space="preserve"><value>Geri yükleme noktası oluşturulamadı. Windows 24 saatte yalnızca bir nokta oluşturur ve Sistem Koruması açık olmalıdır.
+
+Yine de kalan görevlerle devam edilsin mi?</value></data>
+  <data name="RebootTitle" xml:space="preserve"><value>Yeniden başlatma gerekli</value></data>
+  <data name="RebootPrompt" xml:space="preserve"><value>Tamamlanan bir görevin bitmesi için yeniden başlatma gerekiyor. Şimdi yeniden başlatılsın mı?</value></data>
+  <data name="Unavail_winget" xml:space="preserve"><value>Bu bilgisayarda winget (Uygulama Yükleyici) bulunamadı.</value></data>
+  <data name="GetAppInstaller" xml:space="preserve"><value>Uygulama Yükleyici'yi edin</value></data>
+
+  <data name="Task_restorepoint_Title" xml:space="preserve"><value>Geri yükleme noktası oluştur</value></data>
+  <data name="Task_restorepoint_Desc" xml:space="preserve"><value>Değişiklikler geri alınabilsin diye önce oluşturulur. Windows 24 saatte yalnızca bir nokta oluşturur ve Sistem Koruması açık olmalıdır.</value></data>
+  <data name="Task_winget_Title" xml:space="preserve"><value>Uygulamaları güncelle (winget)</value></data>
+  <data name="Task_winget_Desc" xml:space="preserve"><value>Yüklü tüm uygulamaları sessizce günceller; sürümü bilinmeyenler de dahildir.</value></data>
+  <data name="Task_dism_Title" xml:space="preserve"><value>Sistem görüntüsünü onar (DISM)</value></data>
+  <data name="Task_dism_Desc" xml:space="preserve"><value>Windows bileşen deposunu onarır. İnternet gerekir ve SFC'den önce çalışır.</value></data>
+  <data name="Task_sfc_Title" xml:space="preserve"><value>Sistem dosyalarını tara (SFC)</value></data>
+  <data name="Task_sfc_Desc" xml:space="preserve"><value>Korunan sistem dosyalarını denetler, bozuk olanları onarır.</value></data>
+  <data name="Task_chkdskscan_Title" xml:space="preserve"><value>C: diskini denetle (çevrimiçi tarama)</value></data>
+  <data name="Task_chkdskscan_Desc" xml:space="preserve"><value>Windows çalışırken birimi tarar. Yeniden başlatma gerekmez.</value></data>
+  <data name="Task_chkdskfix_Title" xml:space="preserve"><value>C: diskini onar (çevrimdışı)</value></data>
+  <data name="Task_chkdskfix_Desc" xml:space="preserve"><value>Çevrimdışı tarama ve onarım planlar; bir sonraki yeniden başlatmada tamamlanır.</value></data>
+  <data name="Task_report_Title" xml:space="preserve"><value>Sistem raporu</value></data>
+  <data name="Task_report_Desc" xml:space="preserve"><value>Sistem bilgisi, ağ yapılandırması ve açık bağlantıları toplar; pil varsa pil raporu da ekler. Rapor klasörüne kaydedilir.</value></data>
+  <data name="Task_wsl_Title" xml:space="preserve"><value>WSL'yi kapat</value></data>
+  <data name="Task_wsl_Desc" xml:space="preserve"><value>WSL sanal makinesini durdurur. Çalışan dağıtımlar kapatılır.</value></data>
+  <data name="Task_memoryusage_Title" xml:space="preserve"><value>NTFS bellek kullanımını artır</value></data>
+  <data name="Task_memoryusage_Desc" xml:space="preserve"><value>Kalıcı NTFS ayarı: dosya sistemi önbelleği için daha fazla sayfalanmış havuz ayırır.</value></data>
+  <data name="Task_winsat_Title" xml:space="preserve"><value>WinSAT performans testi</value></data>
+  <data name="Task_winsat_Desc" xml:space="preserve"><value>Yalnızca ölçüm yapar, bir şeyi onarmaz.</value></data>
+  <data name="HealthWindows" xml:space="preserve"><value>Windows</value></data>
+  <data name="HealthDisk" xml:space="preserve"><value>C: sürücüsü</value></data>
+  <data name="HealthMemory" xml:space="preserve"><value>Bellek</value></data>
+  <data name="HealthLast" xml:space="preserve"><value>Son bakım</value></data>
+  <data name="DiskFree" xml:space="preserve"><value>{1} GB içinde {0} GB boş</value></data>
+  <data name="MemTotal" xml:space="preserve"><value>{0} GB yüklü</value></data>
+  <data name="MemUsed" xml:space="preserve"><value>%{0} kullanımda</value></data>
+  <data name="Never" xml:space="preserve"><value>Hiç</value></data>
+  <data name="JustNow" xml:space="preserve"><value>Az önce</value></data>
+  <data name="MinutesAgo" xml:space="preserve"><value>{0} dk önce</value></data>
+  <data name="HoursAgo" xml:space="preserve"><value>{0} saat önce</value></data>
+  <data name="DaysAgo" xml:space="preserve"><value>{0} gün önce</value></data>
+  <data name="ProgressText" xml:space="preserve"><value>{0} / {1} görev</value></data>
+  <data name="Duration" xml:space="preserve"><value>Süre: {0}</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>Kapat</value></data>
+  <data name="BuildLabel" xml:space="preserve"><value>Derleme {0}</value></data>
+  <data name="Percent" xml:space="preserve"><value>%{0}</value></data>
+  <data name="HealthScore" xml:space="preserve"><value>Sağlık puanı</value></data>
+  <data name="VerdictExcellent" xml:space="preserve"><value>Mükemmel</value></data>
+  <data name="VerdictGood" xml:space="preserve"><value>İyi</value></data>
+  <data name="VerdictCare" xml:space="preserve"><value>Bakım önerilir</value></data>
+  <data name="DiskFreeBig" xml:space="preserve"><value>{0} GB boş</value></data>
+  <data name="DiskOf" xml:space="preserve"><value>{0} GB içinde</value></data>
+  <data name="LastMaintHint" xml:space="preserve"><value>Ayda bir önerilir</value></data>
+  <data name="UnderAMinute" xml:space="preserve"><value>1 dakikadan kısa</value></data>
+  <data name="AboutMinutes" xml:space="preserve"><value>yaklaşık {0} dk</value></data>
+  <data name="PlanLine" xml:space="preserve"><value>{0} görev seçili  ·  {1}</value></data>
+  <data name="PlanEmpty" xml:space="preserve"><value>Başlamak için en az bir görev seç</value></data>
+  <data name="HeadlineIdle" xml:space="preserve"><value>Bilgisayarın bakıma hazır</value></data>
+  <data name="HeadlineRunning" xml:space="preserve"><value>Bakım sürüyor…</value></data>
+  <data name="HeadlineDone" xml:space="preserve"><value>Bakım tamamlandı</value></data>
+  <data name="HeadlineDoneWarn" xml:space="preserve"><value>Bakım bitti, bazı adımlara göz at</value></data>
+  <data name="HeadlineCancelled" xml:space="preserve"><value>Bakım iptal edildi</value></data>
+  <data name="SubtitleRunning" xml:space="preserve"><value>{0} / {1} görev tamamlandı  ·  {2}</value></data>
+  <data name="FocusNow" xml:space="preserve"><value>Şimdi çalışıyor</value></data>
+  <data name="FocusNext" xml:space="preserve"><value>Sırada</value></data>
+  <data name="FocusSummary" xml:space="preserve"><value>Özet</value></data>
+  <data name="Elapsed" xml:space="preserve"><value>Geçen süre {0}</value></data>
+  <data name="StepOf" xml:space="preserve"><value>Adım {0} / {1}</value></data>
+  <data name="Details" xml:space="preserve"><value>Ayrıntılar</value></data>
+  <data name="Plan" xml:space="preserve"><value>Bakım planı</value></data>
+  <data name="IdleTitle" xml:space="preserve"><value>Başlamaya hazır</value></data>
+  <data name="IdleBody" xml:space="preserve"><value>Seçtiğin adımlar sırayla ve güvenle çalışır; her şeyi buradan canlı izlersin.</value></data>
+  <data name="Working" xml:space="preserve"><value>Çalışıyor…</value></data>
+  <data name="SumOk" xml:space="preserve"><value>başarılı</value></data>
+  <data name="SumFail" xml:space="preserve"><value>başarısız</value></data>
+  <data name="SumSkip" xml:space="preserve"><value>atlandı</value></data>
+  <data name="Done" xml:space="preserve"><value>Tamam</value></data>
+  <data name="Back" xml:space="preserve"><value>Odak görünümüne dön</value></data>
+</root>

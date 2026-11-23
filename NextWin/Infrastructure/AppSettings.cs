@@ -1,0 +1,39 @@
+using System.Text.Json;
+
+namespace NextWin.Infrastructure;
+
+public static class AppPaths
+{
+    public static string Root { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "nextwin");
+    public static string LogDir { get; } = Path.Combine(Root, "logs");
+    public static string SettingsFile { get; } = Path.Combine(Root, "settings.json");
+}
+
+public sealed class AppSettings
+{
+    public string? Language { get; set; }
+    public string? ReportDir { get; set; }
+
+    public static AppSettings Load()
+    {
+        try
+        {
+            if (File.Exists(AppPaths.SettingsFile))
+                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(AppPaths.SettingsFile)) ?? new AppSettings();
+        }
+        catch { /* corrupt settings: fall back to defaults */ }
+        return new AppSettings();
+    }
+
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(AppPaths.Root);
+            File.WriteAllText(AppPaths.SettingsFile,
+                JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { /* non-fatal */ }
+    }
+}

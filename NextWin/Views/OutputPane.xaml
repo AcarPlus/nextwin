@@ -1,0 +1,110 @@
+<UserControl x:Class="NextWin.Views.OutputPane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:inf="clr-namespace:NextWin.Infrastructure"
+             xmlns:m="clr-namespace:NextWin.Models">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+
+        <DataTemplate DataType="{x:Type m:OutputLine}">
+            <TextBlock x:Name="T" Text="{Binding Text}" TextWrapping="Wrap" MinHeight="6"
+                       Foreground="{DynamicResource OutputTextBrush}" />
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Kind}" Value="Header">
+                    <Setter TargetName="T" Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                    <Setter TargetName="T" Property="FontWeight" Value="SemiBold" />
+                    <Setter TargetName="T" Property="Margin" Value="0,12,0,3" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="Error">
+                    <Setter TargetName="T" Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="Success">
+                    <Setter TargetName="T" Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="Muted">
+                    <Setter TargetName="T" Property="Foreground" Value="{DynamicResource DimBrush}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <Style x:Key="LineItem" TargetType="ListBoxItem">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <ContentPresenter Margin="{TemplateBinding Padding}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="LiveDot" TargetType="Ellipse">
+            <Setter Property="Width" Value="9" />
+            <Setter Property="Height" Value="9" />
+            <Setter Property="Fill" Value="{DynamicResource DimBrush}" />
+            <Setter Property="Opacity" Value="0.5" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                    <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard x:Name="DotPulse">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.25" Duration="0:0:0.8"
+                                                 AutoReverse="True" RepeatBehavior="Forever" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <RemoveStoryboard BeginStoryboardName="DotPulse" />
+                    </DataTrigger.ExitActions>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+    </UserControl.Resources>
+
+    <!-- Full colored terminal; slides in over the focus card. -->
+    <Border Background="{DynamicResource OutputBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1"
+            CornerRadius="14" ClipToBounds="True">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource BorderBrush}" Padding="14,6,8,6">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Style="{StaticResource LiveDot}" Margin="0,0,9,0" />
+                        <TextBlock Text="{Binding [Output], Source={x:Static inf:Loc.Instance}}" FontWeight="SemiBold" FontSize="13"
+                                   FontFamily="{StaticResource DisplayFont}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" Click="OnCopy" Margin="0,0,2,0"
+                                ToolTip="{Binding [Copy], Source={x:Static inf:Loc.Instance}}"
+                                AutomationProperties.Name="{Binding [Copy], Source={x:Static inf:Loc.Instance}}" />
+                        <Button Style="{StaticResource IconButton}" Content="&#xE894;" Click="OnClear"
+                                ToolTip="{Binding [Clear], Source={x:Static inf:Loc.Instance}}"
+                                AutomationProperties.Name="{Binding [Clear], Source={x:Static inf:Loc.Instance}}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <ListBox Grid.Row="1" x:Name="List" AutomationProperties.AutomationId="outputBox"
+                     Background="Transparent" BorderThickness="0" Padding="16,8,10,12"
+                     FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                     ItemContainerStyle="{StaticResource LineItem}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
+                     VirtualizingPanel.VirtualizationMode="Recycling" SelectionMode="Single">
+                <ListBox.Template>
+                    <ControlTemplate TargetType="ListBox">
+                        <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}" CanContentScroll="True">
+                            <ItemsPresenter />
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </ListBox.Template>
+            </ListBox>
+        </Grid>
+    </Border>
+</UserControl>

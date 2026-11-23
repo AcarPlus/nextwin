@@ -1,0 +1,91 @@
+<Window x:Class="NextWin.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:inf="clr-namespace:NextWin.Infrastructure"
+        xmlns:c="clr-namespace:NextWin.Controls"
+        xmlns:v="clr-namespace:NextWin.Views"
+        Title="nextwin" Icon="/Assets/nextwin.ico" Width="1150" Height="720" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="Transparent" Foreground="{DynamicResource TextBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="-1"
+                      CornerRadius="0" UseAeroCaptionButtons="False" NonClientFrameEdges="None" />
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="Root">
+        <!-- Living backdrop -->
+        <c:Aurora IsActive="{Binding IsRunning}" IdleOpacity="{DynamicResource AuroraIdle}" ActiveOpacity="{DynamicResource AuroraActive}" />
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="44" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Top bar -->
+            <Grid Grid.Row="0" Margin="20,0,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="/Assets/nextwin-64.png" Width="24" Height="24" Margin="0,0,10,0"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+
+                    <TextBlock Text="nextwin" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0"
+                            WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource ToolButton}" Command="{Binding UserAccountsCommand}" Padding="10,6" Margin="0,0,2,0"
+                            ToolTip="{Binding [UserAccounts], Source={x:Static inf:Loc.Instance}}"
+                            AutomationProperties.Name="{Binding [UserAccounts], Source={x:Static inf:Loc.Instance}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE77B;" Style="{StaticResource Glyph}" FontSize="13" Margin="0,0,7,0" Foreground="{DynamicResource DimBrush}" />
+                            <TextBlock Text="{Binding [UserAccounts], Source={x:Static inf:Loc.Instance}}" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" Command="{Binding OpenLogFolderCommand}" Padding="10,6"
+                            ToolTip="{Binding [OpenLogFolder], Source={x:Static inf:Loc.Instance}}"
+                            AutomationProperties.Name="{Binding [OpenLogFolder], Source={x:Static inf:Loc.Instance}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE838;" Style="{StaticResource Glyph}" FontSize="13" Margin="0,0,7,0" Foreground="{DynamicResource DimBrush}" />
+                            <TextBlock Text="{Binding [OpenLogFolder], Source={x:Static inf:Loc.Instance}}" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Rectangle Width="1" Height="18" Fill="{DynamicResource BorderBrush}" Margin="10,0,12,0" />
+                    <TextBlock Text="&#xE774;" Style="{StaticResource Glyph}" FontSize="13" Foreground="{DynamicResource DimBrush}" Margin="0,0,8,0" />
+                    <ComboBox AutomationProperties.AutomationId="langCombo" Width="112" Height="30" ItemsSource="{Binding Languages}"
+                              DisplayMemberPath="Name" SelectedItem="{Binding SelectedLanguage}" />
+                </StackPanel>
+                <!-- Own caption buttons: used only without Mica. With Mica the native Windows 11 buttons
+                     (with Snap Layouts) show through and this panel just reserves their space (Hidden). -->
+                <StackPanel x:Name="CaptionButtons" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top"
+                            WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button x:Name="MinBtn" Style="{StaticResource CaptionButton}" Height="36" Content="&#xE921;" Click="OnMin" />
+                    <Button x:Name="MaxBtn" Style="{StaticResource CaptionButton}" Height="36" Content="&#xE922;" Click="OnMax" />
+                    <Button Style="{StaticResource CloseButton}" Height="36" Content="&#xE8BB;" Click="OnCloseBtn" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Hero -->
+            <v:HealthStrip x:Name="Hero" Grid.Row="1" Margin="24,8,24,0" />
+
+            <!-- Pipeline + focus -->
+            <Grid Grid.Row="2" x:Name="Main" Margin="24,20,24,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="360" MaxWidth="470" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="1.3*" />
+                </Grid.ColumnDefinitions>
+                <v:TaskPanel Grid.Column="0" inf:Fx.Enter="220" />
+                <v:FocusPanel Grid.Column="2" inf:Fx.Enter="320" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,19 @@
+# Build output
+bin/
+obj/
+publish/
+TestResults/
+*.binlog
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Local data (never commit)
+*.log
+logs/
+local/
+*.nextwin-apps.json
