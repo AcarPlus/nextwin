@@ -21,7 +21,19 @@ public static class TweakCatalog
     private static RegSetting US(string path, string name, string desired, string? def) =>
         new(RegHive.CurrentUser, path, name, RegValue.Str(desired), def is null ? null : RegValue.Str(def));
 
+    /// <summary>
+    /// To hide a tweak from the Settings page add its Id here (one line, e.g. "mouseAccel",). Nothing else changes:
+    /// the tweak stays in <see cref="All"/> (and its tests), it is just not offered to the user.
+    /// </summary>
+    private static readonly HashSet<string> HiddenIds = new(StringComparer.OrdinalIgnoreCase)
+    {
+        // "mouseAccel",   <- add an id here (one line) to hide that tweak
+    };
+
     public static IReadOnlyList<Tweak> All { get; } = Build();
+
+    /// <summary>The tweaks the Settings page shows: <see cref="All"/> minus the ids in <see cref="HiddenIds"/>.</summary>
+    public static IReadOnlyList<Tweak> Visible => All.Where(t => !HiddenIds.Contains(t.Id)).ToList();
 
     private static List<Tweak> Build() => new()
     {

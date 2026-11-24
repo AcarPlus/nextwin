@@ -6,6 +6,8 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using NextWin.Core.Registry;
+using NextWin.Core.Tweaks;
 using NextWin.Infrastructure;
 using NextWin.Models;
 using NextWin.Services;
@@ -59,6 +61,12 @@ public sealed class MainViewModel : ObservableObject
             : Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
 
         IsElevated = SystemProbe.IsElevated();
+
+        Tweaks = new TweaksViewModel(
+            new TweakEngine(new WindowsRegistryStore(), new TweakBackupStore(AppPaths.TweakBackupFile), Environment.OSVersion.Version.Build),
+            IsElevated, TweakCatalog.Visible, ShellNotify.AfterTweak);
+        ShowMaintenanceCommand = new RelayCommand(_ => ShowSettings = false);
+        ShowSettingsCommand = new RelayCommand(_ => ShowSettings = true);
 
         RunCommand = new RelayCommand(async _ => await RunAsync(), _ => !IsRunning);
         CancelCommand = new RelayCommand(_ => _cts?.Cancel(), _ => IsRunning);
@@ -292,6 +300,23 @@ public sealed class MainViewModel : ObservableObject
     public IReadOnlyList<LanguageOption> Languages { get; }
     public bool IsElevated { get; }
     public bool ShowAdminBanner => !IsElevated;
+
+    // ---- Pages (Maintenance / Settings) ----
+    private bool _showSettings;
+    public TweaksViewModel Tweaks { get; }
+    public ICommand ShowMaintenanceCommand { get; }
+    public ICommand ShowSettingsCommand { get; }
+    public bool ShowSettings
+    {
+        get => _showSettings;
+        set
+        {
+            if (!Set(ref _showSettings, value)) return;
+            if (value) Tweaks.Refresh();
+            Raise(nameof(ShowMaintenance));
+        }
+    }
+    public bool ShowMaintenance => !_showSettings;
 
     public ICommand RunCommand { get; }
     public ICommand CancelCommand { get; }

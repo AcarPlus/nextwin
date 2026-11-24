@@ -8,6 +8,8 @@ public static class AppPaths
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "nextwin");
     public static string LogDir { get; } = Path.Combine(Root, "logs");
     public static string SettingsFile { get; } = Path.Combine(Root, "settings.json");
+    /// <summary>Original registry values saved by the Settings page before the first change of each tweak.</summary>
+    public static string TweakBackupFile { get; } = Path.Combine(Root, "tweak-backups.json");
 }
 
 public sealed class AppSettings

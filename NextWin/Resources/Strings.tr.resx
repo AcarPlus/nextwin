@@ -118,4 +118,82 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="SumSkip" xml:space="preserve"><value>atlandı</value></data>
   <data name="Done" xml:space="preserve"><value>Tamam</value></data>
   <data name="Back" xml:space="preserve"><value>Odak görünümüne dön</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="TwPageTitle" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="TwPageSub" xml:space="preserve"><value>Windows'un gizlediği ya da kötü ayarladığı ayarlar. Hepsi geri alınabilir; ilk değişiklikten önce özgün değer yedeklenir.</value></data>
+  <data name="TwApply" xml:space="preserve"><value>Uygula</value></data>
+  <data name="TwRevert" xml:space="preserve"><value>Geri al</value></data>
+  <data name="TwStateOn" xml:space="preserve"><value>Uygulandı</value></data>
+  <data name="TwStateOff" xml:space="preserve"><value>Uygulanmadı</value></data>
+  <data name="TwStatePartial" xml:space="preserve"><value>Kısmen uygulandı</value></data>
+  <data name="TwStateUnsupported" xml:space="preserve"><value>Kullanılamıyor</value></data>
+  <data name="TwUnsupported" xml:space="preserve"><value>Bu Windows sürümü bu ayarı desteklemiyor.</value></data>
+  <data name="TwNeedsAdmin" xml:space="preserve"><value>Yönetici gerekir: bunu değiştirmek için nextwin'i yönetici olarak başlat.</value></data>
+  <data name="TwAdminBadge" xml:space="preserve"><value>Yönetici</value></data>
+  <data name="TwAdminNote" xml:space="preserve"><value>Bunlar tüm sistemi etkileyen ayarlardır ve yönetici hakkı ister.</value></data>
+  <data name="TwApplied" xml:space="preserve"><value>Uygulandı.</value></data>
+  <data name="TwReverted" xml:space="preserve"><value>Geri alındı.</value></data>
+  <data name="TwFailed" xml:space="preserve"><value>Değiştirilemedi: {0}</value></data>
+  <data name="TwEff_RestartExplorer" xml:space="preserve"><value>Görmek için Gezgin'i yeniden başlat (ya da oturumu kapat).</value></data>
+  <data name="TwEff_SignOut" xml:space="preserve"><value>Uygulanması için oturumu kapatıp yeniden aç.</value></data>
+  <data name="TwEff_Reboot" xml:space="preserve"><value>Uygulanması için bilgisayarı yeniden başlat.</value></data>
+  <data name="TwCat_Privacy" xml:space="preserve"><value>Gizlilik ve reklamlar</value></data>
+  <data name="TwCat_Explorer" xml:space="preserve"><value>Dosya Gezgini</value></data>
+  <data name="TwCat_Storage" xml:space="preserve"><value>Depolama ve başlangıç</value></data>
+  <data name="TwCat_Comfort" xml:space="preserve"><value>Günlük rahatlık</value></data>
+  <data name="TwCat_Admin" xml:space="preserve"><value>Yönetici gerektirir</value></data>
+  <data name="Tw.startAds.T" xml:space="preserve"><value>Başlat'ta reklam olmasın</value></data>
+  <data name="Tw.startAds.D" xml:space="preserve"><value>Başlat ve Ayarlar'daki uygulama önerilerini, sponsorlu uygulamaları ve sessiz uygulama kurulumlarını kapatır.</value></data>
+  <data name="Tw.startAds.W" xml:space="preserve"><value>Windows Başlat'ta sürekli sponsorlu uygulama ve öneri gösterir. Kapatınca yalnız kendi uygulamaların kalır.</value></data>
+  <data name="Tw.lockScreenTips.T" xml:space="preserve"><value>Temiz kilit ekranı</value></data>
+  <data name="Tw.lockScreenTips.D" xml:space="preserve"><value>Kilit ekranındaki ipuçlarını, püf noktalarını ve tanıtımları kaldırır.</value></data>
+  <data name="Tw.lockScreenTips.W" xml:space="preserve"><value>Kilit ekranı ilk gördüğün yerdir; reklama ihtiyacı yok.</value></data>
+  <data name="Tw.nagScreens.T" xml:space="preserve"><value>Kurulum hatırlatma ekranları kapalı</value></data>
+  <data name="Tw.nagScreens.D" xml:space="preserve"><value>"Cihazınızı kurmayı bitirin" ve karşılama ekranlarını gösterme.</value></data>
+  <data name="Tw.nagScreens.W" xml:space="preserve"><value>Bu tam ekran uyarılar güncellemelerden sonra tekrar çıkar ve işini böler.</value></data>
+  <data name="Tw.adId.T" xml:space="preserve"><value>Reklam kimliğini kapat</value></data>
+  <data name="Tw.adId.D" xml:space="preserve"><value>Uygulamaların seni profillemek için kişisel reklam kimliği kullanmasını durdurur.</value></data>
+  <data name="Tw.adId.W" xml:space="preserve"><value>Windows her kullanıcıya uygulamaların ilgi alanlarını izleyebildiği bir reklam kimliği verir.</value></data>
+  <data name="Tw.tailored.T" xml:space="preserve"><value>Kişiye özel deneyimler kapalı</value></data>
+  <data name="Tw.tailored.D" xml:space="preserve"><value>Windows'un tanılama verini ipuçlarını ve reklamları kişiselleştirmek için kullanmasını durdurur.</value></data>
+  <data name="Tw.tailored.W" xml:space="preserve"><value>Aksi halde tanılama verin önerileri kişiselleştirmek için kullanılır.</value></data>
+  <data name="Tw.feedback.T" xml:space="preserve"><value>Geri bildirim istemleri kapalı</value></data>
+  <data name="Tw.feedback.D" xml:space="preserve"><value>Windows'un senden geri bildirim istemesini durdurur.</value></data>
+  <data name="Tw.feedback.W" xml:space="preserve"><value>Geri bildirim pencereleri işini böler, sana bir şey kazandırmaz.</value></data>
+  <data name="Tw.webSearch.T" xml:space="preserve"><value>Başlat aramasında yalnız yerel sonuç</value></data>
+  <data name="Tw.webSearch.D" xml:space="preserve"><value>Başlat araması yalnız bilgisayarına bakar, yazdıklarını Bing'e göndermez. Uygulamak için Gezgin'i yeniden başlat.</value></data>
+  <data name="Tw.webSearch.W" xml:space="preserve"><value>Bir uygulama ararken yazdıkların web'e gitmemeli, sonuçlar web bağlantılarıyla dolmamalı.</value></data>
+  <data name="Tw.fileExt.T" xml:space="preserve"><value>Dosya uzantılarını göster</value></data>
+  <data name="Tw.fileExt.D" xml:space="preserve"><value>Dosya Gezgini'nde .pdf, .docx, .exe gibi uzantıları her zaman gösterir.</value></data>
+  <data name="Tw.fileExt.W" xml:space="preserve"><value>Gizli uzantılar fatura.pdf.exe gibi bir dosyanın PDF gibi görünmesine yol açar. Görmek daha güvenli.</value></data>
+  <data name="Tw.hiddenFiles.T" xml:space="preserve"><value>Gizli dosyaları göster</value></data>
+  <data name="Tw.hiddenFiles.D" xml:space="preserve"><value>Dosya Gezgini'nde gizli dosya ve klasörleri gösterir.</value></data>
+  <data name="Tw.hiddenFiles.W" xml:space="preserve"><value>Uygulama verisini bulmak ya da bir şeyi elle düzeltmek gerektiğinde işe yarar.</value></data>
+  <data name="Tw.thisPc.T" xml:space="preserve"><value>Gezgin Bu Bilgisayar'da açılsın</value></data>
+  <data name="Tw.thisPc.D" xml:space="preserve"><value>Dosya Gezgini Giriş yerine Bu Bilgisayar'da (sürücülerin) açılır.</value></data>
+  <data name="Tw.thisPc.W" xml:space="preserve"><value>Giriş son ve önerilen dosyaları karıştırır; Bu Bilgisayar doğrudan sürücülerine ve klasörlerine götürür.</value></data>
+  <data name="Tw.classicMenu.T" xml:space="preserve"><value>Klasik sağ tık menüsü</value></data>
+  <data name="Tw.classicMenu.D" xml:space="preserve"><value>Windows 11'de tam Windows 10 sağ tık menüsünü geri getirir. Uygulamak için Gezgin'i yeniden başlat.</value></data>
+  <data name="Tw.classicMenu.W" xml:space="preserve"><value>Windows 11 komutların çoğunu "Daha fazla seçenek göster" arkasına saklar. Bu, tam menüyü hemen getirir.</value></data>
+  <data name="Tw.storageSense.T" xml:space="preserve"><value>Otomatik temizlik (Depolama Bilinci)</value></data>
+  <data name="Tw.storageSense.D" xml:space="preserve"><value>Windows geçici dosyaları ve eski geri dönüşüm kutusunu temizleyerek kendi kendine yer açar.</value></data>
+  <data name="Tw.storageSense.W" xml:space="preserve"><value>Hiçbir şey temizlemene gerek kalmadan boş alanın yavaş yavaş erimesini önler.</value></data>
+  <data name="Tw.fastStartup.T" xml:space="preserve"><value>Hızlı başlatmayı kapat</value></data>
+  <data name="Tw.fastStartup.D" xml:space="preserve"><value>Kapat'ı gerçek bir kapatma yapar. Yönetici gerekir.</value></data>
+  <data name="Tw.fastStartup.W" xml:space="preserve"><value>Hızlı başlatma sistemin bir kısmını diske kaydeder; eski durum kalabilir, güncellemeler ve çift önyükleme bozulabilir.</value></data>
+  <data name="Tw.restartApps.T" xml:space="preserve"><value>Yeniden başlatınca uygulamaları aç</value></data>
+  <data name="Tw.restartApps.D" xml:space="preserve"><value>Yeniden başlatmadan sonra açık olan uygulamalar kendiliğinden geri gelir.</value></data>
+  <data name="Tw.restartApps.W" xml:space="preserve"><value>Windows yeniden başlatma sonrası açık uygulamaları geri getirebilir, ama varsayılan olarak kapalı.</value></data>
+  <data name="Tw.clipboard.T" xml:space="preserve"><value>Pano geçmişi</value></data>
+  <data name="Tw.clipboard.D" xml:space="preserve"><value>Win+V son kopyaladıklarını gösterir, eski olanı yapıştırabilirsin.</value></data>
+  <data name="Tw.clipboard.W" xml:space="preserve"><value>Kapalıyken yalnız son kopya vardır; yeni bir kopya öncekini kaybettirir.</value></data>
+  <data name="Tw.stickyKeys.T" xml:space="preserve"><value>Yapışkan Tuşlar penceresi çıkmasın</value></data>
+  <data name="Tw.stickyKeys.D" xml:space="preserve"><value>Shift'e beş kez basmak artık Yapışkan Tuşlar penceresini açmaz. Oturumu kapatıp açınca geçerli olur.</value></data>
+  <data name="Tw.stickyKeys.W" xml:space="preserve"><value>Oyunda ya da yazarken birkaç hızlı Shift, seni bir pencereyle bölmemeli.</value></data>
+  <data name="Tw.mouseAccel.T" xml:space="preserve"><value>İmleç ivmesi kapalı</value></data>
+  <data name="Tw.mouseAccel.D" xml:space="preserve"><value>"İşaretçi duyarlılığını artır"ı kapatır; aynı el hareketi hep aynı mesafe gider. Oturumu kapatıp açınca geçerli olur.</value></data>
+  <data name="Tw.mouseAccel.W" xml:space="preserve"><value>İvme, imleç yolunu hıza bağlar; kapalıyken nişan almak daha öngörülebilir.</value></data>
+  <data name="Tw.endTask.T" xml:space="preserve"><value>Görev çubuğunda Görevi sonlandır</value></data>
+  <data name="Tw.endTask.D" xml:space="preserve"><value>Görev çubuğundaki uygulamaların sağ tık menüsüne "Görevi sonlandır" ekler; donan uygulama tek tıkla kapanır.</value></data>
+  <data name="Tw.endTask.W" xml:space="preserve"><value>Donan bir uygulama Görev Yöneticisi açmadan doğrudan görev çubuğundan kapatılabilir.</value></data>
 </root>

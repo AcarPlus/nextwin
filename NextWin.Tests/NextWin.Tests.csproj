@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\NextWin.Core\NextWin.Core.csproj" />
+    <ProjectReference Include="..\NextWin\NextWin.csproj" />
   </ItemGroup>
 
 </Project>

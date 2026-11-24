@@ -8,6 +8,9 @@
         WindowStartupLocation="CenterScreen"
         Background="Transparent" Foreground="{DynamicResource TextBrush}"
         FontFamily="{StaticResource UiFont}" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+    </Window.Resources>
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="-1"
                       CornerRadius="0" UseAeroCaptionButtons="False" NonClientFrameEdges="None" />
@@ -42,6 +45,14 @@
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0"
                             WindowChrome.IsHitTestVisibleInChrome="True">
+                    <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowSettings}" Margin="0,0,10,0"
+                                  AutomationProperties.AutomationId="settingsToggle"
+                                  AutomationProperties.Name="{Binding [NavSettings], Source={x:Static inf:Loc.Instance}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,7,0" />
+                            <TextBlock Text="{Binding [NavSettings], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
                     <Button Style="{StaticResource ToolButton}" Command="{Binding UserAccountsCommand}" Padding="10,6" Margin="0,0,2,0"
                             ToolTip="{Binding [UserAccounts], Source={x:Static inf:Loc.Instance}}"
                             AutomationProperties.Name="{Binding [UserAccounts], Source={x:Static inf:Loc.Instance}}">
@@ -74,10 +85,12 @@
             </Grid>
 
             <!-- Hero -->
-            <v:HealthStrip x:Name="Hero" Grid.Row="1" Margin="24,8,24,0" />
+            <v:HealthStrip x:Name="Hero" Grid.Row="1" Margin="24,8,24,0"
+                           Visibility="{Binding ShowMaintenance, Converter={StaticResource BoolVis}}" />
 
             <!-- Pipeline + focus -->
-            <Grid Grid.Row="2" x:Name="Main" Margin="24,20,24,24">
+            <Grid Grid.Row="2" x:Name="Main" Margin="24,20,24,24"
+                  Visibility="{Binding ShowMaintenance, Converter={StaticResource BoolVis}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" MinWidth="360" MaxWidth="470" />
                     <ColumnDefinition Width="20" />
@@ -86,6 +99,10 @@
                 <v:TaskPanel Grid.Column="0" inf:Fx.Enter="220" />
                 <v:FocusPanel Grid.Column="2" inf:Fx.Enter="320" />
             </Grid>
+
+            <!-- Settings page (replaces hero + pipeline while the Settings pill is on) -->
+            <v:TweaksPage Grid.Row="1" Grid.RowSpan="2" Margin="24,8,24,24" DataContext="{Binding Tweaks}"
+                          Visibility="{Binding DataContext.ShowSettings, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVis}}" />
         </Grid>
     </Grid>
 </Window>
