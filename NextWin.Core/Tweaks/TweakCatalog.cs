@@ -1,0 +1,155 @@
+using NextWin.Core.Registry;
+
+namespace NextWin.Core.Tweaks;
+
+/// <summary>
+/// Settings everyone benefits from but Windows hides, defaults badly or keeps resetting.
+/// Rules: per-user (HKCU) wherever possible, nothing that cannot be undone, no services/tasks/files deleted,
+/// no policies that make Settings say "managed by your organization".
+/// </summary>
+public static class TweakCatalog
+{
+    private const string Cdm = @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager";
+    private const string Adv = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
+    private const string ClassicMenuClsid = @"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}";
+    private const string SearchPolicy = @"Software\Policies\Microsoft\Windows\Explorer";
+    private const string EndTaskKey = Adv + @"\TaskbarDeveloperSettings";
+
+    private static RegSetting U(string path, string name, uint desired, uint? def = null) =>
+        new(RegHive.CurrentUser, path, name, RegValue.DWord(desired), def is uint d ? RegValue.DWord(d) : null);
+
+    private static RegSetting US(string path, string name, string desired, string? def) =>
+        new(RegHive.CurrentUser, path, name, RegValue.Str(desired), def is null ? null : RegValue.Str(def));
+
+    public static IReadOnlyList<Tweak> All { get; } = Build();
+
+    private static List<Tweak> Build() => new()
+    {
+        // ---- Privacy and ads ----
+        new Tweak
+        {
+            Id = "startAds", Category = TweakCategory.Privacy, Icon = "", Recommended = true,
+            Settings = new[]
+            {
+                U(Cdm, "SystemPaneSuggestionsEnabled", 0),
+                U(Cdm, "SubscribedContent-338388Enabled", 0),
+                U(Cdm, "SubscribedContent-353694Enabled", 0),
+                U(Cdm, "SubscribedContent-353696Enabled", 0),
+                U(Cdm, "SilentInstalledAppsEnabled", 0),
+                U(Adv, "Start_IrisRecommendations", 0),
+            }
+        },
+        new Tweak
+        {
+            Id = "lockScreenTips", Category = TweakCategory.Privacy, Icon = "", Recommended = true,
+            Settings = new[]
+            {
+                U(Cdm, "RotatingLockScreenOverlayEnabled", 0),
+                U(Cdm, "SubscribedContent-338387Enabled", 0),
+            }
+        },
+        new Tweak
+        {
+            Id = "nagScreens", Category = TweakCategory.Privacy, Icon = "", Recommended = true,
+            Settings = new[]
+            {
+                U(Cdm, "SubscribedContent-338389Enabled", 0),
+                U(Cdm, "SoftLandingEnabled", 0),
+                U(@"Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement", "ScoobeSystemSettingEnabled", 0),
+            }
+        },
+        new Tweak
+        {
+            Id = "adId", Category = TweakCategory.Privacy, Icon = "", Recommended = true,
+            Settings = new[] { U(@"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0, 1) }
+        },
+        new Tweak
+        {
+            Id = "tailored", Category = TweakCategory.Privacy, Icon = "", Recommended = true,
+            Settings = new[] { U(@"Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled", 0, 1) }
+        },
+        new Tweak
+        {
+            Id = "feedback", Category = TweakCategory.Privacy, Icon = "", Recommended = true,
+            Settings = new[] { U(@"Software\Microsoft\Siuf\Rules", "NumberOfSIUFInPeriod", 0) }
+        },
+        new Tweak
+        {
+            Id = "webSearch", Category = TweakCategory.Privacy, Icon = "", Effect = TweakEffect.RestartExplorer,
+            Settings = new[] { U(SearchPolicy, "DisableSearchBoxSuggestions", 1) },
+            CleanupKeys = new[] { SearchPolicy }
+        },
+
+        // ---- File Explorer ----
+        new Tweak
+        {
+            Id = "fileExt", Category = TweakCategory.Explorer, Icon = "", Recommended = true, Effect = TweakEffect.Broadcast,
+            Settings = new[] { U(Adv, "HideFileExt", 0, 1) }
+        },
+        new Tweak
+        {
+            Id = "hiddenFiles", Category = TweakCategory.Explorer, Icon = "", Effect = TweakEffect.Broadcast,
+            Settings = new[] { U(Adv, "Hidden", 1, 2) }
+        },
+        new Tweak
+        {
+            Id = "thisPc", Category = TweakCategory.Explorer, Icon = "",
+            Settings = new[] { U(Adv, "LaunchTo", 1) }
+        },
+        new Tweak
+        {
+            Id = "classicMenu", Category = TweakCategory.Explorer, Icon = "", MinBuild = 22000, Effect = TweakEffect.RestartExplorer,
+            Settings = new[] { US(ClassicMenuClsid + @"\InprocServer32", "", "", null) },
+            CleanupKeys = new[] { ClassicMenuClsid + @"\InprocServer32", ClassicMenuClsid }
+        },
+
+        // ---- Storage and startup ----
+        new Tweak
+        {
+            Id = "storageSense", Category = TweakCategory.Storage, Icon = "", Recommended = true,
+            Settings = new[] { U(@"Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy", "01", 1, 0) }
+        },
+        new Tweak
+        {
+            Id = "fastStartup", Category = TweakCategory.Storage, Icon = "",
+            Settings = new[]
+            {
+                new RegSetting(RegHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Power",
+                    "HiberbootEnabled", RegValue.DWord(0), RegValue.DWord(1))
+            }
+        },
+        new Tweak
+        {
+            Id = "restartApps", Category = TweakCategory.Storage, Icon = "",
+            Settings = new[] { U(@"Software\Microsoft\Windows NT\CurrentVersion\Winlogon", "RestartApps", 1, 0) }
+        },
+
+        // ---- Everyday comfort ----
+        new Tweak
+        {
+            Id = "clipboard", Category = TweakCategory.Comfort, Icon = "", Recommended = true,
+            Settings = new[] { U(@"Software\Microsoft\Clipboard", "EnableClipboardHistory", 1) }
+        },
+        new Tweak
+        {
+            Id = "stickyKeys", Category = TweakCategory.Comfort, Icon = "", Recommended = true, Effect = TweakEffect.SignOut,
+            Settings = new[] { US(@"Control Panel\Accessibility\StickyKeys", "Flags", "506", "510") }
+        },
+        new Tweak
+        {
+            Id = "mouseAccel", Category = TweakCategory.Comfort, Icon = "", Effect = TweakEffect.SignOut,
+            Settings = new[]
+            {
+                US(@"Control Panel\Mouse", "MouseSpeed", "0", "1"),
+                US(@"Control Panel\Mouse", "MouseThreshold1", "0", "6"),
+                US(@"Control Panel\Mouse", "MouseThreshold2", "0", "10"),
+            }
+        },
+        new Tweak
+        {
+            Id = "endTask", Category = TweakCategory.Comfort, Icon = "", MinBuild = 22631,
+            Settings = new[] { U(EndTaskKey, "TaskbarEndTask", 1) },
+            CleanupKeys = new[] { EndTaskKey }
+        },
+    };
+}
