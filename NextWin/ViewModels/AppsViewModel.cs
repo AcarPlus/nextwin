@@ -1,0 +1,391 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Input;
+using NextWin.Core.Apps;
+using NextWin.Infrastructure;
+
+namespace NextWin.ViewModels;
+
+/// <summary>File pickers and "open this link" behind an interface so the page logic runs in tests without windows.</summary>
+public interface IAppsDialogs
+{
+    /// <summary>Returns the chosen file to save to, or null when the user cancelled.</summary>
+    string? PickSavePath(string suggestedName, string initialDir);
+    /// <summary>Returns the chosen file to open, or null when the user cancelled.</summary>
+    string? PickOpenPath(string initialDir);
+    void OpenUrl(string url);
+}
+
+public enum AppsMode { Save, Restore }
+
+/// <summary>One app row on the "My apps" page (either list).</summary>
+public sealed class AppRowViewModel : ObservableObject
+{
+    private static Loc L => Loc.Instance;
+    private RestoreStatus _status = RestoreStatus.Skipped;
+
+    internal AppRowViewModel(AppEntry entry, Action<AppEntry> openLink)
+    {
+        Entry = entry;
+        OpenLinkCommand = new RelayCommand(_ => openLink(Entry));
+    }
+
+    public AppEntry Entry { get; }
+    public string Name => Entry.Name;
+    public string Publisher => Entry.Publisher ?? "";
+    public string Version => Entry.Version ?? "";
+    public bool OneClick => Entry.OneClick;
+    public bool HasVendorLink => ManualInstall.HasVendorLink(Entry);
+    public string LinkButtonText => L[HasVendorLink ? "AppsOpenDownload" : "AppsSearchWeb"];
+    public ICommand OpenLinkCommand { get; }
+
+    public string KindText => L[Entry.OneClick ? (Entry.Source == AppSource.Store ? "AppsKindStore" : "AppsKindWinget") : "AppsKindManual"];
+
+    public bool Selected
+    {
+        get => Entry.Selected;
+        set { if (Entry.Selected == value) return; Entry.Selected = value; Raise(); }
+    }
+
+    /// <summary>Install progress; <see cref="RestoreStatus.Skipped"/> means "not part of a run yet".</summary>
+    public RestoreStatus Status
+    {
+        get => _status;
+        internal set { if (Set(ref _status, value)) { Raise(nameof(StatusText)); Raise(nameof(HasStatus)); } }
+    }
+    public bool HasStatus => _status != RestoreStatus.Skipped;
+    public string StatusText => _status == RestoreStatus.Skipped ? "" : L["AppsSt_" + _status];
+
+    internal void RaiseTexts() { Raise(nameof(KindText)); Raise(nameof(StatusText)); Raise(nameof(LinkButtonText)); }
+}
+
+/// <summary>
+/// "My apps" page. Save: scan, untick what you do not want, write a JSON list. Restore: open a list, install the
+/// winget apps one by one (progress, cancel) and offer download links for the rest. Nothing runs without a click.
+/// </summary>
+public sealed class AppsViewModel : ObservableObject
+{
+    private static Loc L => Loc.Instance;
+    private const int MaxLogLines = 300;
+
+    private readonly Func<CancellationToken, Task<ScanResult>> _scan;
+    private readonly IProcessRunner _runner;
+    private readonly IAppsDialogs _dialogs;
+    private readonly Func<bool> _wingetAvailable;
+    private readonly Func<string> _documentsDir;
+    private readonly Action<Action> _post;
+    private readonly Func<string?> _windowsInfo;
+    private readonly List<string> _log = new();
+
+    private AppsMode _mode;
+    private bool _scanned, _isScanning, _isInstalling;
+    private CancellationTokenSource? _cts;
+    private Func<string>? _saveMsg, _restoreMsg;
+    private bool _saveErr, _restoreErr;
+    private int _done, _total;
+    private string _currentName = "";
+    private string? _loadedFile;
+
+    /// <param name="post">Runs an action on the UI thread (output lines arrive on other threads). Tests pass a direct call.</param>
+    public AppsViewModel(Func<CancellationToken, Task<ScanResult>> scan, IProcessRunner runner, IAppsDialogs dialogs,
+        Func<bool> wingetAvailable, Func<string> documentsDir, Action<Action>? post = null, Func<string?>? windowsInfo = null)
+    {
+        _scan = scan; _runner = runner; _dialogs = dialogs;
+        _wingetAvailable = wingetAvailable; _documentsDir = documentsDir;
+        _post = post ?? (a => a());
+        _windowsInfo = windowsInfo ?? (() => null);
+
+        ShowSaveCommand = new RelayCommand(_ => Mode = AppsMode.Save);
+        ShowRestoreCommand = new RelayCommand(_ => Mode = AppsMode.Restore);
+        ScanCommand = new RelayCommand(async _ => await ScanAsync(), _ => !IsBusy);
+        SelectAllCommand = new RelayCommand(_ => SetAll(SaveItems, true), _ => !IsBusy);
+        SelectNoneCommand = new RelayCommand(_ => SetAll(SaveItems, false), _ => !IsBusy);
+        SaveCommand = new RelayCommand(_ => Save(), _ => !IsBusy && SelectedSaveCount > 0);
+        LoadCommand = new RelayCommand(_ => Load(), _ => !IsBusy);
+        RestoreSelectAllCommand = new RelayCommand(_ => SetAll(OneClickItems, true), _ => !IsInstalling);
+        RestoreSelectNoneCommand = new RelayCommand(_ => SetAll(OneClickItems, false), _ => !IsInstalling);
+        InstallCommand = new RelayCommand(async _ => await InstallAsync(), _ => !IsBusy && SelectedInstallCount > 0);
+        CancelCommand = new RelayCommand(_ => Cancel(), _ => IsInstalling);
+
+        L.CultureChanged += () =>
+        {
+            foreach (var r in SaveItems.Concat(OneClickItems).Concat(ManualItems)) r.RaiseTexts();
+            Raise(string.Empty);
+        };
+    }
+
+    // ---- state ----
+    public AppsMode Mode
+    {
+        get => _mode;
+        set { if (Set(ref _mode, value)) { Raise(nameof(ShowSave)); Raise(nameof(ShowRestore)); } }
+    }
+    // Two pills, one mode: switching either off selects the other.
+    public bool ShowSave { get => _mode == AppsMode.Save; set => Mode = value ? AppsMode.Save : AppsMode.Restore; }
+    public bool ShowRestore { get => _mode == AppsMode.Restore; set => Mode = value ? AppsMode.Restore : AppsMode.Save; }
+
+    public bool IsScanning { get => _isScanning; private set { if (Set(ref _isScanning, value)) RaiseBusy(); } }
+    public bool IsInstalling { get => _isInstalling; private set { if (Set(ref _isInstalling, value)) RaiseBusy(); } }
+    public bool IsBusy => _isScanning || _isInstalling;
+    public bool IsIdle => !IsBusy;
+    private void RaiseBusy() { Raise(nameof(IsBusy)); Raise(nameof(IsIdle)); Raise(nameof(ProgressText)); CommandManager.InvalidateRequerySuggested(); }
+
+    // ---- save side ----
+    public ObservableCollection<AppRowViewModel> SaveItems { get; } = new();
+    public int SelectedSaveCount => SaveItems.Count(i => i.Selected);
+    public string SaveCountText => L.Format("AppsSelectedCount", SelectedSaveCount, SaveItems.Count);
+    public bool HasSaveItems => SaveItems.Count > 0;
+    public bool ShowScanEmpty => _scanned && !IsScanning && SaveItems.Count == 0;
+    public string SaveMessage => _saveMsg?.Invoke() ?? "";
+    public bool HasSaveMessage => _saveMsg != null;
+    public bool SaveMessageIsError => _saveErr;
+
+    // ---- restore side ----
+    public ObservableCollection<AppRowViewModel> OneClickItems { get; } = new();
+    public ObservableCollection<AppRowViewModel> ManualItems { get; } = new();
+    public bool HasLoaded => _loadedFile != null;
+    public bool HasOneClick => OneClickItems.Count > 0;
+    public bool HasManual => ManualItems.Count > 0;
+    public int SelectedInstallCount => OneClickItems.Count(i => i.Selected);
+    public string RestoreCountText => L.Format("AppsRestoreCount", OneClickItems.Count, ManualItems.Count);
+    public string RestoreMessage => _restoreMsg?.Invoke() ?? "";
+    public bool HasRestoreMessage => _restoreMsg != null;
+    public bool RestoreMessageIsError => _restoreErr;
+    public int Done { get => _done; private set { if (Set(ref _done, value)) Raise(nameof(ProgressText)); } }
+    public int Total { get => _total; private set { if (Set(ref _total, value)) Raise(nameof(ProgressText)); } }
+    public string ProgressText => Total == 0 ? ""
+        : L.Format(IsInstalling && _currentName.Length > 0 ? "AppsProgressNow" : "AppsProgress", Done, Total, _currentName);
+    public bool ShowProgress => Total > 0;
+    public bool WingetMissing => HasLoaded && HasOneClick && !_wingetAvailable();
+    public string LogText => string.Join(Environment.NewLine, _log);
+    public bool HasLog => _log.Count > 0;
+
+    public ICommand ShowSaveCommand { get; }
+    public ICommand ShowRestoreCommand { get; }
+    public ICommand ScanCommand { get; }
+    public ICommand SelectAllCommand { get; }
+    public ICommand SelectNoneCommand { get; }
+    public ICommand SaveCommand { get; }
+    public ICommand LoadCommand { get; }
+    public ICommand RestoreSelectAllCommand { get; }
+    public ICommand RestoreSelectNoneCommand { get; }
+    public ICommand InstallCommand { get; }
+    public ICommand CancelCommand { get; }
+
+    // ---- save ----
+    /// <summary>Called when the page is shown: scans once; later visits keep the list (use the refresh button to rescan).</summary>
+    public async Task EnsureScannedAsync()
+    {
+        if (!_scanned && !IsBusy) await ScanAsync();
+    }
+
+    public async Task ScanAsync()
+    {
+        if (IsBusy) return;
+        IsScanning = true;
+        SetSaveMessage(null);
+        Raise(nameof(ShowScanEmpty));
+        try
+        {
+            using var cts = new CancellationTokenSource();
+            _cts = cts;
+            var result = await _scan(cts.Token);
+            foreach (var r in SaveItems) r.PropertyChanged -= OnSaveRowChanged;
+            SaveItems.Clear();
+            foreach (var a in result.Apps)
+            {
+                a.Selected = true;
+                var row = new AppRowViewModel(a, OpenLink);
+                row.PropertyChanged += OnSaveRowChanged;
+                SaveItems.Add(row);
+            }
+            _scanned = true;
+            if (result.Warning != null)
+            {
+                var w = result.Warning;
+                SetSaveMessage(() => w == "winget-missing" ? L["AppsWarnNoWinget"] : L["AppsWarnWinget"], true);
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            var m = ex.Message;
+            SetSaveMessage(() => L.Format("AppsScanFailed", m), true);
+        }
+        finally { _cts = null; IsScanning = false; RaiseSaveCounts(); }
+    }
+
+    private void OnSaveRowChanged(object? s, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AppRowViewModel.Selected)) RaiseSaveCounts();
+    }
+
+    private void RaiseSaveCounts()
+    {
+        Raise(nameof(SelectedSaveCount)); Raise(nameof(SaveCountText)); Raise(nameof(HasSaveItems)); Raise(nameof(ShowScanEmpty));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private static void SetAll(IEnumerable<AppRowViewModel> rows, bool value)
+    {
+        foreach (var r in rows.ToList()) r.Selected = value;
+    }
+
+    /// <summary>Asks for a file (Documents by default) and writes the ticked apps to it.</summary>
+    public void Save()
+    {
+        if (SelectedSaveCount == 0) return;
+        var name = $"nextwin-apps-{DateTime.Now:yyyy-MM-dd}.json";
+        var path = _dialogs.PickSavePath(name, _documentsDir());
+        if (string.IsNullOrWhiteSpace(path)) return;
+        try
+        {
+            var snapshot = SnapshotBuilder.Create(SaveItems.Select(i => i.Entry), _windowsInfo());
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            File.WriteAllText(path, snapshot.ToJson());
+            int n = snapshot.Apps.Count, manual = snapshot.Apps.Count(a => !a.OneClick);
+            SetSaveMessage(() => L.Format("AppsSaved", n, manual, path));
+        }
+        catch (Exception ex)
+        {
+            var m = ex.Message;
+            SetSaveMessage(() => L.Format("AppsSaveFailed", m), true);
+        }
+    }
+
+    // ---- restore ----
+    public void Load()
+    {
+        var path = _dialogs.PickOpenPath(_documentsDir());
+        if (!string.IsNullOrWhiteSpace(path)) LoadFrom(path);
+    }
+
+    public void LoadFrom(string path)
+    {
+        AppSnapshot snap;
+        try { snap = AppSnapshot.FromJson(File.ReadAllText(path)); }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            SetRestoreMessage(() => L["AppsLoadInvalid"], true);
+            return;
+        }
+
+        foreach (var r in OneClickItems) r.PropertyChanged -= OnRestoreRowChanged;
+        OneClickItems.Clear(); ManualItems.Clear();
+        foreach (var a in snap.Apps)
+        {
+            a.Selected = true;
+            var row = new AppRowViewModel(a, OpenLink);
+            if (a.OneClick) { row.PropertyChanged += OnRestoreRowChanged; OneClickItems.Add(row); }
+            else ManualItems.Add(row);
+        }
+        _loadedFile = path;
+        Done = 0; Total = 0; _currentName = "";
+        ClearLog();
+        bool empty = snap.Apps.Count == 0;
+        SetRestoreMessage(empty ? () => L["AppsLoadEmpty"] : null, empty);
+        RaiseRestore();
+    }
+
+    private void OnRestoreRowChanged(object? s, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AppRowViewModel.Selected)) RaiseRestore();
+    }
+
+    private void RaiseRestore()
+    {
+        foreach (var n in new[] { nameof(HasLoaded), nameof(HasOneClick), nameof(HasManual), nameof(SelectedInstallCount),
+                     nameof(RestoreCountText), nameof(WingetMissing), nameof(ProgressText), nameof(ShowProgress) })
+            Raise(n);
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    public async Task InstallAsync()
+    {
+        if (IsBusy) return;
+        var rows = OneClickItems.Where(i => i.Selected).ToList();
+        if (rows.Count == 0) return;
+        if (!_wingetAvailable())
+        {
+            SetRestoreMessage(() => L["AppsNoWingetInstall"], true);
+            Raise(nameof(WingetMissing));
+            return;
+        }
+
+        var steps = RestorePlanner.Plan(rows.Select(r => r.Entry));
+        if (steps.Count == 0) return;
+        var byApp = rows.ToDictionary(r => r.Entry);
+        foreach (var r in OneClickItems) r.Status = RestoreStatus.Skipped;
+        var counts = new Dictionary<RestoreStatus, int>();
+
+        ClearLog();
+        SetRestoreMessage(null);
+        Done = 0; Total = steps.Count; _currentName = "";
+        using var cts = new CancellationTokenSource();
+        _cts = cts;
+        IsInstalling = true;
+        Raise(nameof(ShowProgress));
+        try
+        {
+            await new AppRestorer(_runner).RunAsync(steps, (step, status, _) =>
+            {
+                var row = byApp[step.App];
+                row.Status = status;
+                if (status == RestoreStatus.Running) _currentName = row.Name;
+                if (status is RestoreStatus.Installed or RestoreStatus.AlreadyInstalled or RestoreStatus.Failed or RestoreStatus.Cancelled)
+                {
+                    counts[status] = counts.GetValueOrDefault(status) + 1;
+                    Done++;
+                }
+                Raise(nameof(ProgressText));
+            }, line => _post(() => AppendLog(line)), cts.Token);
+        }
+        finally
+        {
+            _cts = null;
+            _currentName = "";
+            IsInstalling = false;
+        }
+
+        int ok = counts.GetValueOrDefault(RestoreStatus.Installed), had = counts.GetValueOrDefault(RestoreStatus.AlreadyInstalled),
+            fail = counts.GetValueOrDefault(RestoreStatus.Failed), cancelled = counts.GetValueOrDefault(RestoreStatus.Cancelled);
+        SetRestoreMessage(() => L.Format(cancelled > 0 ? "AppsRestoreCancelled" : "AppsRestoreDone", ok, had, fail, cancelled), fail > 0);
+    }
+
+    public void Cancel() => _cts?.Cancel();
+
+    private void OpenLink(AppEntry app)
+    {
+        try { _dialogs.OpenUrl(ManualInstall.LinkFor(app)); }
+        catch (Exception ex)
+        {
+            var m = ex.Message;
+            var msg = () => L.Format("AppsLinkFailed", m);
+            if (Mode == AppsMode.Save) SetSaveMessage(msg, true); else SetRestoreMessage(msg, true);
+        }
+    }
+
+    // ---- helpers ----
+    private void AppendLog(string line)
+    {
+        if (string.IsNullOrWhiteSpace(line)) return;
+        _log.Add(line.TrimEnd());
+        if (_log.Count > MaxLogLines) _log.RemoveRange(0, _log.Count - MaxLogLines);
+        Raise(nameof(LogText)); Raise(nameof(HasLog));
+    }
+
+    private void ClearLog() { _log.Clear(); Raise(nameof(LogText)); Raise(nameof(HasLog)); }
+
+    private void SetSaveMessage(Func<string>? m, bool error = false)
+    {
+        _saveMsg = m; _saveErr = error;
+        Raise(nameof(SaveMessage)); Raise(nameof(HasSaveMessage)); Raise(nameof(SaveMessageIsError));
+    }
+
+    private void SetRestoreMessage(Func<string>? m, bool error = false)
+    {
+        _restoreMsg = m; _restoreErr = error;
+        Raise(nameof(RestoreMessage)); Raise(nameof(HasRestoreMessage)); Raise(nameof(RestoreMessageIsError));
+    }
+}

@@ -1,0 +1,262 @@
+<UserControl x:Class="NextWin.Views.AppsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:inf="clr-namespace:NextWin.Infrastructure"
+             xmlns:vm="clr-namespace:NextWin.ViewModels"
+             xmlns:c="clr-namespace:NextWin.Controls">
+    <!-- My apps page: save the installed apps to a list, or restore from a saved list. DataContext is AppsViewModel. -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+        <inf:UpperConverter x:Key="Upper" />
+
+        <Style x:Key="MessageText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+        </Style>
+
+        <Style x:Key="Chip" TargetType="Border">
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+        </Style>
+
+        <!-- Save list + install list row: tick box, name, details, kind chip (and install status). -->
+        <DataTemplate x:Key="AppCheckRow" DataType="{x:Type vm:AppRowViewModel}">
+            <Border CornerRadius="10" Margin="0,2" Padding="12,8" Background="{DynamicResource TileBrush}"
+                    BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox IsChecked="{Binding Selected}" VerticalAlignment="Center" Margin="0,0,12,0"
+                              AutomationProperties.Name="{Binding Name}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Publisher}" FontSize="11.5" Foreground="{DynamicResource DimBrush}" />
+                            <TextBlock Text="{Binding Version}" FontSize="11.5" Foreground="{DynamicResource FaintBrush}" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+                                   Visibility="{Binding HasStatus, Converter={StaticResource BoolVis}}" />
+                        <Border Style="{StaticResource Chip}">
+                            <TextBlock Text="{Binding KindText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource DimBrush}" />
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Apps winget cannot install: a download link / web search button. -->
+        <DataTemplate x:Key="AppManualRow" DataType="{x:Type vm:AppRowViewModel}">
+            <Border CornerRadius="10" Margin="0,2" Padding="12,8" Background="{DynamicResource TileBrush}"
+                    BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Publisher}" FontSize="11.5" Foreground="{DynamicResource DimBrush}" />
+                            <TextBlock Text="{Binding Version}" FontSize="11.5" Foreground="{DynamicResource FaintBrush}" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource LinkButton}" Command="{Binding OpenLinkCommand}"
+                            Content="{Binding LinkButtonText}" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <c:GlowCard Style="{StaticResource Panel}" SpotRadius="360" SpotColor="{DynamicResource SpotColor}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Header + mode switch -->
+            <Grid Margin="26,20,26,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding [AppsPageTitle], Source={x:Static inf:Loc.Instance}}" FontSize="20" FontWeight="SemiBold"
+                               FontFamily="{StaticResource DisplayFont}" />
+                    <TextBlock Text="{Binding [AppsPageSub], Source={x:Static inf:Loc.Instance}}" TextWrapping="Wrap" FontSize="12.5"
+                               Foreground="{DynamicResource DimBrush}" Margin="0,4,12,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                    <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowSave}" Margin="0,0,8,0"
+                                  Content="{Binding [AppsModeSave], Source={x:Static inf:Loc.Instance}}"
+                                  AutomationProperties.AutomationId="appsModeSave" />
+                    <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowRestore}"
+                                  Content="{Binding [AppsModeRestore], Source={x:Static inf:Loc.Instance}}"
+                                  AutomationProperties.AutomationId="appsModeRestore" />
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="22,0,22,16">
+                <!-- ===== Save ===== -->
+                <Grid Visibility="{Binding ShowSave, Converter={StaticResource BoolVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="4,0,0,8">
+                        <Button Style="{StaticResource LinkButton}" Command="{Binding ScanCommand}" Margin="0,0,6,0"
+                                Content="{Binding [AppsRescan], Source={x:Static inf:Loc.Instance}}"
+                                AutomationProperties.AutomationId="appsRescan" />
+                        <Button Style="{StaticResource LinkButton}" Command="{Binding SelectAllCommand}" Margin="0,0,6,0"
+                                Content="{Binding [AppsSelectAll], Source={x:Static inf:Loc.Instance}}" />
+                        <Button Style="{StaticResource LinkButton}" Command="{Binding SelectNoneCommand}" Margin="0,0,14,0"
+                                Content="{Binding [AppsSelectNone], Source={x:Static inf:Loc.Instance}}" />
+                        <TextBlock Text="{Binding SaveCountText}" Foreground="{DynamicResource DimBrush}" FontSize="12" VerticalAlignment="Center"
+                                   Visibility="{Binding HasSaveItems, Converter={StaticResource BoolVis}}" />
+                        <TextBlock Text="{Binding [AppsScanning], Source={x:Static inf:Loc.Instance}}" Foreground="{DynamicResource AccentBrush}"
+                                   FontSize="12" VerticalAlignment="Center"
+                                   Visibility="{Binding IsScanning, Converter={StaticResource BoolVis}}" />
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding SaveItems}" ItemTemplate="{StaticResource AppCheckRow}" />
+                            <TextBlock Text="{Binding [AppsScanEmpty], Source={x:Static inf:Loc.Instance}}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource DimBrush}" Margin="4,8"
+                                       Visibility="{Binding ShowScanEmpty, Converter={StaticResource BoolVis}}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Grid Grid.Row="2" Margin="4,12,6,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding SaveMessage}" Margin="0,0,12,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource MessageText}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasSaveMessage}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SaveMessageIsError}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Padding="18,8"
+                                Content="{Binding [AppsSaveButton], Source={x:Static inf:Loc.Instance}}"
+                                AutomationProperties.AutomationId="appsSave" />
+                    </Grid>
+                </Grid>
+
+                <!-- ===== Restore ===== -->
+                <Grid Visibility="{Binding ShowRestore, Converter={StaticResource BoolVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="4,0,0,8">
+                        <Button Style="{StaticResource LinkButton}" Command="{Binding LoadCommand}" Margin="0,0,14,0"
+                                Content="{Binding [AppsOpenFile], Source={x:Static inf:Loc.Instance}}"
+                                AutomationProperties.AutomationId="appsOpenFile" />
+                        <Button Style="{StaticResource LinkButton}" Command="{Binding RestoreSelectAllCommand}" Margin="0,0,6,0"
+                                Content="{Binding [AppsSelectAll], Source={x:Static inf:Loc.Instance}}"
+                                Visibility="{Binding HasOneClick, Converter={StaticResource BoolVis}}" />
+                        <Button Style="{StaticResource LinkButton}" Command="{Binding RestoreSelectNoneCommand}" Margin="0,0,14,0"
+                                Content="{Binding [AppsSelectNone], Source={x:Static inf:Loc.Instance}}"
+                                Visibility="{Binding HasOneClick, Converter={StaticResource BoolVis}}" />
+                        <TextBlock Text="{Binding RestoreCountText}" Foreground="{DynamicResource DimBrush}" FontSize="12" VerticalAlignment="Center"
+                                   Visibility="{Binding HasLoaded, Converter={StaticResource BoolVis}}" />
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                        <StackPanel>
+                            <TextBlock Text="{Binding [AppsRestoreHint], Source={x:Static inf:Loc.Instance}}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource DimBrush}" Margin="4,8">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasLoaded}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="{Binding [AppsNoWingetInstall], Source={x:Static inf:Loc.Instance}}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource WarnBrush}" Margin="4,4,4,8"
+                                       Visibility="{Binding WingetMissing, Converter={StaticResource BoolVis}}" />
+                            <StackPanel Visibility="{Binding HasOneClick, Converter={StaticResource BoolVis}}">
+                                <TextBlock Text="{Binding [AppsSecAuto], Source={x:Static inf:Loc.Instance}, Converter={StaticResource Upper}}"
+                                           Style="{StaticResource Eyebrow}" Foreground="{DynamicResource FaintBrush}" FontSize="10.5" Margin="4,6,0,4" />
+                                <ItemsControl ItemsSource="{Binding OneClickItems}" ItemTemplate="{StaticResource AppCheckRow}" />
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding HasManual, Converter={StaticResource BoolVis}}" Margin="0,10,0,0">
+                                <TextBlock Text="{Binding [AppsSecManual], Source={x:Static inf:Loc.Instance}, Converter={StaticResource Upper}}"
+                                           Style="{StaticResource Eyebrow}" Foreground="{DynamicResource FaintBrush}" FontSize="10.5" Margin="4,6,0,2" />
+                                <TextBlock Text="{Binding [AppsSecManualNote], Source={x:Static inf:Loc.Instance}}" TextWrapping="Wrap"
+                                           FontSize="11.5" Foreground="{DynamicResource DimBrush}" Margin="4,0,0,6" />
+                                <ItemsControl ItemsSource="{Binding ManualItems}" ItemTemplate="{StaticResource AppManualRow}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="2" Margin="4,12,6,0">
+                        <ProgressBar Style="{StaticResource SlimBar}" Height="4" Minimum="0" Maximum="{Binding Total}" Value="{Binding Done}"
+                                     Margin="0,0,0,6" Visibility="{Binding ShowProgress, Converter={StaticResource BoolVis}}" />
+                        <TextBox Text="{Binding LogText, Mode=OneWay}" Style="{StaticResource OutputBox}" IsReadOnly="True" Height="84"
+                                 VerticalScrollBarVisibility="Auto" Margin="0,0,0,8"
+                                 Visibility="{Binding HasLog, Converter={StaticResource BoolVis}}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="{Binding ProgressText}" FontSize="12" Foreground="{DynamicResource AccentBrush}"
+                                           Visibility="{Binding ShowProgress, Converter={StaticResource BoolVis}}" />
+                                <TextBlock Text="{Binding RestoreMessage}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MessageText}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasRestoreMessage}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding RestoreMessageIsError}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Style="{StaticResource LinkButton}" Command="{Binding CancelCommand}" Margin="0,0,8,0" Padding="14,8"
+                                        Content="{Binding [AppsCancel], Source={x:Static inf:Loc.Instance}}"
+                                        Visibility="{Binding IsInstalling, Converter={StaticResource BoolVis}}"
+                                        AutomationProperties.AutomationId="appsCancel" />
+                                <Button Style="{StaticResource PrimaryButton}" Command="{Binding InstallCommand}" Padding="18,8"
+                                        Content="{Binding [AppsInstall], Source={x:Static inf:Loc.Instance}}"
+                                        AutomationProperties.AutomationId="appsInstall" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+    </c:GlowCard>
+</UserControl>

@@ -6,6 +6,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using NextWin.Core.Apps;
 using NextWin.Core.Registry;
 using NextWin.Core.Tweaks;
 using NextWin.Infrastructure;
@@ -65,8 +66,22 @@ public sealed class MainViewModel : ObservableObject
         Tweaks = new TweaksViewModel(
             new TweakEngine(new WindowsRegistryStore(), new TweakBackupStore(AppPaths.TweakBackupFile), Environment.OSVersion.Version.Build),
             IsElevated, TweakCatalog.Visible, ShellNotify.AfterTweak);
-        ShowMaintenanceCommand = new RelayCommand(_ => ShowSettings = false);
+        Apps = new AppsViewModel(
+            ct => new AppScanner(new ProcessRunner(), new WindowsRegistryStore())
+                .ScanAsync(SystemProbe.WingetExists(), Path.Combine(AppPaths.Root, "tmp"), ct),
+            new ProcessRunner(), new WpfAppsDialogs(), SystemProbe.WingetExists,
+            () => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a),
+            () => Environment.OSVersion.VersionString);
+        Nav.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(PageNavigation.ShowSettings) && Nav.ShowSettings) Tweaks.Refresh();
+            if (e.PropertyName == nameof(PageNavigation.ShowApps) && Nav.ShowApps) _ = Apps.EnsureScannedAsync();
+            if (e.PropertyName != null) Raise(e.PropertyName);
+        };
+        ShowMaintenanceCommand = new RelayCommand(_ => Nav.Page = AppPage.Maintenance);
         ShowSettingsCommand = new RelayCommand(_ => ShowSettings = true);
+        ShowAppsCommand = new RelayCommand(_ => ShowApps = true);
 
         RunCommand = new RelayCommand(async _ => await RunAsync(), _ => !IsRunning);
         CancelCommand = new RelayCommand(_ => _cts?.Cancel(), _ => IsRunning);
@@ -301,22 +316,16 @@ public sealed class MainViewModel : ObservableObject
     public bool IsElevated { get; }
     public bool ShowAdminBanner => !IsElevated;
 
-    // ---- Pages (Maintenance / Settings) ----
-    private bool _showSettings;
+    // ---- Pages (Maintenance / Settings / My apps) ----
+    public PageNavigation Nav { get; } = new();
     public TweaksViewModel Tweaks { get; }
+    public AppsViewModel Apps { get; }
     public ICommand ShowMaintenanceCommand { get; }
     public ICommand ShowSettingsCommand { get; }
-    public bool ShowSettings
-    {
-        get => _showSettings;
-        set
-        {
-            if (!Set(ref _showSettings, value)) return;
-            if (value) Tweaks.Refresh();
-            Raise(nameof(ShowMaintenance));
-        }
-    }
-    public bool ShowMaintenance => !_showSettings;
+    public ICommand ShowAppsCommand { get; }
+    public bool ShowSettings { get => Nav.ShowSettings; set => Nav.ShowSettings = value; }
+    public bool ShowApps { get => Nav.ShowApps; set => Nav.ShowApps = value; }
+    public bool ShowMaintenance => Nav.ShowMaintenance;
 
     public ICommand RunCommand { get; }
     public ICommand CancelCommand { get; }

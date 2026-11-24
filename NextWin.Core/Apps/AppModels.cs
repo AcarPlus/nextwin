@@ -71,3 +71,32 @@ public sealed class AppSnapshot
         return s;
     }
 }
+
+public static class SnapshotBuilder
+{
+    /// <summary>Builds the file content from the apps the user left ticked. Entries are copied, so the caller's list is not touched.</summary>
+    public static AppSnapshot Create(IEnumerable<AppEntry> apps, string? windows, DateTime? createdUtc = null) => new()
+    {
+        CreatedUtc = createdUtc ?? DateTime.UtcNow,
+        Windows = windows,
+        Apps = apps.Where(a => a.Selected && !string.IsNullOrWhiteSpace(a.Name))
+            .Select(a => new AppEntry
+            {
+                Name = a.Name, Publisher = a.Publisher, Version = a.Version, Source = a.Source,
+                PackageId = a.PackageId, Link = a.Link, Selected = true
+            }).ToList()
+    };
+}
+
+public static class ManualInstall
+{
+    /// <summary>The page to open for an app winget cannot install: the vendor link if one was saved, otherwise a web search.</summary>
+    public static string LinkFor(AppEntry app)
+    {
+        if (AppRules.IsWebLink(app.Link)) return app.Link!.Trim();
+        var query = string.IsNullOrWhiteSpace(app.Publisher) ? app.Name : app.Name + " " + app.Publisher;
+        return "https://www.google.com/search?q=" + Uri.EscapeDataString(query.Trim() + " download");
+    }
+
+    public static bool HasVendorLink(AppEntry app) => AppRules.IsWebLink(app.Link);
+}

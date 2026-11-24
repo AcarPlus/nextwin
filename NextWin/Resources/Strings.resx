@@ -196,4 +196,49 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="Tw.endTask.T" xml:space="preserve"><value>End task on the taskbar</value></data>
   <data name="Tw.endTask.D" xml:space="preserve"><value>Adds "End task" to the right-click menu of taskbar apps to close a frozen app in one click.</value></data>
   <data name="Tw.endTask.W" xml:space="preserve"><value>A frozen app can be closed straight from the taskbar without opening Task Manager.</value></data>
+  <data name="NavApps" xml:space="preserve"><value>My apps</value></data>
+  <data name="AppsPageTitle" xml:space="preserve"><value>My apps</value></data>
+  <data name="AppsPageSub" xml:space="preserve"><value>Save the apps you use before resetting Windows, then bring them back with one click afterwards. The list holds only app names and ids: no user name, no files.</value></data>
+  <data name="AppsModeSave" xml:space="preserve"><value>Save my apps</value></data>
+  <data name="AppsModeRestore" xml:space="preserve"><value>Restore from a list</value></data>
+  <data name="AppsRescan" xml:space="preserve"><value>Scan again</value></data>
+  <data name="AppsSelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="AppsSelectNone" xml:space="preserve"><value>Clear all</value></data>
+  <data name="AppsSelectedCount" xml:space="preserve"><value>{0} of {1} selected</value></data>
+  <data name="AppsScanning" xml:space="preserve"><value>Scanning installed apps...</value></data>
+  <data name="AppsScanEmpty" xml:space="preserve"><value>No apps were found.</value></data>
+  <data name="AppsScanFailed" xml:space="preserve"><value>Scan failed: {0}</value></data>
+  <data name="AppsWarnNoWinget" xml:space="preserve"><value>winget was not found, so the list comes from the installed-programs registry only. Every app will need a manual download after a reset.</value></data>
+  <data name="AppsWarnWinget" xml:space="preserve"><value>winget could not be read fully; some apps may be listed as manual downloads.</value></data>
+  <data name="AppsSaveButton" xml:space="preserve"><value>Save list...</value></data>
+  <data name="AppsSaved" xml:space="preserve"><value>Saved {0} apps ({1} need a manual download): {2}</value></data>
+  <data name="AppsSaveFailed" xml:space="preserve"><value>Could not save the list: {0}</value></data>
+  <data name="AppsKindWinget" xml:space="preserve"><value>winget</value></data>
+  <data name="AppsKindStore" xml:space="preserve"><value>Microsoft Store</value></data>
+  <data name="AppsKindManual" xml:space="preserve"><value>manual download</value></data>
+  <data name="AppsOpenFile" xml:space="preserve"><value>Open a saved list...</value></data>
+  <data name="AppsRestoreHint" xml:space="preserve"><value>Open a list saved earlier. Apps winget knows are installed one after another; for the others you get a download link.</value></data>
+  <data name="AppsRestoreCount" xml:space="preserve"><value>{0} one-click, {1} manual</value></data>
+  <data name="AppsSecAuto" xml:space="preserve"><value>Installed automatically</value></data>
+  <data name="AppsSecManual" xml:space="preserve"><value>Download yourself</value></data>
+  <data name="AppsSecManualNote" xml:space="preserve"><value>winget does not have these. The button opens the vendor page, or a web search when no page was saved.</value></data>
+  <data name="AppsOpenDownload" xml:space="preserve"><value>Open download page</value></data>
+  <data name="AppsSearchWeb" xml:space="preserve"><value>Search the web</value></data>
+  <data name="AppsInstall" xml:space="preserve"><value>Install selected</value></data>
+  <data name="AppsCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="AppsNoWingetInstall" xml:space="preserve"><value>winget was not found on this PC, so apps cannot be installed automatically. Use the download buttons or install App Installer from the Microsoft Store.</value></data>
+  <data name="AppsLoadInvalid" xml:space="preserve"><value>This file is not a nextwin app list (or was saved by a newer version).</value></data>
+  <data name="AppsLoadEmpty" xml:space="preserve"><value>The list is empty.</value></data>
+  <data name="AppsLinkFailed" xml:space="preserve"><value>Could not open the link: {0}</value></data>
+  <data name="AppsProgress" xml:space="preserve"><value>{0} of {1} done</value></data>
+  <data name="AppsProgressNow" xml:space="preserve"><value>{0} of {1} done - installing {2}</value></data>
+  <data name="AppsRestoreDone" xml:space="preserve"><value>Finished: {0} installed, {1} already there, {2} failed.</value></data>
+  <data name="AppsRestoreCancelled" xml:space="preserve"><value>Cancelled: {0} installed, {1} already there, {2} failed, {3} skipped.</value></data>
+  <data name="AppsSt_Pending" xml:space="preserve"><value>waiting</value></data>
+  <data name="AppsSt_Running" xml:space="preserve"><value>installing...</value></data>
+  <data name="AppsSt_Installed" xml:space="preserve"><value>installed</value></data>
+  <data name="AppsSt_AlreadyInstalled" xml:space="preserve"><value>already installed</value></data>
+  <data name="AppsSt_Failed" xml:space="preserve"><value>failed</value></data>
+  <data name="AppsSt_Cancelled" xml:space="preserve"><value>skipped</value></data>
+  <data name="AppsSt_Skipped" xml:space="preserve"><value></value></data>
 </root>
