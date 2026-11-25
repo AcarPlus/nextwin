@@ -40,6 +40,14 @@ public class TweakCatalogTests
     }
 
     [Fact]
+    public void No_two_tweaks_manage_the_same_value()
+    {
+        // Overlapping tweaks would undo each other on revert.
+        var values = TweakCatalog.All.SelectMany(t => t.Settings).Select(s => RegPath.Display(s.Hive, s.Path, s.Name).ToLowerInvariant());
+        Assert.Empty(values.GroupBy(v => v).Where(g => g.Count() > 1).Select(g => g.Key));
+    }
+
+    [Fact]
     public void Every_tweak_writes_to_a_single_hive()
     {
         // The backup records the keys it creates in one hive only, so a tweak must not mix HKCU and HKLM.

@@ -202,6 +202,15 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="Tw.classicMenu.T" xml:space="preserve"><value>Klasik sağ tık menüsü</value></data>
   <data name="Tw.classicMenu.D" xml:space="preserve"><value>Windows 11'de tam Windows 10 sağ tık menüsünü geri getirir. Uygulamak için Gezgin'i yeniden başlat.</value></data>
   <data name="Tw.classicMenu.W" xml:space="preserve"><value>Windows 11 komutların çoğunu "Daha fazla seçenek göster" arkasına saklar. Bu, tam menüyü hemen getirir.</value></data>
+  <data name="Tw.fullPath.T" xml:space="preserve"><value>Başlıkta klasörün tam yolu</value></data>
+  <data name="Tw.fullPath.D" xml:space="preserve"><value>Dosya Gezgini açık klasörün tam yolunu (ör. C:\Program Files\Uygulama) başlıkta ve sekmede gösterir.</value></data>
+  <data name="Tw.fullPath.W" xml:space="preserve"><value>Aynı adlı klasörleri karıştırmazsın; hangi klasörde olduğunu her zaman görürsün.</value></data>
+  <data name="Tw.hideGallery.T" xml:space="preserve"><value>Galeri sol bölmede olmasın</value></data>
+  <data name="Tw.hideGallery.D" xml:space="preserve"><value>Dosya Gezgini'nin sol bölmesinden Galeri'yi kaldırır. Windows 11 22H2 ve sonrasında; uygulamak için Gezgin'i yeniden başlat.</value></data>
+  <data name="Tw.hideGallery.W" xml:space="preserve"><value>Galeri yalnız fotoğraflarını başka bir görünümde listeler; sol bölmede çoğu kişi için fazlalıktır.</value></data>
+  <data name="Tw.hideHome.T" xml:space="preserve"><value>Giriş sol bölmede olmasın</value></data>
+  <data name="Tw.hideHome.D" xml:space="preserve"><value>Dosya Gezgini'nin sol bölmesinden Giriş'i kaldırır. Gezgin'in Giriş yerine Bu Bilgisayar'da açılması için "Gezgin Bu Bilgisayar'da açılsın" ayarını da uygula. Uygulamak için Gezgin'i yeniden başlat.</value></data>
+  <data name="Tw.hideHome.W" xml:space="preserve"><value>Giriş son kullanılan ve önerilen dosyaları listeler; sol bölmede sürücülerinin ve klasörlerinin önünde durmasına gerek yok.</value></data>
   <data name="Tw.storageSense.T" xml:space="preserve"><value>Otomatik temizlik (Depolama Bilinci)</value></data>
   <data name="Tw.storageSense.D" xml:space="preserve"><value>Windows geçici dosyaları ve eski geri dönüşüm kutusunu temizleyerek kendi kendine yer açar.</value></data>
   <data name="Tw.storageSense.W" xml:space="preserve"><value>Hiçbir şey temizlemene gerek kalmadan boş alanın yavaş yavaş erimesini önler.</value></data>

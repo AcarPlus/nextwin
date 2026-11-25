@@ -202,6 +202,15 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="Tw.classicMenu.T" xml:space="preserve"><value>Classic right-click menu</value></data>
   <data name="Tw.classicMenu.D" xml:space="preserve"><value>Brings back the full Windows 10 right-click menu in Windows 11. Restart Explorer to apply.</value></data>
   <data name="Tw.classicMenu.W" xml:space="preserve"><value>Windows 11 hides most commands behind "Show more options". This restores the full menu at once.</value></data>
+  <data name="Tw.fullPath.T" xml:space="preserve"><value>Full folder path in the title</value></data>
+  <data name="Tw.fullPath.D" xml:space="preserve"><value>File Explorer shows the full path of the open folder (e.g. C:\Program Files\App) in the title and the tab.</value></data>
+  <data name="Tw.fullPath.W" xml:space="preserve"><value>You never mix up folders with the same name; you always see where you are.</value></data>
+  <data name="Tw.hideGallery.T" xml:space="preserve"><value>No Gallery in the navigation pane</value></data>
+  <data name="Tw.hideGallery.D" xml:space="preserve"><value>Removes Gallery from File Explorer's navigation pane. Windows 11 22H2 and later; restart Explorer to apply.</value></data>
+  <data name="Tw.hideGallery.W" xml:space="preserve"><value>Gallery only lists your photos in another view; for most people it is clutter in the navigation pane.</value></data>
+  <data name="Tw.hideHome.T" xml:space="preserve"><value>No Home in the navigation pane</value></data>
+  <data name="Tw.hideHome.D" xml:space="preserve"><value>Removes Home from File Explorer's navigation pane. To have Explorer open on This PC instead of Home, also apply "Open Explorer at This PC". Restart Explorer to apply.</value></data>
+  <data name="Tw.hideHome.W" xml:space="preserve"><value>Home lists recent and recommended files; it does not need to sit above your drives and folders in the navigation pane.</value></data>
   <data name="Tw.storageSense.T" xml:space="preserve"><value>Automatic cleanup (Storage Sense)</value></data>
   <data name="Tw.storageSense.D" xml:space="preserve"><value>Windows frees disk space on its own by clearing temporary files and the old recycle bin.</value></data>
   <data name="Tw.storageSense.W" xml:space="preserve"><value>Keeps free space from slowly disappearing without you having to clean anything.</value></data>

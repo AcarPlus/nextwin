@@ -40,6 +40,16 @@ public class TweakSpecTests
         ["telemetry"] = new(TweakCategory.Privacy, true, TweakEffect.Reboot, 0, false,
             D(HKLM, @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", 0)),
 
+        // ---- File Explorer ----
+        ["thisPc"] = new(TweakCategory.Explorer, false, TweakEffect.None, 0, false,
+            D(HKCU, Adv, "LaunchTo", 1)),
+        ["fullPath"] = new(TweakCategory.Explorer, false, TweakEffect.Broadcast, 0, false,
+            D(HKCU, @"Software\Microsoft\Windows\CurrentVersion\Explorer\CabinetState", "FullPath", 1)),
+        ["hideGallery"] = new(TweakCategory.Explorer, false, TweakEffect.RestartExplorer, 22621, false,
+            D(HKCU, @"Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}", "System.IsPinnedToNameSpaceTree", 0)),
+        ["hideHome"] = new(TweakCategory.Explorer, false, TweakEffect.RestartExplorer, 22621, false,
+            D(HKCU, @"Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}", "System.IsPinnedToNameSpaceTree", 0)),
+
         // ---- Taskbar ----
         ["taskbarLeft"] = new(TweakCategory.Taskbar, false, TweakEffect.Broadcast, 22000, false,
             D(HKCU, Adv, "TaskbarAl", 0)),
@@ -171,6 +181,20 @@ public class TweakSpecTests
             else Assert.True(s.Default.SameAs(now), s.Name);
         }
         Assert.All(t.CleanupKeys, k => Assert.False(reg.KeyExists(t.Settings[0].Hive, k), k));
+    }
+
+    [Fact]
+    public void Hiding_home_and_opening_on_this_pc_are_independent()
+    {
+        // "Open on This PC" already exists (LaunchTo); hiding Home must not write it too, or reverting one would undo the other.
+        var (reg, engine) = New();
+        engine.Apply(T("thisPc"));
+        engine.Apply(T("hideHome"));
+        engine.Revert(T("hideHome"));
+
+        Assert.Equal(TweakState.On, engine.GetState(T("thisPc")));
+        Assert.Equal(TweakState.Off, engine.GetState(T("hideHome")));
+        Assert.Equal("1", reg.Get(HKCU, Adv, "LaunchTo")!.Text);
     }
 
     [Theory]

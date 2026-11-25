@@ -17,6 +17,9 @@ public static class TweakCatalog
     private const string ClassicMenuClsid = @"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}";
     private const string SearchPolicy = @"Software\Policies\Microsoft\Windows\Explorer";
     private const string EndTaskKey = Adv + @"\TaskbarDeveloperSettings";
+    private const string CabinetState = @"Software\Microsoft\Windows\CurrentVersion\Explorer\CabinetState";
+    private const string GalleryClsid = @"Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}";
+    private const string HomeClsid = @"Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}";
     private const string SearchKey = @"Software\Microsoft\Windows\CurrentVersion\Search";
     private const string UserPolicy = @"Software\Policies\Microsoft\Windows";
     private const string CopilotPolicy = UserPolicy + @"\WindowsCopilot";
@@ -196,6 +199,25 @@ public static class TweakCatalog
         {
             Id = "thisPc", Category = TweakCategory.Explorer, Icon = "",
             Settings = new[] { U(Adv, "LaunchTo", 1) }
+        },
+        new Tweak
+        {
+            Id = "fullPath", Category = TweakCategory.Explorer, Icon = "", Effect = TweakEffect.Broadcast,
+            Settings = new[] { U(CabinetState, "FullPath", 1) }
+        },
+        new Tweak
+        {
+            // A per-user override of the shell folder's "pinned to the navigation pane" flag; the key itself is ours.
+            Id = "hideGallery", Category = TweakCategory.Explorer, Icon = "", MinBuild = 22621, Effect = TweakEffect.RestartExplorer,
+            Settings = new[] { U(GalleryClsid, "System.IsPinnedToNameSpaceTree", 0) },
+            CleanupKeys = new[] { GalleryClsid }
+        },
+        new Tweak
+        {
+            // Hiding Home does not change where Explorer opens: that is "thisPc" (LaunchTo), kept as a separate tweak.
+            Id = "hideHome", Category = TweakCategory.Explorer, Icon = "", MinBuild = 22621, Effect = TweakEffect.RestartExplorer,
+            Settings = new[] { U(HomeClsid, "System.IsPinnedToNameSpaceTree", 0) },
+            CleanupKeys = new[] { HomeClsid }
         },
         new Tweak
         {
