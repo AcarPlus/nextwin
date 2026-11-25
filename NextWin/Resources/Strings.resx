@@ -138,6 +138,7 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="TwEff_SignOut" xml:space="preserve"><value>Sign out and in again to apply.</value></data>
   <data name="TwEff_Reboot" xml:space="preserve"><value>Restart the PC to apply.</value></data>
   <data name="TwCat_Privacy" xml:space="preserve"><value>Privacy and ads</value></data>
+  <data name="TwCat_Taskbar" xml:space="preserve"><value>Taskbar</value></data>
   <data name="TwCat_Explorer" xml:space="preserve"><value>File Explorer</value></data>
   <data name="TwCat_Storage" xml:space="preserve"><value>Storage and startup</value></data>
   <data name="TwCat_Comfort" xml:space="preserve"><value>Everyday comfort</value></data>
@@ -177,6 +178,18 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="Tw.telemetry.T" xml:space="preserve"><value>Keep diagnostic data to a minimum</value></data>
   <data name="Tw.telemetry.D" xml:space="preserve"><value>Lowers the diagnostic data sent to Microsoft to the lowest level your edition allows ("Required" on Home and Pro). Needs administrator; takes effect after a restart. Windows Settings may then say "Some settings are managed by your organization".</value></data>
   <data name="Tw.telemetry.W" xml:space="preserve"><value>Optional diagnostic data sends Microsoft detailed information about how you use apps and features.</value></data>
+  <data name="Tw.taskbarLeft.T" xml:space="preserve"><value>Taskbar icons on the left</value></data>
+  <data name="Tw.taskbarLeft.D" xml:space="preserve"><value>Start and app icons line up on the left of the taskbar, as in Windows 10.</value></data>
+  <data name="Tw.taskbarLeft.W" xml:space="preserve"><value>Start always sits in the same corner, and icons do not move around as apps open and close.</value></data>
+  <data name="Tw.taskbarSearch.T" xml:space="preserve"><value>No search box on the taskbar</value></data>
+  <data name="Tw.taskbarSearch.D" xml:space="preserve"><value>Hides the search box and icon on the taskbar. To search, open Start and type.</value></data>
+  <data name="Tw.taskbarSearch.W" xml:space="preserve"><value>The search box takes a lot of taskbar room, and typing in Start opens the same search.</value></data>
+  <data name="Tw.taskView.T" xml:space="preserve"><value>Hide the Task View button</value></data>
+  <data name="Tw.taskView.D" xml:space="preserve"><value>Hides the Task View button on the taskbar. Win+Tab keeps working.</value></data>
+  <data name="Tw.taskView.W" xml:space="preserve"><value>Most people use virtual desktops with the shortcut or not at all; the button only takes room.</value></data>
+  <data name="Tw.clockSeconds.T" xml:space="preserve"><value>Show seconds in the clock</value></data>
+  <data name="Tw.clockSeconds.D" xml:space="preserve"><value>The taskbar clock shows seconds too. Windows 11 22H2 and later; restart Explorer to apply.</value></data>
+  <data name="Tw.clockSeconds.W" xml:space="preserve"><value>When timing matters you see the seconds at a glance. May use slightly more power.</value></data>
   <data name="Tw.fileExt.T" xml:space="preserve"><value>Show file extensions</value></data>
   <data name="Tw.fileExt.D" xml:space="preserve"><value>Always shows .pdf, .docx, .exe and other extensions in File Explorer.</value></data>
   <data name="Tw.fileExt.W" xml:space="preserve"><value>Hidden extensions let a file named invoice.pdf.exe pass as a PDF. Seeing them is safer.</value></data>

@@ -17,6 +17,7 @@ public static class TweakCatalog
     private const string ClassicMenuClsid = @"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}";
     private const string SearchPolicy = @"Software\Policies\Microsoft\Windows\Explorer";
     private const string EndTaskKey = Adv + @"\TaskbarDeveloperSettings";
+    private const string SearchKey = @"Software\Microsoft\Windows\CurrentVersion\Search";
     private const string UserPolicy = @"Software\Policies\Microsoft\Windows";
     private const string CopilotPolicy = UserPolicy + @"\WindowsCopilot";
     private const string AiPolicy = UserPolicy + @"\WindowsAI";
@@ -150,6 +151,36 @@ public static class TweakCatalog
             CleanupKeys = new[] { DataCollectionPolicy }
         },
 
+        // ---- Taskbar ----
+        new Tweak
+        {
+            Id = "taskbarLeft", Category = TweakCategory.Taskbar, Icon = "", MinBuild = 22000, Effect = TweakEffect.Broadcast,
+            Settings = new[] { U(Adv, "TaskbarAl", 0) }
+        },
+        new Tweak
+        {
+            // 0 = hidden (1 = icon, 2 = box, 3 = icon and label); the Windows default depends on the build, so revert deletes.
+            Id = "taskbarSearch", Category = TweakCategory.Taskbar, Icon = "", Effect = TweakEffect.Broadcast,
+            Settings = new[] { U(SearchKey, "SearchboxTaskbarMode", 0) }
+        },
+        new Tweak
+        {
+            Id = "taskView", Category = TweakCategory.Taskbar, Icon = "", Effect = TweakEffect.Broadcast,
+            Settings = new[] { U(Adv, "ShowTaskViewButton", 0) }
+        },
+        new Tweak
+        {
+            // Windows 11 dropped the clock seconds and brought them back in 22H2 (22621) updates.
+            Id = "clockSeconds", Category = TweakCategory.Taskbar, Icon = "", MinBuild = 22621, Effect = TweakEffect.RestartExplorer,
+            Settings = new[] { U(Adv, "ShowSecondsInSystemClock", 1) }
+        },
+        new Tweak
+        {
+            Id = "endTask", Category = TweakCategory.Taskbar, Icon = "", MinBuild = 22631,
+            Settings = new[] { U(EndTaskKey, "TaskbarEndTask", 1) },
+            CleanupKeys = new[] { EndTaskKey }
+        },
+
         // ---- File Explorer ----
         new Tweak
         {
@@ -214,12 +245,6 @@ public static class TweakCatalog
                 US(@"Control Panel\Mouse", "MouseThreshold1", "0", "6"),
                 US(@"Control Panel\Mouse", "MouseThreshold2", "0", "10"),
             }
-        },
-        new Tweak
-        {
-            Id = "endTask", Category = TweakCategory.Comfort, Icon = "", MinBuild = 22631,
-            Settings = new[] { U(EndTaskKey, "TaskbarEndTask", 1) },
-            CleanupKeys = new[] { EndTaskKey }
         },
     };
 }

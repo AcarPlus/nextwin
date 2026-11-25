@@ -39,6 +39,18 @@ public class TweakSpecTests
             D(HKLM, @"SOFTWARE\Policies\Microsoft\Windows\System", "UploadUserActivities", 0)),
         ["telemetry"] = new(TweakCategory.Privacy, true, TweakEffect.Reboot, 0, false,
             D(HKLM, @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", 0)),
+
+        // ---- Taskbar ----
+        ["taskbarLeft"] = new(TweakCategory.Taskbar, false, TweakEffect.Broadcast, 22000, false,
+            D(HKCU, Adv, "TaskbarAl", 0)),
+        ["taskbarSearch"] = new(TweakCategory.Taskbar, false, TweakEffect.Broadcast, 0, false,
+            D(HKCU, @"Software\Microsoft\Windows\CurrentVersion\Search", "SearchboxTaskbarMode", 0)),
+        ["taskView"] = new(TweakCategory.Taskbar, false, TweakEffect.Broadcast, 0, false,
+            D(HKCU, Adv, "ShowTaskViewButton", 0)),
+        ["clockSeconds"] = new(TweakCategory.Taskbar, false, TweakEffect.RestartExplorer, 22621, false,
+            D(HKCU, Adv, "ShowSecondsInSystemClock", 1)),
+        ["endTask"] = new(TweakCategory.Taskbar, false, TweakEffect.None, 22631, false,
+            D(HKCU, Adv + @"\TaskbarDeveloperSettings", "TaskbarEndTask", 1)),
     };
 
     public static TheoryData<string> Ids()

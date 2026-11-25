@@ -17,6 +17,8 @@ public static class ShellNotify
     public static void AfterTweak(TweakEffect effect)
     {
         if (effect == TweakEffect.None) return;
-        SendMessageTimeout(HwndBroadcast, WmSettingChange, UIntPtr.Zero, "ShellState", SmtoAbortIfHung, 1000, out _);
+        // Explorer windows, the taskbar and the app colour mode each listen for their own area name.
+        foreach (var area in new[] { "ShellState", "TraySettings", "ImmersiveColorSet" })
+            SendMessageTimeout(HwndBroadcast, WmSettingChange, UIntPtr.Zero, area, SmtoAbortIfHung, 1000, out _);
     }
 }

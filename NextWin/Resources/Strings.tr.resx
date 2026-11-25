@@ -138,6 +138,7 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="TwEff_SignOut" xml:space="preserve"><value>Uygulanması için oturumu kapatıp yeniden aç.</value></data>
   <data name="TwEff_Reboot" xml:space="preserve"><value>Uygulanması için bilgisayarı yeniden başlat.</value></data>
   <data name="TwCat_Privacy" xml:space="preserve"><value>Gizlilik ve reklamlar</value></data>
+  <data name="TwCat_Taskbar" xml:space="preserve"><value>Görev çubuğu</value></data>
   <data name="TwCat_Explorer" xml:space="preserve"><value>Dosya Gezgini</value></data>
   <data name="TwCat_Storage" xml:space="preserve"><value>Depolama ve başlangıç</value></data>
   <data name="TwCat_Comfort" xml:space="preserve"><value>Günlük rahatlık</value></data>
@@ -177,6 +178,18 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="Tw.telemetry.T" xml:space="preserve"><value>Tanılama verisini en aza indir</value></data>
   <data name="Tw.telemetry.D" xml:space="preserve"><value>Microsoft'a gönderilen tanılama verisini Windows sürümünün izin verdiği en düşük düzeye indirir (Home ve Pro'da "Gerekli"). Yönetici gerekir, yeniden başlatınca geçerli olur. Windows Ayarlar'da "Bazı ayarlar kuruluşunuz tarafından yönetiliyor" yazabilir.</value></data>
   <data name="Tw.telemetry.W" xml:space="preserve"><value>İsteğe bağlı tanılama verisi, uygulamaları ve özellikleri nasıl kullandığını ayrıntılı biçimde Microsoft'a gönderir.</value></data>
+  <data name="Tw.taskbarLeft.T" xml:space="preserve"><value>Görev çubuğu simgeleri solda</value></data>
+  <data name="Tw.taskbarLeft.D" xml:space="preserve"><value>Başlat ve uygulama simgeleri Windows 10'daki gibi görev çubuğunun soluna hizalanır.</value></data>
+  <data name="Tw.taskbarLeft.W" xml:space="preserve"><value>Başlat hep aynı köşede durur; uygulamalar açılıp kapandıkça simgeler yer değiştirmez.</value></data>
+  <data name="Tw.taskbarSearch.T" xml:space="preserve"><value>Görev çubuğunda arama kutusu olmasın</value></data>
+  <data name="Tw.taskbarSearch.D" xml:space="preserve"><value>Görev çubuğundaki arama kutusunu ve simgesini gizler. Aramak için Başlat'ı açıp yazman yeter.</value></data>
+  <data name="Tw.taskbarSearch.W" xml:space="preserve"><value>Arama kutusu görev çubuğunda geniş yer kaplar; Başlat'ta yazmak aynı aramayı açar.</value></data>
+  <data name="Tw.taskView.T" xml:space="preserve"><value>Görev Görünümü düğmesi gizli</value></data>
+  <data name="Tw.taskView.D" xml:space="preserve"><value>Görev çubuğundaki Görev Görünümü düğmesini gizler. Win+Tab çalışmaya devam eder.</value></data>
+  <data name="Tw.taskView.W" xml:space="preserve"><value>Sanal masaüstlerini çoğu kişi kısayolla kullanır ya da hiç kullanmaz; düğme yalnız yer kaplar.</value></data>
+  <data name="Tw.clockSeconds.T" xml:space="preserve"><value>Saatte saniyeler görünsün</value></data>
+  <data name="Tw.clockSeconds.D" xml:space="preserve"><value>Görev çubuğundaki saat saniyeleri de gösterir. Windows 11 22H2 ve sonrasında; uygulamak için Gezgin'i yeniden başlat.</value></data>
+  <data name="Tw.clockSeconds.W" xml:space="preserve"><value>Zamanlamanın önemli olduğu işlerde saniyeyi bir bakışta görürsün. Biraz daha fazla güç harcayabilir.</value></data>
   <data name="Tw.fileExt.T" xml:space="preserve"><value>Dosya uzantılarını göster</value></data>
   <data name="Tw.fileExt.D" xml:space="preserve"><value>Dosya Gezgini'nde .pdf, .docx, .exe gibi uzantıları her zaman gösterir.</value></data>
   <data name="Tw.fileExt.W" xml:space="preserve"><value>Gizli uzantılar fatura.pdf.exe gibi bir dosyanın PDF gibi görünmesine yol açar. Görmek daha güvenli.</value></data>
