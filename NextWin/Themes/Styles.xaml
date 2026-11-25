@@ -250,13 +250,31 @@
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
                         <Border x:Name="Hv" Background="{DynamicResource SurfaceHoverBrush}" Opacity="0" />
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <ContentPresenter x:Name="Cp" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
+                        <!-- Tag = "hot" / "pressed" comes from WindowFrame while the maximize button answers
+                             HTMAXBUTTON (Snap Layouts): the mouse is then in the non-client area, so no IsMouseOver. -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True" /></MultiTrigger.Conditions>
+                            <MultiTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource HoverIn}" /></MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions><BeginStoryboard Storyboard="{StaticResource HoverOut}" /></MultiTrigger.ExitActions>
+                        </MultiTrigger>
+                        <Trigger Property="Tag" Value="hot">
                             <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource HoverIn}" /></Trigger.EnterActions>
                             <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource HoverOut}" /></Trigger.ExitActions>
                         </Trigger>
+                        <Trigger Property="Tag" Value="pressed">
+                            <Setter TargetName="Hv" Property="Opacity" Value="0.7" />
+                            <Setter TargetName="Cp" Property="Opacity" Value="0.75" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Cp" Property="Opacity" Value="0.75" />
+                        </Trigger>
+                        <!-- Inactive window: glyphs fade like the native caption buttons do. -->
+                        <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                            <Setter TargetName="Cp" Property="Opacity" Value="0.45" />
+                        </DataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -267,15 +285,34 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
-                        <Border x:Name="Hv" Background="#E81123" Opacity="0" />
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border x:Name="Hv" Background="#C42B1C" Opacity="0" />
+                        <ContentPresenter x:Name="Cp" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
+                        <!-- Tag = "hot" / "pressed" comes from WindowFrame while the maximize button answers
+                             HTMAXBUTTON (Snap Layouts): the mouse is then in the non-client area, so no IsMouseOver. -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True" /></MultiTrigger.Conditions>
+                            <Setter Property="Foreground" Value="White" />
+                            <MultiTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource HoverIn}" /></MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions><BeginStoryboard Storyboard="{StaticResource HoverOut}" /></MultiTrigger.ExitActions>
+                        </MultiTrigger>
+                        <Trigger Property="Tag" Value="hot">
                             <Setter Property="Foreground" Value="White" />
                             <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource HoverIn}" /></Trigger.EnterActions>
                             <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource HoverOut}" /></Trigger.ExitActions>
                         </Trigger>
+                        <Trigger Property="Tag" Value="pressed">
+                            <Setter TargetName="Hv" Property="Opacity" Value="0.7" />
+                            <Setter TargetName="Cp" Property="Opacity" Value="0.75" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Cp" Property="Opacity" Value="0.75" />
+                        </Trigger>
+                        <!-- Inactive window: glyphs fade like the native caption buttons do. -->
+                        <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                            <Setter TargetName="Cp" Property="Opacity" Value="0.45" />
+                        </DataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

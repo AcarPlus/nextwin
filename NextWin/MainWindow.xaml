@@ -36,8 +36,19 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <!-- Title: the app's own .ico (frame picked for the DPI in code) and name; fades when inactive. -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image Source="/Assets/nextwin-64.png" Width="24" Height="24" Margin="0,0,10,0"
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Opacity" Value="1" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                                    <Setter Property="Opacity" Value="0.55" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <Image x:Name="TitleIcon" Source="/Assets/nextwin.ico" Width="24" Height="24" Margin="0,0,10,0"
                            RenderOptions.BitmapScalingMode="HighQuality" />
 
                     <TextBlock Text="nextwin" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" VerticalAlignment="Center" />
@@ -82,13 +93,16 @@
                     <ComboBox AutomationProperties.AutomationId="langCombo" Width="112" Height="30" ItemsSource="{Binding Languages}"
                               DisplayMemberPath="Name" SelectedItem="{Binding SelectedLanguage}" />
                 </StackPanel>
-                <!-- Own caption buttons: used only without Mica. With Mica the native Windows 11 buttons
-                     (with Snap Layouts) show through and this panel just reserves their space (Hidden). -->
+                <!-- Own caption buttons (also over Mica). The maximize button answers HTMAXBUTTON in
+                     WindowFrame, so Windows 11 shows Snap Layouts on it. -->
                 <StackPanel x:Name="CaptionButtons" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top"
                             WindowChrome.IsHitTestVisibleInChrome="True">
-                    <Button x:Name="MinBtn" Style="{StaticResource CaptionButton}" Height="36" Content="&#xE921;" Click="OnMin" />
-                    <Button x:Name="MaxBtn" Style="{StaticResource CaptionButton}" Height="36" Content="&#xE922;" Click="OnMax" />
-                    <Button Style="{StaticResource CloseButton}" Height="36" Content="&#xE8BB;" Click="OnCloseBtn" />
+                    <Button x:Name="MinBtn" Style="{StaticResource CaptionButton}" Height="36" Content="&#xE921;" Click="OnMin"
+                            AutomationProperties.AutomationId="minButton" />
+                    <Button x:Name="MaxBtn" Style="{StaticResource CaptionButton}" Height="36" Content="&#xE922;" Click="OnMax"
+                            AutomationProperties.AutomationId="maxButton" />
+                    <Button Style="{StaticResource CloseButton}" Height="36" Content="&#xE8BB;" Click="OnCloseBtn"
+                            AutomationProperties.AutomationId="closeButton" />
                 </StackPanel>
             </Grid>
 

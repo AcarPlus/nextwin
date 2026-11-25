@@ -9,12 +9,16 @@ namespace NextWin;
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _vm = new();
+    private readonly WindowFrame _frame;
 
     public MainWindow()
     {
         InitializeComponent();
         DataContext = _vm;
-        SourceInitialized += (_, _) => ApplyBackdrop();
+        _frame = new WindowFrame(this, MaxBtn);
+        SourceInitialized += (_, _) => { _frame.Attach(); ApplyBackdrop(); };
+        DpiChanged += (_, _) => LoadTitleIcon();
+        Loaded += (_, _) => LoadTitleIcon();
         StateChanged += (_, _) => UpdateState();
         ThemeManager.Changed += ApplyBackdrop;
         // Short windows get a compact hero so the pipeline and focus card keep room.
@@ -33,24 +37,23 @@ public partial class MainWindow : Window
             bool mica = ThemeManager.ApplyWindowEffects(hwnd);
             if (mica) Background = System.Windows.Media.Brushes.Transparent;
             else SetResourceReference(BackgroundProperty, "BgBrush");
-            UseNativeCaption(mica);
         }
-        catch { SetResourceReference(BackgroundProperty, "BgBrush"); UseNativeCaption(false); }
+        catch { SetResourceReference(BackgroundProperty, "BgBrush"); }
     }
 
-    // With Mica the frame is extended over the whole window, so DWM already draws the native caption
-    // buttons behind our transparent title bar; drawing our own on top doubled them.
-    private void UseNativeCaption(bool native)
+    private void LoadTitleIcon()
     {
-        var chrome = System.Windows.Shell.WindowChrome.GetWindowChrome(this);
-        if (chrome != null) chrome.UseAeroCaptionButtons = native;
-        CaptionButtons.Visibility = native ? Visibility.Hidden : Visibility.Visible;
+        var icon = WindowFrame.LoadIcon(new Uri("pack://application:,,,/Assets/nextwin.ico"), TitleIcon.Width, this);
+        if (icon != null) TitleIcon.Source = icon;
     }
 
     private void UpdateState()
     {
         bool max = WindowState == WindowState.Maximized;
-        Root.Margin = max ? SystemParameters.WindowResizeBorderThickness : new Thickness(0);
+        // WM_GETMINMAXINFO (WindowFrame) already fits a maximized window to the work area, so no root margin.
+        // The resize border is switched off while maximized so the top edge drags the window (restore) instead.
+        var chrome = System.Windows.Shell.WindowChrome.GetWindowChrome(this);
+        if (chrome != null) chrome.ResizeBorderThickness = max ? new Thickness(0) : new Thickness(6);
         MaxBtn.Content = max ? "" : "";
     }
 
