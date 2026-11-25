@@ -15,7 +15,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = _vm;
-        _frame = new WindowFrame(this, MaxBtn);
+        _frame = new WindowFrame(this, TopBar, MaxBtn);
         SourceInitialized += (_, _) => { _frame.Attach(); ApplyBackdrop(); };
         DpiChanged += (_, _) => LoadTitleIcon();
         Loaded += (_, _) => LoadTitleIcon();

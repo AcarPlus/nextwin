@@ -118,6 +118,7 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="SumSkip" xml:space="preserve"><value>atlandı</value></data>
   <data name="Done" xml:space="preserve"><value>Tamam</value></data>
   <data name="Back" xml:space="preserve"><value>Odak görünümüne dön</value></data>
+  <data name="NavMaintenance" xml:space="preserve"><value>Bakım</value></data>
   <data name="NavSettings" xml:space="preserve"><value>Ayarlar</value></data>
   <data name="TwPageTitle" xml:space="preserve"><value>Ayarlar</value></data>
   <data name="TwPageSub" xml:space="preserve"><value>Windows'un gizlediği ya da kötü ayarladığı ayarlar. Hepsi geri alınabilir; ilk değişiklikten önce özgün değer yedeklenir.</value></data>

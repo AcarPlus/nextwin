@@ -118,6 +118,7 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="SumSkip" xml:space="preserve"><value>skipped</value></data>
   <data name="Done" xml:space="preserve"><value>Done</value></data>
   <data name="Back" xml:space="preserve"><value>Back to focus view</value></data>
+  <data name="NavMaintenance" xml:space="preserve"><value>Maintenance</value></data>
   <data name="NavSettings" xml:space="preserve"><value>Settings</value></data>
   <data name="TwPageTitle" xml:space="preserve"><value>Settings</value></data>
   <data name="TwPageSub" xml:space="preserve"><value>Settings Windows hides or gets wrong. Each one can be undone, and the original value is saved before the first change.</value></data>

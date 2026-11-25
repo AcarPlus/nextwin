@@ -27,19 +27,22 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Top bar -->
-            <Grid Grid.Row="0" Margin="20,0,0,0">
+            <!-- Top bar: the app's own bar is the window's top edge; there is no separate title strip. Its empty space
+                 drags the window (HTCAPTION from WindowFrame: double click maximizes, right click opens the window menu);
+                 the pills, tools and caption buttons stay clickable. -->
+            <Grid Grid.Row="0" x:Name="TopBar" Margin="16,0,0,0">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <!-- Title: the app's own .ico (frame picked for the DPI in code) and name; fades when inactive. -->
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
+                <!-- Small app icon (the .ico frame is picked for the DPI in code); part of the drag area, fades when inactive. -->
+                <Image x:Name="TitleIcon" Source="/Assets/nextwin.ico" Width="18" Height="18" Margin="0,0,14,0" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="nextwin">
+                    <Image.Style>
+                        <Style TargetType="Image">
                             <Setter Property="Opacity" Value="1" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
@@ -47,24 +50,21 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </StackPanel.Style>
-                    <Image x:Name="TitleIcon" Source="/Assets/nextwin.ico" Width="24" Height="24" Margin="0,0,10,0"
-                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Image.Style>
+                </Image>
 
-                    <TextBlock Text="nextwin" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" VerticalAlignment="Center" />
-                </StackPanel>
-
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0"
+                <!-- Page pills -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
                             WindowChrome.IsHitTestVisibleInChrome="True">
-                    <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowApps}" Margin="0,0,10,0"
-                                  AutomationProperties.AutomationId="appsToggle"
-                                  AutomationProperties.Name="{Binding [NavApps], Source={x:Static inf:Loc.Instance}}">
+                    <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowMaintenance}" Margin="0,0,8,0"
+                                  AutomationProperties.AutomationId="maintenanceToggle"
+                                  AutomationProperties.Name="{Binding [NavMaintenance], Source={x:Static inf:Loc.Instance}}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE71D;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,7,0" />
-                            <TextBlock Text="{Binding [NavApps], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
+                            <TextBlock Text="&#xE90F;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,7,0" />
+                            <TextBlock Text="{Binding [NavMaintenance], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
                         </StackPanel>
                     </ToggleButton>
-                    <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowSettings}" Margin="0,0,10,0"
+                    <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowSettings}" Margin="0,0,8,0"
                                   AutomationProperties.AutomationId="settingsToggle"
                                   AutomationProperties.Name="{Binding [NavSettings], Source={x:Static inf:Loc.Instance}}">
                         <StackPanel Orientation="Horizontal">
@@ -72,6 +72,19 @@
                             <TextBlock Text="{Binding [NavSettings], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
                         </StackPanel>
                     </ToggleButton>
+                    <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowApps}"
+                                  AutomationProperties.AutomationId="appsToggle"
+                                  AutomationProperties.Name="{Binding [NavApps], Source={x:Static inf:Loc.Instance}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE71D;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,7,0" />
+                            <TextBlock Text="{Binding [NavApps], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
+                </StackPanel>
+
+                <!-- Tools -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0"
+                            WindowChrome.IsHitTestVisibleInChrome="True">
                     <Button Style="{StaticResource ToolButton}" Command="{Binding UserAccountsCommand}" Padding="10,6" Margin="0,0,2,0"
                             ToolTip="{Binding [UserAccounts], Source={x:Static inf:Loc.Instance}}"
                             AutomationProperties.Name="{Binding [UserAccounts], Source={x:Static inf:Loc.Instance}}">

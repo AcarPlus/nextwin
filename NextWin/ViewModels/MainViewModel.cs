@@ -325,7 +325,7 @@ public sealed class MainViewModel : ObservableObject
     public ICommand ShowAppsCommand { get; }
     public bool ShowSettings { get => Nav.ShowSettings; set => Nav.ShowSettings = value; }
     public bool ShowApps { get => Nav.ShowApps; set => Nav.ShowApps = value; }
-    public bool ShowMaintenance => Nav.ShowMaintenance;
+    public bool ShowMaintenance { get => Nav.ShowMaintenance; set => Nav.ShowMaintenance = value; }
 
     public ICommand RunCommand { get; }
     public ICommand CancelCommand { get; }

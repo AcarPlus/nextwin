@@ -4,19 +4,23 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Shell;
 
 namespace NextWin.Infrastructure;
 
 /// <summary>
-/// Win32 side of the custom title bar. WindowChrome (MainWindow.xaml) removes the Windows caption and keeps the
-/// resize borders, Aero Snap, Win+arrow keys, the DWM shadow, Alt+Tab and the system menu. This hook adds:
+/// Win32 side of the window frame. There is no title strip: WindowChrome (MainWindow.xaml) removes the Windows caption
+/// and the app's own top bar sits at the window's top edge. WindowChrome keeps Aero Snap, Win+arrow keys, the DWM
+/// shadow, Alt+Tab and the system menu. This hook adds:
 /// <list type="bullet">
+/// <item>WM_NCHITTEST (<see cref="HitTest"/>): resize borders, the top bar's empty space as HTCAPTION (drag, double
+/// click to maximize, right click for the window menu), its pills/tools/buttons as HTCLIENT.</item>
 /// <item>WM_GETMINMAXINFO: a maximized window covers exactly the work area of its monitor (no overflow
 /// past the screen edges, the taskbar stays visible, an auto-hide taskbar can still be revealed).</item>
 /// <item>WM_NCHITTEST → HTMAXBUTTON over our maximize button, so Windows 11 shows its Snap Layouts flyout.
 /// The button then lives in the non-client area, so hover/press/click are driven from here.</item>
 /// <item>No WS_SYSMENU: with the frame extended for Mica, DWM would otherwise draw its own caption buttons under
-/// ours (doubled). The system menu itself stays: right click on the title bar (WindowChrome), Alt+Space and the
+/// ours (doubled). The system menu itself stays: right click on the top bar's empty space (WindowChrome), Alt+Space and the
 /// taskbar's window menu (WM_POPUPSYSTEMMENU) open it from here.</item>
 /// </list>
 /// </summary>
@@ -36,16 +40,22 @@ public sealed class WindowFrame
     private const int WM_NCLBUTTONDBLCLK = 0x00A3;
     private const int WM_MOUSEMOVE = 0x0200;
     private const int WM_NCMOUSELEAVE = 0x02A2;
-    private const int HTMAXBUTTON = 9;
+    public const int HTCLIENT = 1, HTCAPTION = 2, HTMAXBUTTON = 9;
+    public const int HTLEFT = 10, HTRIGHT = 11, HTTOP = 12, HTTOPLEFT = 13, HTTOPRIGHT = 14;
+    public const int HTBOTTOM = 15, HTBOTTOMLEFT = 16, HTBOTTOMRIGHT = 17;
 
     private readonly Window _window;
+    private readonly FrameworkElement _topBar;
     private readonly Button _maxButton;
     private IntPtr _hwnd;
     private bool _hot, _pressed;
 
-    public WindowFrame(Window window, Button maxButton)
+    /// <param name="topBar">The app's top bar at the window's top edge: its empty space is the drag area.</param>
+    /// <param name="maxButton">The maximize button inside the top bar (answers HTMAXBUTTON for Snap Layouts).</param>
+    public WindowFrame(Window window, FrameworkElement topBar, Button maxButton)
     {
         _window = window;
+        _topBar = topBar;
         _maxButton = maxButton;
     }
 
@@ -105,14 +115,13 @@ public sealed class WindowFrame
                 break;
 
             case WM_NCHITTEST:
-                if (IsOverMaxButton(lParam))
                 {
-                    SetHot(true);
+                    int ht = HitTestScreen(lParam);
+                    if (ht == 0) { SetHot(false); break; } // layout not ready: leave it to WindowChrome
+                    SetHot(ht == HTMAXBUTTON);
                     handled = true;
-                    return new IntPtr(HTMAXBUTTON);
+                    return new IntPtr(ht);
                 }
-                SetHot(false);
-                break;
 
             case WM_NCMOUSEMOVE:
                 if (wParam.ToInt32() == HTMAXBUTTON) TrackNonClientLeave(hwnd);
@@ -152,17 +161,53 @@ public sealed class WindowFrame
     private void ToggleMaximize() =>
         _window.WindowState = _window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
-    private bool IsOverMaxButton(IntPtr lParam)
+    /// <summary>WM_NCHITTEST for a screen point (lParam); 0 when the window cannot be hit tested yet.</summary>
+    private int HitTestScreen(IntPtr lParam)
     {
-        if (!_maxButton.IsVisible || PresentationSource.FromVisual(_maxButton) == null) return false;
+        if (PresentationSource.FromVisual(_window) == null || !_topBar.IsLoaded) return 0;
         long lp = lParam.ToInt64();
         var screen = new Point((short)(lp & 0xFFFF), (short)((lp >> 16) & 0xFFFF));
         try
         {
-            var p = _maxButton.PointFromScreen(screen);
-            return p.X >= 0 && p.Y >= 0 && p.X < _maxButton.ActualWidth && p.Y < _maxButton.ActualHeight;
+            var p = _window.PointFromScreen(screen); // DIP; the client area is the whole window (no Windows frame)
+            var size = new Size(_window.ActualWidth, _window.ActualHeight);
+            var bar = _topBar.TransformToAncestor(_window).TransformBounds(new Rect(0, 0, _topBar.ActualWidth, _topBar.ActualHeight));
+            var max = _maxButton.IsVisible
+                ? _maxButton.TransformToAncestor(_window).TransformBounds(new Rect(0, 0, _maxButton.ActualWidth, _maxButton.ActualHeight))
+                : Rect.Empty;
+            double border = _window.WindowState == WindowState.Maximized ? 0
+                : WindowChrome.GetWindowChrome(_window)?.ResizeBorderThickness.Top ?? 0;
+            return HitTest(p, size, border, bar.Bottom, max, IsOverControl(p));
         }
-        catch (InvalidOperationException) { return false; }
+        catch (InvalidOperationException) { return 0; }
+    }
+
+    /// <summary>True over an element marked WindowChrome.IsHitTestVisibleInChrome (pills, tools, caption buttons).</summary>
+    private bool IsOverControl(Point p) =>
+        _window.InputHitTest(p) is { } e && WindowChrome.GetIsHitTestVisibleInChrome(e);
+
+    /// <summary>
+    /// Hit test of a point in window coordinates (DIP). Order: resize border (<paramref name="border"/> is 0 while
+    /// maximized), maximize button (HTMAXBUTTON, Snap Layouts), a clickable control (HTCLIENT), the rest of the top bar
+    /// above <paramref name="barBottom"/> (HTCAPTION: drag area), everything else HTCLIENT.
+    /// </summary>
+    public static int HitTest(Point p, Size window, double border, double barBottom, Rect maxButton, bool overControl)
+    {
+        if (border > 0)
+        {
+            // Corners get a larger grip along the edges, like Windows does.
+            double grip = border * 2;
+            bool left = p.X < border, right = p.X >= window.Width - border;
+            bool top = p.Y < border, bottom = p.Y >= window.Height - border;
+            if (top) return p.X < grip ? HTTOPLEFT : p.X >= window.Width - grip ? HTTOPRIGHT : HTTOP;
+            if (bottom) return p.X < grip ? HTBOTTOMLEFT : p.X >= window.Width - grip ? HTBOTTOMRIGHT : HTBOTTOM;
+            if (left) return p.Y < grip ? HTTOPLEFT : p.Y >= window.Height - grip ? HTBOTTOMLEFT : HTLEFT;
+            if (right) return p.Y < grip ? HTTOPRIGHT : p.Y >= window.Height - grip ? HTBOTTOMRIGHT : HTRIGHT;
+        }
+        if (!maxButton.IsEmpty && p.X >= maxButton.Left && p.X < maxButton.Right && p.Y >= maxButton.Top && p.Y < maxButton.Bottom)
+            return HTMAXBUTTON;
+        if (overControl) return HTCLIENT;
+        return p.Y < barBottom ? HTCAPTION : HTCLIENT;
     }
 
     private void SetHot(bool hot)

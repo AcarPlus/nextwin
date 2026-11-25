@@ -100,6 +100,21 @@ public class PageNavigationTests
     }
 
     [Fact]
+    public void Maintenance_pill_switches_back_and_cannot_be_switched_off()
+    {
+        var n = new PageNavigation { ShowApps = true };
+        n.ShowMaintenance = true;
+        Assert.Equal(AppPage.Maintenance, n.Page);
+        Assert.False(n.ShowApps);
+
+        var raised = new List<string>();
+        n.PropertyChanged += (_, e) => raised.Add(e.PropertyName!);
+        n.ShowMaintenance = false; // clicking the active pill again
+        Assert.True(n.ShowMaintenance);
+        Assert.Contains(nameof(PageNavigation.ShowMaintenance), raised); // the pill re-reads "on"
+    }
+
+    [Fact]
     public void Switching_notifies_every_pill()
     {
         var n = new PageNavigation { ShowSettings = true };
