@@ -76,6 +76,17 @@ public class TweakSpecTests
         ["wuDrivers"] = new(TweakCategory.Updates, true, TweakEffect.None, 0, false,
             D(HKLM, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", 1)),
 
+        // ---- Everyday comfort ----
+        ["darkMode"] = new(TweakCategory.Comfort, false, TweakEffect.Broadcast, 0, false,
+            D(HKCU, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 0),
+            D(HKCU, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0)),
+        ["numLock"] = new(TweakCategory.Comfort, false, TweakEffect.SignOut, 0, false,
+            S(HKCU, @"Control Panel\Keyboard", "InitialKeyboardIndicators", "2")),
+        ["snapFlyout"] = new(TweakCategory.Comfort, false, TweakEffect.Broadcast, 22000, false,
+            D(HKCU, Adv, "EnableSnapAssistFlyout", 0),
+            D(HKCU, Adv, "EnableSnapBar", 0),
+            D(HKCU, Adv, "SnapAssist", 0)),
+
         // ---- Taskbar ----
         ["taskbarLeft"] = new(TweakCategory.Taskbar, false, TweakEffect.Broadcast, 22000, false,
             D(HKCU, Adv, "TaskbarAl", 0)),

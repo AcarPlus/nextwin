@@ -22,6 +22,7 @@ public static class TweakCatalog
     private const string HomeClsid = @"Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}";
     private const string GameBarKey = @"Software\Microsoft\GameBar";
     private const string SerializeKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize";
+    private const string PersonalizeKey = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
     private const string SearchKey = @"Software\Microsoft\Windows\CurrentVersion\Search";
     private const string UserPolicy = @"Software\Policies\Microsoft\Windows";
     private const string CopilotPolicy = UserPolicy + @"\WindowsCopilot";
@@ -330,6 +331,32 @@ public static class TweakCatalog
                 US(@"Control Panel\Mouse", "MouseSpeed", "0", "1"),
                 US(@"Control Panel\Mouse", "MouseThreshold1", "0", "6"),
                 US(@"Control Panel\Mouse", "MouseThreshold2", "0", "10"),
+            }
+        },
+        new Tweak
+        {
+            Id = "darkMode", Category = TweakCategory.Comfort, Icon = "", Effect = TweakEffect.Broadcast,
+            Settings = new[]
+            {
+                U(PersonalizeKey, "AppsUseLightTheme", 0, 1),
+                U(PersonalizeKey, "SystemUsesLightTheme", 0, 1),
+            }
+        },
+        new Tweak
+        {
+            // "2" = Num Lock on after sign-in. The sign-in screen itself uses the .DEFAULT profile, which is left alone.
+            Id = "numLock", Category = TweakCategory.Comfort, Icon = "", Effect = TweakEffect.SignOut,
+            Settings = new[] { US(@"Control Panel\Keyboard", "InitialKeyboardIndicators", "2", "2147483648") }
+        },
+        new Tweak
+        {
+            // Snapping by dragging to an edge or Win+arrows keeps working; only the suggestion pop-ups go.
+            Id = "snapFlyout", Category = TweakCategory.Comfort, Icon = "", MinBuild = 22000, Effect = TweakEffect.Broadcast,
+            Settings = new[]
+            {
+                U(Adv, "EnableSnapAssistFlyout", 0),
+                U(Adv, "EnableSnapBar", 0),
+                U(Adv, "SnapAssist", 0),
             }
         },
     };

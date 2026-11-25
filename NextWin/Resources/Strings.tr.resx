@@ -252,6 +252,15 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="Tw.mouseAccel.T" xml:space="preserve"><value>İmleç ivmesi kapalı</value></data>
   <data name="Tw.mouseAccel.D" xml:space="preserve"><value>"İşaretçi duyarlılığını artır"ı kapatır; aynı el hareketi hep aynı mesafe gider. Oturumu kapatıp açınca geçerli olur.</value></data>
   <data name="Tw.mouseAccel.W" xml:space="preserve"><value>İvme, imleç yolunu hıza bağlar; kapalıyken nişan almak daha öngörülebilir.</value></data>
+  <data name="Tw.darkMode.T" xml:space="preserve"><value>Koyu tema</value></data>
+  <data name="Tw.darkMode.D" xml:space="preserve"><value>Windows'u ve uygulamaları koyu renk moduna geçirir: Başlat, görev çubuğu, Ayarlar, Dosya Gezgini ve destekleyen uygulamalar.</value></data>
+  <data name="Tw.darkMode.W" xml:space="preserve"><value>Koyu tema akşamları gözü daha az yorar ve OLED ekranlarda güç kazandırır. Zevk meselesi; beğenmezsen geri al.</value></data>
+  <data name="Tw.numLock.T" xml:space="preserve"><value>Oturum açınca Num Lock açık</value></data>
+  <data name="Tw.numLock.D" xml:space="preserve"><value>Oturum açıldıktan sonra sayısal tuş takımı açık başlar. Oturumu kapatıp açınca geçerli olur.</value></data>
+  <data name="Tw.numLock.W" xml:space="preserve"><value>Sayıları sayısal tuş takımıyla yazanlar her oturumda Num Lock'a basmak zorunda kalmaz. Sayı tuşları harf tuşlarına gömülü dizüstülerde önerilmez.</value></data>
+  <data name="Tw.snapFlyout.T" xml:space="preserve"><value>Pencere yerleşimi önerileri kapalı</value></data>
+  <data name="Tw.snapFlyout.D" xml:space="preserve"><value>Büyüt düğmesinin üzerinde açılan yerleşim kutusunu, pencereyi ekranın üstüne sürükleyince çıkan şeridi ve yerleştirdikten sonra yanına pencere önermeyi kapatır. Kenara sürükleyerek ya da Win+ok tuşlarıyla yerleştirme çalışmaya devam eder.</value></data>
+  <data name="Tw.snapFlyout.W" xml:space="preserve"><value>Bu açılır kutular fare yanlış yerde durduğunda araya girer; kenara sürükleme ve kısayollar yetiyorsa gereksizdir.</value></data>
   <data name="Tw.endTask.T" xml:space="preserve"><value>Görev çubuğunda Görevi sonlandır</value></data>
   <data name="Tw.endTask.D" xml:space="preserve"><value>Görev çubuğundaki uygulamaların sağ tık menüsüne "Görevi sonlandır" ekler; donan uygulama tek tıkla kapanır.</value></data>
   <data name="Tw.endTask.W" xml:space="preserve"><value>Donan bir uygulama Görev Yöneticisi açmadan doğrudan görev çubuğundan kapatılabilir.</value></data>

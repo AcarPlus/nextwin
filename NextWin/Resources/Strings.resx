@@ -252,6 +252,15 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="Tw.mouseAccel.T" xml:space="preserve"><value>Pointer without acceleration</value></data>
   <data name="Tw.mouseAccel.D" xml:space="preserve"><value>Turns off "Enhance pointer precision" so the cursor moves the same distance for the same hand motion. Applies after you sign out and in.</value></data>
   <data name="Tw.mouseAccel.W" xml:space="preserve"><value>Acceleration makes the pointer travel depend on speed; without it aiming is more predictable.</value></data>
+  <data name="Tw.darkMode.T" xml:space="preserve"><value>Dark theme</value></data>
+  <data name="Tw.darkMode.D" xml:space="preserve"><value>Switches Windows and apps to dark mode: Start, the taskbar, Settings, File Explorer and apps that support it.</value></data>
+  <data name="Tw.darkMode.W" xml:space="preserve"><value>Dark mode is easier on the eyes in the evening and saves power on OLED screens. A matter of taste; undo it if you do not like it.</value></data>
+  <data name="Tw.numLock.T" xml:space="preserve"><value>Num Lock on at sign-in</value></data>
+  <data name="Tw.numLock.D" xml:space="preserve"><value>The number pad starts switched on after you sign in. Takes effect after signing out and in.</value></data>
+  <data name="Tw.numLock.W" xml:space="preserve"><value>If you type numbers on the number pad you no longer press Num Lock every session. Not advised on laptops whose number keys sit inside the letter keys.</value></data>
+  <data name="Tw.snapFlyout.T" xml:space="preserve"><value>Snap suggestions off</value></data>
+  <data name="Tw.snapFlyout.D" xml:space="preserve"><value>Turns off the layout box over the maximize button, the bar that appears when you drag a window to the top of the screen, and suggesting windows to put next to a snapped one. Snapping by dragging to an edge or with Win+arrow keys keeps working.</value></data>
+  <data name="Tw.snapFlyout.W" xml:space="preserve"><value>These pop-ups get in the way when the mouse happens to rest in the wrong place; if dragging to edges and shortcuts are enough, they are unnecessary.</value></data>
   <data name="Tw.endTask.T" xml:space="preserve"><value>End task on the taskbar</value></data>
   <data name="Tw.endTask.D" xml:space="preserve"><value>Adds "End task" to the right-click menu of taskbar apps to close a frozen app in one click.</value></data>
   <data name="Tw.endTask.W" xml:space="preserve"><value>A frozen app can be closed straight from the taskbar without opening Task Manager.</value></data>
