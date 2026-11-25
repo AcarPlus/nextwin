@@ -124,4 +124,33 @@ Hepsi geri alınabilir: ayarlar Ayarlar sayfasından, uygulamalar Windows Ayarla
   <data name="PrSt_Failed" xml:space="preserve"><value>başarısız</value></data>
   <data name="PrSt_Cancelled" xml:space="preserve"><value>atlandı</value></data>
   <data name="PrSt_Skipped" xml:space="preserve"><value></value></data>
+
+  <!-- Updates -->
+  <data name="UpMode" xml:space="preserve"><value>Güncellemeler</value></data>
+  <data name="UpRefresh" xml:space="preserve"><value>Yeniden denetle</value></data>
+  <data name="UpScanning" xml:space="preserve"><value>winget'e güncellemeler soruluyor...</value></data>
+  <data name="UpCount" xml:space="preserve"><value>{0} güncelleme · {1} seçili</value></data>
+  <data name="UpAllCurrent" xml:space="preserve"><value>Her şey güncel</value></data>
+  <data name="UpAllCurrentSub" xml:space="preserve"><value>winget uygulamaların için daha yeni sürüm bulamadı.</value></data>
+  <data name="UpAllButton" xml:space="preserve"><value>Tümünü güncelle</value></data>
+  <data name="UpSelectedButton" xml:space="preserve"><value>Seçilenleri güncelle</value></data>
+  <data name="UpConfirm" xml:space="preserve"><value>{0} uygulama winget ile güncellenecek. Açık uygulamalar güncellenirken kapanabilir.
+
+Devam edilsin mi?</value></data>
+  <data name="UpTruncated" xml:space="preserve"><value>kimliği winget tarafından kısaltıldı: doğrudan winget ile güncelle</value></data>
+  <data name="UpUnsafe" xml:space="preserve"><value>olağandışı kimlik: atlanacak</value></data>
+  <data name="UpExplicit" xml:space="preserve"><value>yalnız seçilince güncellenir</value></data>
+  <data name="UpNoWinget" xml:space="preserve"><value>Bu bilgisayarda winget yok; güncellemeler listelenemiyor. Microsoft Store'dan Uygulama Yükleyici'yi kur.</value></data>
+  <data name="UpScanFailed" xml:space="preserve"><value>Güncellemeler okunamadı: {0}</value></data>
+  <data name="UpProgress" xml:space="preserve"><value>{0} / {1} tamamlandı</value></data>
+  <data name="UpProgressNow" xml:space="preserve"><value>{0} / {1} tamamlandı - güncelleniyor: {2}</value></data>
+  <data name="UpDone" xml:space="preserve"><value>Bitti: {0} güncellendi, {1} zaten günceldi, {2} başarısız.</value></data>
+  <data name="UpCancelled" xml:space="preserve"><value>İptal edildi: {0} güncellendi, {1} zaten günceldi, {2} başarısız, {3} atlandı.</value></data>
+  <data name="UpSt_Pending" xml:space="preserve"><value>sırada</value></data>
+  <data name="UpSt_Running" xml:space="preserve"><value>güncelleniyor...</value></data>
+  <data name="UpSt_Installed" xml:space="preserve"><value>güncellendi</value></data>
+  <data name="UpSt_AlreadyInstalled" xml:space="preserve"><value>zaten güncel</value></data>
+  <data name="UpSt_Failed" xml:space="preserve"><value>başarısız</value></data>
+  <data name="UpSt_Cancelled" xml:space="preserve"><value>atlandı</value></data>
+  <data name="UpSt_Skipped" xml:space="preserve"><value></value></data>
 </root>

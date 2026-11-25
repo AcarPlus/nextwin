@@ -140,6 +140,17 @@ public class XamlSmokeTests
         apps.ShowRestore = true;
         Shows(ap, "unknownTweak");
         Shows(ap, Loc("PrApplyButton"));
+        var listing = new FakeProcessRunner((_, _, on) =>
+        {
+            on("Name          Id              Version  Available  Source");
+            on("--------------------------------------------------------");
+            on("Gamma         Gamma.App       1.0      1.1        winget");
+            return 0;
+        });
+        apps.Updates = new UpdatesViewModel(listing, () => true);
+        apps.Updates.ScanAsync().GetAwaiter().GetResult();
+        apps.ShowUpdates = true;
+        Shows(ap, "Gamma.App");
         apps.ShowDrivers = true;
         Shows(ap, Loc("DrBackupTitle"));
     }

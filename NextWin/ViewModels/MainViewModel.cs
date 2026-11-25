@@ -100,6 +100,8 @@ public sealed class MainViewModel : ObservableObject
             () => Environment.OSVersion.VersionString);
         Apps.ProfileTweaks = new TweaksProfileAdapter(Tweaks, () => RestorePoints.EnsureProceedAsync("nextwin: Profil"));
         Apps.Confirmations = Dialogs;
+        Apps.Updates = new UpdatesViewModel(new ProcessRunner(), SystemProbe.WingetExists, Dialogs,
+            a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a));
         Apps.Drivers = new DriversViewModel(
             new DriverBackup(new ProcessRunner(TaskRunner.Resolve(OutputEncodingKind.Oem)), new RealFileSystem()), new RealFileSystem(),
             Dialogs, IsElevated, () => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),

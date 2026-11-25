@@ -17,7 +17,7 @@ public interface IAppsDialogs
     void OpenUrl(string url);
 }
 
-public enum AppsMode { Save, Restore, Drivers }
+public enum AppsMode { Save, Restore, Updates, Drivers }
 
 /// <summary>One app row on the "My apps" page (either list).</summary>
 public sealed class AppRowViewModel : ObservableObject
@@ -121,12 +121,23 @@ public sealed class AppsViewModel : ObservableObject
     public AppsMode Mode
     {
         get => _mode;
-        set { if (Set(ref _mode, value)) { Raise(nameof(ShowSave)); Raise(nameof(ShowRestore)); Raise(nameof(ShowDrivers)); } }
+        set
+        {
+            if (!Set(ref _mode, value)) return;
+            Raise(nameof(ShowSave)); Raise(nameof(ShowRestore)); Raise(nameof(ShowUpdates)); Raise(nameof(ShowDrivers));
+            if (value == AppsMode.Updates && Updates != null) _ = Updates.EnsureScannedAsync();
+        }
     }
     // Two pills, one mode: switching either off selects the other.
     public bool ShowSave { get => _mode == AppsMode.Save; set => Mode = value ? AppsMode.Save : AppsMode.Restore; }
     public bool ShowRestore { get => _mode == AppsMode.Restore; set => Mode = value ? AppsMode.Restore : AppsMode.Save; }
     public bool ShowDrivers { get => _mode == AppsMode.Drivers; set => Toggle(AppsMode.Drivers, value); }
+    public bool ShowUpdates { get => _mode == AppsMode.Updates; set => Toggle(AppsMode.Updates, value); }
+
+    private UpdatesViewModel? _updates;
+    /// <summary>winget upgrades tab; null hides its pill.</summary>
+    public UpdatesViewModel? Updates { get => _updates; set { if (Set(ref _updates, value)) Raise(nameof(HasUpdates)); } }
+    public bool HasUpdates => _updates != null;
 
     /// <summary>Extra pills: switching one on selects it, switching the active one off returns to Save.</summary>
     private void Toggle(AppsMode mode, bool on)
