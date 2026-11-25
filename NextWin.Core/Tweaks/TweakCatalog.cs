@@ -4,8 +4,11 @@ namespace NextWin.Core.Tweaks;
 
 /// <summary>
 /// Settings everyone benefits from but Windows hides, defaults badly or keeps resetting.
-/// Rules: per-user (HKCU) wherever possible, nothing that cannot be undone, no services/tasks/files deleted,
-/// no policies that make Settings say "managed by your organization".
+/// Rules: per-user (HKCU) wherever possible, nothing that cannot be undone, no services/tasks/files deleted.
+/// Machine-wide policies (HKLM\...\Policies) only where Windows offers no per-user switch (telemetry, activity
+/// history, Delivery Optimization...): they need administrator rights, are never "recommended" and their text
+/// warns that Settings may then say "managed by your organization". Every tweak writes to a single hive
+/// (the backup records the keys it creates in that hive).
 /// </summary>
 public static class TweakCatalog
 {
@@ -14,9 +17,19 @@ public static class TweakCatalog
     private const string ClassicMenuClsid = @"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}";
     private const string SearchPolicy = @"Software\Policies\Microsoft\Windows\Explorer";
     private const string EndTaskKey = Adv + @"\TaskbarDeveloperSettings";
+    private const string UserPolicy = @"Software\Policies\Microsoft\Windows";
+    private const string CopilotPolicy = UserPolicy + @"\WindowsCopilot";
+    private const string AiPolicy = UserPolicy + @"\WindowsAI";
+    private const string MachinePolicy = @"SOFTWARE\Policies\Microsoft";
+    private const string WidgetsPolicy = MachinePolicy + @"\Dsh";
+    private const string SystemPolicy = MachinePolicy + @"\Windows\System";
+    private const string DataCollectionPolicy = MachinePolicy + @"\Windows\DataCollection";
 
     private static RegSetting U(string path, string name, uint desired, uint? def = null) =>
         new(RegHive.CurrentUser, path, name, RegValue.DWord(desired), def is uint d ? RegValue.DWord(d) : null);
+
+    private static RegSetting M(string path, string name, uint desired, uint? def = null) =>
+        new(RegHive.LocalMachine, path, name, RegValue.DWord(desired), def is uint d ? RegValue.DWord(d) : null);
 
     private static RegSetting US(string path, string name, string desired, string? def) =>
         new(RegHive.CurrentUser, path, name, RegValue.Str(desired), def is null ? null : RegValue.Str(def));
@@ -90,6 +103,51 @@ public static class TweakCatalog
             Id = "webSearch", Category = TweakCategory.Privacy, Icon = "", Effect = TweakEffect.RestartExplorer,
             Settings = new[] { U(SearchPolicy, "DisableSearchBoxSuggestions", 1) },
             CleanupKeys = new[] { SearchPolicy }
+        },
+        new Tweak
+        {
+            // User policy (Windows 11 23H2+) plus the taskbar button for builds where Copilot is still a sidebar.
+            Id = "copilot", Category = TweakCategory.Privacy, Icon = "", Recommended = true, MinBuild = 22621,
+            Effect = TweakEffect.RestartExplorer,
+            Settings = new[]
+            {
+                U(CopilotPolicy, "TurnOffWindowsCopilot", 1),
+                U(Adv, "ShowCopilotButton", 0),
+            },
+            CleanupKeys = new[] { CopilotPolicy }
+        },
+        new Tweak
+        {
+            // Recall / "AI snapshots" exists from Windows 11 24H2 (26100) on Copilot+ PCs; elsewhere the value is ignored.
+            Id = "recall", Category = TweakCategory.Privacy, Icon = "", Recommended = true, MinBuild = 26100,
+            Effect = TweakEffect.SignOut,
+            Settings = new[] { U(AiPolicy, "DisableAIDataAnalysis", 1) },
+            CleanupKeys = new[] { AiPolicy }
+        },
+        new Tweak
+        {
+            // Writing the taskbar's own TaskbarDa value is refused on current builds; the machine policy is the reliable way.
+            Id = "widgets", Category = TweakCategory.Privacy, Icon = "", MinBuild = 22000, Effect = TweakEffect.RestartExplorer,
+            Settings = new[] { M(WidgetsPolicy, "AllowNewsAndInterests", 0) },
+            CleanupKeys = new[] { WidgetsPolicy }
+        },
+        new Tweak
+        {
+            Id = "activityHistory", Category = TweakCategory.Privacy, Icon = "",
+            Settings = new[]
+            {
+                M(SystemPolicy, "EnableActivityFeed", 0),
+                M(SystemPolicy, "PublishUserActivities", 0),
+                M(SystemPolicy, "UploadUserActivities", 0),
+            },
+            CleanupKeys = new[] { SystemPolicy }
+        },
+        new Tweak
+        {
+            // 0 = the lowest level the edition allows (Security on Enterprise/Education, Required on Home/Pro).
+            Id = "telemetry", Category = TweakCategory.Privacy, Icon = "", Effect = TweakEffect.Reboot,
+            Settings = new[] { M(DataCollectionPolicy, "AllowTelemetry", 0) },
+            CleanupKeys = new[] { DataCollectionPolicy }
         },
 
         // ---- File Explorer ----

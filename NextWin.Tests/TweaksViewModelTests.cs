@@ -271,6 +271,19 @@ public class TweaksViewModelTests
     }
 
     [Fact]
+    public void Machine_policy_texts_warn_that_settings_may_say_managed()
+    {
+        var rm = new ResourceManager("NextWin.Resources.Strings", typeof(Loc).Assembly);
+        var en = CultureInfo.GetCultureInfo("en");
+        var tr = CultureInfo.GetCultureInfo("tr");
+        Assert.All(TweakCatalog.All.Where(t => t.IsMachinePolicy), t =>
+        {
+            Assert.Contains("organization", rm.GetString($"Tw.{t.Id}.D", en));
+            Assert.Contains("kuruluş", rm.GetString($"Tw.{t.Id}.D", tr));
+        });
+    }
+
+    [Fact]
     public void Turkish_texts_differ_from_english_ones()
     {
         var rm = new ResourceManager("NextWin.Resources.Strings", typeof(Loc).Assembly);

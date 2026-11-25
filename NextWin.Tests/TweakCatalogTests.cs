@@ -29,10 +29,21 @@ public class TweakCatalogTests
     }
 
     [Fact]
-    public void No_machine_wide_policies()
+    public void Machine_wide_policies_are_never_recommended()
     {
-        Assert.All(TweakCatalog.All.SelectMany(t => t.Settings).Where(s => s.Hive == RegHive.LocalMachine),
-            s => Assert.DoesNotContain(@"\Policies\", s.Path, StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(TweakCatalog.All, t => t.IsMachinePolicy);
+        Assert.All(TweakCatalog.All.Where(t => t.IsMachinePolicy), t =>
+        {
+            Assert.True(t.RequiresAdmin, t.Id);
+            Assert.False(t.Recommended, t.Id);
+        });
+    }
+
+    [Fact]
+    public void Every_tweak_writes_to_a_single_hive()
+    {
+        // The backup records the keys it creates in one hive only, so a tweak must not mix HKCU and HKLM.
+        Assert.All(TweakCatalog.All, t => Assert.Single(t.Settings.Select(s => s.Hive).Distinct()));
     }
 
     [Theory]

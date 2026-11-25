@@ -162,6 +162,21 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="Tw.webSearch.T" xml:space="preserve"><value>Local-only Start search</value></data>
   <data name="Tw.webSearch.D" xml:space="preserve"><value>Start search looks only at your PC and no longer sends your typing to Bing. Restart Explorer to apply.</value></data>
   <data name="Tw.webSearch.W" xml:space="preserve"><value>Searching for an app should not send what you type to the web or fill results with web links.</value></data>
+  <data name="Tw.copilot.T" xml:space="preserve"><value>Copilot off</value></data>
+  <data name="Tw.copilot.D" xml:space="preserve"><value>Turns off Windows Copilot and the Copilot button on the taskbar. Restart Explorer to apply.</value></data>
+  <data name="Tw.copilot.W" xml:space="preserve"><value>Even if you never use it, Copilot takes room on the taskbar and pushes AI features to the front.</value></data>
+  <data name="Tw.recall.T" xml:space="preserve"><value>Recall (AI snapshots) off</value></data>
+  <data name="Tw.recall.D" xml:space="preserve"><value>Stops Windows from saving snapshots of your screen and making them searchable. Recall only exists on Windows 11 24H2 and later (Copilot+ PCs); takes effect after signing out and in.</value></data>
+  <data name="Tw.recall.W" xml:space="preserve"><value>Recall keeps what was on your screen at regular intervals, which can include messages and documents you want to keep private.</value></data>
+  <data name="Tw.widgets.T" xml:space="preserve"><value>Widgets and news feed off</value></data>
+  <data name="Tw.widgets.D" xml:space="preserve"><value>Turns off Widgets and the news feed on the taskbar for all users. Needs administrator. Windows Settings may then say "Some settings are managed by your organization".</value></data>
+  <data name="Tw.widgets.W" xml:space="preserve"><value>The news feed distracts, downloads content in the background and shows sponsored stories.</value></data>
+  <data name="Tw.activityHistory.T" xml:space="preserve"><value>Activity history off</value></data>
+  <data name="Tw.activityHistory.D" xml:space="preserve"><value>Stops Windows from collecting a history of the apps, files and sites you open and sending it to Microsoft. Needs administrator. Windows Settings may then say "Some settings are managed by your organization".</value></data>
+  <data name="Tw.activityHistory.W" xml:space="preserve"><value>Activity history keeps a record of what you worked on and when; most people never use it.</value></data>
+  <data name="Tw.telemetry.T" xml:space="preserve"><value>Keep diagnostic data to a minimum</value></data>
+  <data name="Tw.telemetry.D" xml:space="preserve"><value>Lowers the diagnostic data sent to Microsoft to the lowest level your edition allows ("Required" on Home and Pro). Needs administrator; takes effect after a restart. Windows Settings may then say "Some settings are managed by your organization".</value></data>
+  <data name="Tw.telemetry.W" xml:space="preserve"><value>Optional diagnostic data sends Microsoft detailed information about how you use apps and features.</value></data>
   <data name="Tw.fileExt.T" xml:space="preserve"><value>Show file extensions</value></data>
   <data name="Tw.fileExt.D" xml:space="preserve"><value>Always shows .pdf, .docx, .exe and other extensions in File Explorer.</value></data>
   <data name="Tw.fileExt.W" xml:space="preserve"><value>Hidden extensions let a file named invoice.pdf.exe pass as a PDF. Seeing them is safer.</value></data>

@@ -50,6 +50,10 @@ public sealed class Tweak
     public IReadOnlyList<string> CleanupKeys { get; init; } = Array.Empty<string>();
 
     public bool RequiresAdmin => Settings.Any(s => s.Hive == RegHive.LocalMachine);
+
+    /// <summary>Writes a machine-wide policy (Settings may then say "managed by your organization").</summary>
+    public bool IsMachinePolicy => Settings.Any(s =>
+        s.Hive == RegHive.LocalMachine && s.Path.Contains(@"\Policies\", StringComparison.OrdinalIgnoreCase));
 }
 
 public enum RegOpKind { SetValue, DeleteValue, DeleteKeyIfEmpty }
