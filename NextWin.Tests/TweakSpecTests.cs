@@ -70,6 +70,12 @@ public class TweakSpecTests
         ["hags"] = new(TweakCategory.Performance, true, TweakEffect.Reboot, 19041, false,
             D(HKLM, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", 2)),
 
+        // ---- Windows Update ----
+        ["deliveryP2p"] = new(TweakCategory.Updates, true, TweakEffect.None, 0, false,
+            D(HKLM, @"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization", "DODownloadMode", 0)),
+        ["wuDrivers"] = new(TweakCategory.Updates, true, TweakEffect.None, 0, false,
+            D(HKLM, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", 1)),
+
         // ---- Taskbar ----
         ["taskbarLeft"] = new(TweakCategory.Taskbar, false, TweakEffect.Broadcast, 22000, false,
             D(HKCU, Adv, "TaskbarAl", 0)),

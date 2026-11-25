@@ -30,6 +30,8 @@ public static class TweakCatalog
     private const string WidgetsPolicy = MachinePolicy + @"\Dsh";
     private const string SystemPolicy = MachinePolicy + @"\Windows\System";
     private const string DataCollectionPolicy = MachinePolicy + @"\Windows\DataCollection";
+    private const string DeliveryPolicy = MachinePolicy + @"\Windows\DeliveryOptimization";
+    private const string UpdatePolicy = MachinePolicy + @"\Windows\WindowsUpdate";
 
     private static RegSetting U(string path, string name, uint desired, uint? def = null) =>
         new(RegHive.CurrentUser, path, name, RegValue.DWord(desired), def is uint d ? RegValue.DWord(d) : null);
@@ -292,6 +294,21 @@ public static class TweakCatalog
         {
             Id = "restartApps", Category = TweakCategory.Storage, Icon = "",
             Settings = new[] { U(@"Software\Microsoft\Windows NT\CurrentVersion\Winlogon", "RestartApps", 1, 0) }
+        },
+
+        // ---- Windows Update ----
+        new Tweak
+        {
+            // 0 = HTTP only: updates come from Microsoft, no peers on the local network or the internet.
+            Id = "deliveryP2p", Category = TweakCategory.Updates, Icon = "",
+            Settings = new[] { M(DeliveryPolicy, "DODownloadMode", 0) },
+            CleanupKeys = new[] { DeliveryPolicy }
+        },
+        new Tweak
+        {
+            Id = "wuDrivers", Category = TweakCategory.Updates, Icon = "",
+            Settings = new[] { M(UpdatePolicy, "ExcludeWUDriversInQualityUpdate", 1) },
+            CleanupKeys = new[] { UpdatePolicy }
         },
 
         // ---- Everyday comfort ----

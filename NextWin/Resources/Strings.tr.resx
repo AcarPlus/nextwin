@@ -142,6 +142,7 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="TwCat_Explorer" xml:space="preserve"><value>Dosya Gezgini</value></data>
   <data name="TwCat_Performance" xml:space="preserve"><value>Oyun ve performans</value></data>
   <data name="TwCat_Storage" xml:space="preserve"><value>Depolama ve başlangıç</value></data>
+  <data name="TwCat_Updates" xml:space="preserve"><value>Güncelleme</value></data>
   <data name="TwCat_Comfort" xml:space="preserve"><value>Günlük rahatlık</value></data>
   <data name="Tw.startAds.T" xml:space="preserve"><value>Başlat'ta reklam olmasın</value></data>
   <data name="Tw.startAds.D" xml:space="preserve"><value>Başlat ve Ayarlar'daki uygulama önerilerini, sponsorlu uygulamaları ve sessiz uygulama kurulumlarını kapatır.</value></data>
@@ -236,6 +237,12 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="Tw.restartApps.T" xml:space="preserve"><value>Yeniden başlatınca uygulamaları aç</value></data>
   <data name="Tw.restartApps.D" xml:space="preserve"><value>Yeniden başlatmadan sonra açık olan uygulamalar kendiliğinden geri gelir.</value></data>
   <data name="Tw.restartApps.W" xml:space="preserve"><value>Windows yeniden başlatma sonrası açık uygulamaları geri getirebilir, ama varsayılan olarak kapalı.</value></data>
+  <data name="Tw.deliveryP2p.T" xml:space="preserve"><value>Güncellemeleri başka bilgisayarlarla paylaşma</value></data>
+  <data name="Tw.deliveryP2p.D" xml:space="preserve"><value>Teslim İyileştirme'nin güncelleme parçalarını başka bilgisayarlardan almasını ve onlara göndermesini kapatır; güncellemeler yalnız Microsoft'tan iner. Yönetici gerekir. Windows Ayarlar'da "Bazı ayarlar kuruluşunuz tarafından yönetiliyor" yazabilir.</value></data>
+  <data name="Tw.deliveryP2p.W" xml:space="preserve"><value>Eşler arası paylaşım bağlantını ve diskini başkalarının güncellemeleri için kullanabilir; kotalı ya da yavaş bağlantılarda fark edilir.</value></data>
+  <data name="Tw.wuDrivers.T" xml:space="preserve"><value>Windows Update sürücü kurmasın</value></data>
+  <data name="Tw.wuDrivers.D" xml:space="preserve"><value>Windows Update'in güncellemelerle birlikte donanım sürücüsü kurmasını durdurur; sürücüleri üreticinin sitesinden ya da aracından kurarsın. Yönetici gerekir. Windows Ayarlar'da "Bazı ayarlar kuruluşunuz tarafından yönetiliyor" yazabilir.</value></data>
+  <data name="Tw.wuDrivers.W" xml:space="preserve"><value>Windows Update bazen üreticinin daha yeni sürücüsünün üzerine eski ya da genel bir sürücü kurar. Sıfırlamadan hemen sonra eksik sürücüler için önce Windows Update'i bir kez çalıştırmak isteyebilirsin.</value></data>
   <data name="Tw.clipboard.T" xml:space="preserve"><value>Pano geçmişi</value></data>
   <data name="Tw.clipboard.D" xml:space="preserve"><value>Win+V son kopyaladıklarını gösterir, eski olanı yapıştırabilirsin.</value></data>
   <data name="Tw.clipboard.W" xml:space="preserve"><value>Kapalıyken yalnız son kopya vardır; yeni bir kopya öncekini kaybettirir.</value></data>

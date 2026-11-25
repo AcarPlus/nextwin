@@ -3,7 +3,7 @@ using NextWin.Core.Registry;
 namespace NextWin.Core.Tweaks;
 
 /// <summary>Settings page sections, in this order.</summary>
-public enum TweakCategory { Privacy, Taskbar, Explorer, Performance, Storage, Comfort }
+public enum TweakCategory { Privacy, Taskbar, Explorer, Performance, Storage, Updates, Comfort }
 
 /// <summary>What has to happen after a change before it is visible.</summary>
 [Flags]
