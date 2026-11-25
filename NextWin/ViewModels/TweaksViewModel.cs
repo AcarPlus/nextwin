@@ -85,6 +85,8 @@ public sealed class TweakItemViewModel : ObservableObject
     }
 }
 
+public enum SettingsMode { Tweaks, Startup }
+
 /// <summary>A titled group of tweaks (a category, or the "needs administrator" group).</summary>
 public sealed class TweakSection : ObservableObject
 {
@@ -117,6 +119,8 @@ public sealed class TweaksViewModel : ObservableObject
     private Func<bool>? _getAutoRestore;
     private Action<bool>? _setAutoRestore;
     private bool _isBusy;
+    private SettingsMode _mode;
+    private StartupViewModel? _startup;
 
     /// <param name="afterChange">Called after a successful change with the tweak's effect (e.g. broadcast a settings change).</param>
     public TweaksViewModel(TweakEngine engine, bool isElevated, IEnumerable<Tweak> tweaks, Action<TweakEffect>? afterChange = null)
@@ -188,6 +192,24 @@ public sealed class TweaksViewModel : ObservableObject
     public void Apply(TweakItemViewModel item) => _ = RunAsync(item, apply: true);
     public void Revert(TweakItemViewModel item) => _ = RunAsync(item, apply: false);
     public Task ApplyAsync(TweakItemViewModel item) => RunAsync(item, apply: true);
+
+    // ---- page modes: recommended settings / startup apps ----
+    public SettingsMode Mode
+    {
+        get => _mode;
+        set
+        {
+            if (!Set(ref _mode, value)) return;
+            Raise(nameof(ShowTweaks)); Raise(nameof(ShowStartup));
+            if (value == SettingsMode.Startup && Startup != null) _ = Startup.EnsureLoadedAsync();
+        }
+    }
+    // Two pills, one mode: switching either off selects the other.
+    public bool ShowTweaks { get => _mode == SettingsMode.Tweaks; set => Mode = value ? SettingsMode.Tweaks : SettingsMode.Startup; }
+    public bool ShowStartup { get => _mode == SettingsMode.Startup; set => Mode = value ? SettingsMode.Startup : SettingsMode.Tweaks; }
+    /// <summary>The startup apps tab; null hides it.</summary>
+    public StartupViewModel? Startup { get => _startup; set { if (Set(ref _startup, value)) Raise(nameof(HasStartup)); } }
+    public bool HasStartup => _startup != null;
 
     // ---- used by the profile (My apps page): the same code path as the Apply button ----
 

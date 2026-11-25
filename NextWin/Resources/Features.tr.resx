@@ -31,4 +31,28 @@ Geri yükleme noktası olmadan devam edilsin mi?</value></data>
   <data name="RpLogAborted" xml:space="preserve"><value>Durduruldu: geri yükleme noktası yok ve devam etmemeyi seçtin.</value></data>
   <data name="RpLogNothing" xml:space="preserve"><value>Seçili görevlerin hiçbiri sistemi değiştirmiyor: geri yükleme noktası gerekmez.</value></data>
   <data name="RpLogWorking" xml:space="preserve"><value>Geri yükleme noktası oluşturuluyor (bir dakika sürebilir)...</value></data>
+
+  <!-- Startup apps -->
+  <data name="StModeTweaks" xml:space="preserve"><value>Önerilen</value></data>
+  <data name="StModeStartup" xml:space="preserve"><value>Başlangıç uygulamaları</value></data>
+  <data name="StIntro" xml:space="preserve"><value>Windows ile birlikte açılanlar. Kapatmak Görev Yöneticisi gibi çalışır: hiçbir şey silinmez, istediğin zaman geri açabilirsin.</value></data>
+  <data name="StRefresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="StLoading" xml:space="preserve"><value>Başlangıç öğeleri okunuyor...</value></data>
+  <data name="StEmpty" xml:space="preserve"><value>Windows ile birlikte açılan bir şey yok.</value></data>
+  <data name="StCount" xml:space="preserve"><value>{0} öğe · {1} kapalı</value></data>
+  <data name="StOn" xml:space="preserve"><value>açık</value></data>
+  <data name="StOff" xml:space="preserve"><value>kapalı</value></data>
+  <data name="StOffSince" xml:space="preserve"><value>{0} tarihinden beri kapalı</value></data>
+  <data name="StTaskHint" xml:space="preserve"><value>Zamanlanmış görev: Görev Zamanlayıcı'dan yönetilir.</value></data>
+  <data name="StAdminHint" xml:space="preserve"><value>Tüm kullanıcılar için: yönetici yetkisi gerekir.</value></data>
+  <data name="StEnabledMsg" xml:space="preserve"><value>{0} yeniden Windows ile açılacak.</value></data>
+  <data name="StDisabledMsg" xml:space="preserve"><value>{0} artık Windows ile açılmayacak (geri açabilirsin).</value></data>
+  <data name="StToggleFailed" xml:space="preserve"><value>Değiştirilemedi: {0}</value></data>
+  <data name="StLoadFailed" xml:space="preserve"><value>Başlangıç öğeleri okunamadı: {0}</value></data>
+  <data name="StSrc_RunUser" xml:space="preserve"><value>bu kullanıcı</value></data>
+  <data name="StSrc_RunMachine" xml:space="preserve"><value>tüm kullanıcılar</value></data>
+  <data name="StSrc_RunMachine32" xml:space="preserve"><value>tüm kullanıcılar (32 bit)</value></data>
+  <data name="StSrc_FolderUser" xml:space="preserve"><value>Başlangıç klasörü</value></data>
+  <data name="StSrc_FolderCommon" xml:space="preserve"><value>Başlangıç klasörü (tümü)</value></data>
+  <data name="StSrc_LogonTask" xml:space="preserve"><value>zamanlanmış görev</value></data>
 </root>

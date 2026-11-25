@@ -9,6 +9,7 @@ using Microsoft.Win32;
 using NextWin.Core.Apps;
 using NextWin.Core.Registry;
 using NextWin.Core.Restore;
+using NextWin.Core.Startup;
 using NextWin.Core.Tweaks;
 using NextWin.Infrastructure;
 using NextWin.Models;
@@ -86,6 +87,8 @@ public sealed class MainViewModel : ObservableObject
                 App.Settings.Save();
                 if (!IsRunning && Tasks.FirstOrDefault(t => t.Id == "restorepoint") is { } task) task.IsChecked = on;
             });
+        Tweaks.Startup = new StartupViewModel(
+            new StartupManager(new WindowsRegistryStore(), new WindowsStartupFolders(), new WindowsTaskDefinitions()), IsElevated);
         Apps = new AppsViewModel(
             ct => new AppScanner(new ProcessRunner(), new WindowsRegistryStore())
                 .ScanAsync(SystemProbe.WingetExists(), Path.Combine(AppPaths.Root, "tmp"), ct),
