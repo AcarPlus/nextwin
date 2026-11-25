@@ -8,6 +8,8 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using NextWin.Core.Apps;
 using NextWin.Core.Registry;
+using NextWin.Core.Drivers;
+using NextWin.Core.IO;
 using NextWin.Core.Restore;
 using NextWin.Core.Startup;
 using NextWin.Core.Tweaks;
@@ -96,6 +98,11 @@ public sealed class MainViewModel : ObservableObject
             () => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a),
             () => Environment.OSVersion.VersionString);
+        Apps.Drivers = new DriversViewModel(
+            new DriverBackup(new ProcessRunner(TaskRunner.Resolve(OutputEncodingKind.Oem)), new RealFileSystem()), new RealFileSystem(),
+            Dialogs, IsElevated, () => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            () => RestorePoints.EnsureProceedAsync("nextwin: Suruculer"),
+            a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a));
         Nav.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(PageNavigation.ShowSettings) && Nav.ShowSettings) Tweaks.Refresh();

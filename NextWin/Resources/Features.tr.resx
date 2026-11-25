@@ -55,4 +55,43 @@ Geri yükleme noktası olmadan devam edilsin mi?</value></data>
   <data name="StSrc_FolderUser" xml:space="preserve"><value>Başlangıç klasörü</value></data>
   <data name="StSrc_FolderCommon" xml:space="preserve"><value>Başlangıç klasörü (tümü)</value></data>
   <data name="StSrc_LogonTask" xml:space="preserve"><value>zamanlanmış görev</value></data>
+
+  <!-- Driver backup -->
+  <data name="DrMode" xml:space="preserve"><value>Sürücüler</value></data>
+  <data name="DrNeedsAdmin" xml:space="preserve"><value>Sürücüleri yedeklemek ve kurmak yönetici yetkisi ister. nextwin'i yönetici olarak başlat.</value></data>
+  <data name="DrBackupTitle" xml:space="preserve"><value>Sürücüleri yedekle</value></data>
+  <data name="DrBackupDesc" xml:space="preserve"><value>Sıfırlamadan önce: Windows ile gelmeyen tüm sürücüleri (ekran kartı, ses, ağ, yazıcı...) bir klasöre kopyalar. Klasörü USB belleğe ya da başka bir diske al.</value></data>
+  <data name="DrRestoreTitle" xml:space="preserve"><value>Yedekten sürücü kur</value></data>
+  <data name="DrRestoreDesc" xml:space="preserve"><value>Sıfırlamadan sonra: yedek klasördeki sürücüleri bu bilgisayarın aygıtlarına kurar. Kurulu daha yeni sürücüler korunur.</value></data>
+  <data name="DrExportButton" xml:space="preserve"><value>Sürücüleri yedekle</value></data>
+  <data name="DrRestoreButton" xml:space="preserve"><value>Sürücüleri kur</value></data>
+  <data name="DrTargetFolder" xml:space="preserve"><value>Yedek klasörü</value></data>
+  <data name="DrSourceFolder" xml:space="preserve"><value>Kurulacak klasör</value></data>
+  <data name="DrChange" xml:space="preserve"><value>Değiştir…</value></data>
+  <data name="DrChoose" xml:space="preserve"><value>Klasör seç…</value></data>
+  <data name="DrNoFolder" xml:space="preserve"><value>Klasör seçilmedi</value></data>
+  <data name="DrInfsFound" xml:space="preserve"><value>{0} sürücü paketi bulundu</value></data>
+  <data name="DrNoInfs" xml:space="preserve"><value>Bu klasörde sürücü (.inf dosyası) yok.</value></data>
+  <data name="DrBadFolder" xml:space="preserve"><value>Tam bir klasör yolu seç (sürücü kökü olmasın, özel karakter içermesin).</value></data>
+  <data name="DrConfirmNotEmpty" xml:space="preserve"><value>Klasör boş değil:
+{0}
+
+Sürücü yedeği yine de bu klasöre yazılsın mı? Var olan dosyalar silinmez.</value></data>
+  <data name="DrConfirmRestore" xml:space="preserve"><value>Şu klasördeki {0} sürücü paketi
+{1}
+bu bilgisayara kurulacak.
+
+Devam edilsin mi?</value></data>
+  <data name="DrExporting" xml:space="preserve"><value>Yedekleniyor: {0} / {1}</value></data>
+  <data name="DrExportingNoCount" xml:space="preserve"><value>Sürücüler yedekleniyor...</value></data>
+  <data name="DrInstalling" xml:space="preserve"><value>Kuruluyor: {0} / {1}</value></data>
+  <data name="DrInstallingNoCount" xml:space="preserve"><value>Sürücüler kuruluyor...</value></data>
+  <data name="DrExportDone" xml:space="preserve"><value>Bitti: {0} sürücü şuraya yedeklendi: {1}</value></data>
+  <data name="DrExportNone" xml:space="preserve"><value>Yedeklenecek üçüncü taraf sürücü yok.</value></data>
+  <data name="DrRestoreDone" xml:space="preserve"><value>Bitti: {0} sürücü paketi işlendi.</value></data>
+  <data name="DrRestoreReboot" xml:space="preserve"><value>Bitti: {0} sürücü paketi işlendi. Tamamlamak için bilgisayarı yeniden başlat.</value></data>
+  <data name="DrRestoreNothing" xml:space="preserve"><value>Kurulacak yeni bir şey yok: sürücüler zaten var ya da eşleşen aygıt bulunamadı.</value></data>
+  <data name="DrFailed" xml:space="preserve"><value>pnputil bir hata bildirdi (çıkış kodu {0}). Yukarıdaki çıktıya bak.</value></data>
+  <data name="DrCancelled" xml:space="preserve"><value>İptal edildi.</value></data>
+  <data name="DrError" xml:space="preserve"><value>pnputil çalıştırılamadı: {0}</value></data>
 </root>

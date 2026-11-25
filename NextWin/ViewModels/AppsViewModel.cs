@@ -16,7 +16,7 @@ public interface IAppsDialogs
     void OpenUrl(string url);
 }
 
-public enum AppsMode { Save, Restore }
+public enum AppsMode { Save, Restore, Drivers }
 
 /// <summary>One app row on the "My apps" page (either list).</summary>
 public sealed class AppRowViewModel : ObservableObject
@@ -118,11 +118,24 @@ public sealed class AppsViewModel : ObservableObject
     public AppsMode Mode
     {
         get => _mode;
-        set { if (Set(ref _mode, value)) { Raise(nameof(ShowSave)); Raise(nameof(ShowRestore)); } }
+        set { if (Set(ref _mode, value)) { Raise(nameof(ShowSave)); Raise(nameof(ShowRestore)); Raise(nameof(ShowDrivers)); } }
     }
     // Two pills, one mode: switching either off selects the other.
     public bool ShowSave { get => _mode == AppsMode.Save; set => Mode = value ? AppsMode.Save : AppsMode.Restore; }
     public bool ShowRestore { get => _mode == AppsMode.Restore; set => Mode = value ? AppsMode.Restore : AppsMode.Save; }
+    public bool ShowDrivers { get => _mode == AppsMode.Drivers; set => Toggle(AppsMode.Drivers, value); }
+
+    /// <summary>Extra pills: switching one on selects it, switching the active one off returns to Save.</summary>
+    private void Toggle(AppsMode mode, bool on)
+    {
+        if (on) Mode = mode;
+        else if (_mode == mode) Mode = AppsMode.Save;
+    }
+
+    private DriversViewModel? _drivers;
+    /// <summary>Driver backup tab; null hides its pill.</summary>
+    public DriversViewModel? Drivers { get => _drivers; set { if (Set(ref _drivers, value)) Raise(nameof(HasDrivers)); } }
+    public bool HasDrivers => _drivers != null;
 
     public bool IsScanning { get => _isScanning; private set { if (Set(ref _isScanning, value)) RaiseBusy(); } }
     public bool IsInstalling { get => _isInstalling; private set { if (Set(ref _isInstalling, value)) RaiseBusy(); } }

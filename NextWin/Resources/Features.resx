@@ -55,4 +55,43 @@ Continue without a restore point?</value></data>
   <data name="StSrc_FolderUser" xml:space="preserve"><value>Startup folder</value></data>
   <data name="StSrc_FolderCommon" xml:space="preserve"><value>Startup folder (all users)</value></data>
   <data name="StSrc_LogonTask" xml:space="preserve"><value>scheduled task</value></data>
+
+  <!-- Driver backup -->
+  <data name="DrMode" xml:space="preserve"><value>Drivers</value></data>
+  <data name="DrNeedsAdmin" xml:space="preserve"><value>Backing up and installing drivers needs administrator rights. Start nextwin as administrator.</value></data>
+  <data name="DrBackupTitle" xml:space="preserve"><value>Back up drivers</value></data>
+  <data name="DrBackupDesc" xml:space="preserve"><value>Before a reset: copies every driver that did not come with Windows (graphics, sound, network, printers...) into a folder. Put the folder on a USB stick or another drive.</value></data>
+  <data name="DrRestoreTitle" xml:space="preserve"><value>Install drivers from a backup</value></data>
+  <data name="DrRestoreDesc" xml:space="preserve"><value>After a reset: installs the drivers of a backup folder for the devices of this PC. Already installed newer drivers are kept.</value></data>
+  <data name="DrExportButton" xml:space="preserve"><value>Back up drivers</value></data>
+  <data name="DrRestoreButton" xml:space="preserve"><value>Install drivers</value></data>
+  <data name="DrTargetFolder" xml:space="preserve"><value>Backup folder</value></data>
+  <data name="DrSourceFolder" xml:space="preserve"><value>Folder to install from</value></data>
+  <data name="DrChange" xml:space="preserve"><value>Change…</value></data>
+  <data name="DrChoose" xml:space="preserve"><value>Choose folder…</value></data>
+  <data name="DrNoFolder" xml:space="preserve"><value>No folder chosen</value></data>
+  <data name="DrInfsFound" xml:space="preserve"><value>{0} driver packages found</value></data>
+  <data name="DrNoInfs" xml:space="preserve"><value>No drivers (.inf files) in this folder.</value></data>
+  <data name="DrBadFolder" xml:space="preserve"><value>Choose a full folder path (not a drive root, no special characters).</value></data>
+  <data name="DrConfirmNotEmpty" xml:space="preserve"><value>The folder is not empty:
+{0}
+
+Write the driver backup into it anyway? Existing files are kept.</value></data>
+  <data name="DrConfirmRestore" xml:space="preserve"><value>{0} driver packages from
+{1}
+will be installed on this PC.
+
+Continue?</value></data>
+  <data name="DrExporting" xml:space="preserve"><value>Backing up: {0} / {1}</value></data>
+  <data name="DrExportingNoCount" xml:space="preserve"><value>Backing up drivers...</value></data>
+  <data name="DrInstalling" xml:space="preserve"><value>Installing: {0} / {1}</value></data>
+  <data name="DrInstallingNoCount" xml:space="preserve"><value>Installing drivers...</value></data>
+  <data name="DrExportDone" xml:space="preserve"><value>Done: {0} drivers backed up to {1}</value></data>
+  <data name="DrExportNone" xml:space="preserve"><value>There are no third-party drivers to back up.</value></data>
+  <data name="DrRestoreDone" xml:space="preserve"><value>Done: {0} driver packages processed.</value></data>
+  <data name="DrRestoreReboot" xml:space="preserve"><value>Done: {0} driver packages processed. Restart the PC to finish.</value></data>
+  <data name="DrRestoreNothing" xml:space="preserve"><value>Nothing new to install: the drivers are already present or no matching device was found.</value></data>
+  <data name="DrFailed" xml:space="preserve"><value>pnputil reported an error (exit code {0}). See the output above.</value></data>
+  <data name="DrCancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="DrError" xml:space="preserve"><value>Could not run pnputil: {0}</value></data>
 </root>

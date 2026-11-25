@@ -8,12 +8,47 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolVis" />
         <inf:UpperConverter x:Key="Upper" />
+        <inf:InverseBoolVisConverter x:Key="InvVis" />
+        <inf:NotConverter x:Key="Not" />
 
         <Style x:Key="MessageText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+        </Style>
+
+        <!-- A card inside the page (driver backup, profile, updates). -->
+        <Style x:Key="FeatureCard" TargetType="Border">
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="18,16" />
+            <Setter Property="Background" Value="{DynamicResource TileBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PanelBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style x:Key="CardIcon" TargetType="Border">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{DynamicResource AccentGradient}" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <!-- Rounded field around a borderless TextBox. -->
+        <Style x:Key="FieldBorder" TargetType="Border">
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="8,5" />
+        </Style>
+        <Style x:Key="FieldText" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
 
         <Style x:Key="Chip" TargetType="Border">
@@ -103,12 +138,173 @@
                     <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowRestore}"
                                   Content="{Binding [AppsModeRestore], Source={x:Static inf:Loc.Instance}}"
                                   AutomationProperties.AutomationId="appsModeRestore" />
+                    <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowDrivers}" Margin="8,0,0,0"
+                                  Visibility="{Binding HasDrivers, Converter={StaticResource BoolVis}}"
+                                  AutomationProperties.AutomationId="appsModeDrivers">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE964;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,7,0" />
+                            <TextBlock Text="{Binding [DrMode], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
                 </StackPanel>
             </Grid>
 
             <Grid Grid.Row="1" Margin="22,0,22,16">
+                <!-- ===== Drivers ===== -->
+                <Grid inf:Fx.Show="0" DataContext="{Binding Drivers}"
+                      Visibility="{Binding DataContext.ShowDrivers, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border Background="{DynamicResource WarnBgBrush}" CornerRadius="10" Padding="12,8" Margin="4,0,4,10"
+                            Visibility="{Binding ShowAdminWarning, Converter={StaticResource BoolVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7BA;" Style="{StaticResource Glyph}" FontSize="12" Foreground="{DynamicResource WarnBrush}" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding [DrNeedsAdmin], Source={x:Static inf:Loc.Instance}}" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource WarnTextBrush}" />
+                        </StackPanel>
+                    </Border>
+                    <Grid Grid.Row="1" Margin="4,0,4,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <!-- Back up -->
+                        <Border Style="{StaticResource FeatureCard}" inf:Fx.Enter="60">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top">
+                                    <Border Style="{StaticResource CardIcon}">
+                                        <TextBlock Text="&#xE74E;" Style="{StaticResource Glyph}" FontSize="17" Foreground="White" />
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding [DrBackupTitle], Source={x:Static inf:Loc.Instance}}" FontSize="15" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding [DrBackupDesc], Source={x:Static inf:Loc.Instance}}" FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource DimBrush}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <Button DockPanel.Dock="Bottom" Style="{StaticResource PrimaryButton}" Height="40" FontSize="13.5" Margin="0,12,0,0"
+                                        Command="{Binding ExportCommand}" AutomationProperties.AutomationId="driversExport"
+                                        Content="{Binding [DrExportButton], Source={x:Static inf:Loc.Instance}}" />
+                                <StackPanel Margin="0,14,0,0">
+                                    <TextBlock Text="{Binding [DrTargetFolder], Source={x:Static inf:Loc.Instance}, Converter={StaticResource Upper}}"
+                                               Style="{StaticResource Eyebrow}" FontSize="10.5" Foreground="{DynamicResource FaintBrush}" Margin="0,0,0,5" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource FieldBorder}">
+                                            <TextBox Style="{StaticResource FieldText}" Text="{Binding ExportFolder, UpdateSourceTrigger=PropertyChanged}"
+                                                     IsEnabled="{Binding IsRunning, Converter={StaticResource Not}}"
+                                                     AutomationProperties.AutomationId="driversExportFolder" />
+                                        </Border>
+                                        <Button Grid.Column="1" Style="{StaticResource LinkButton}" Margin="8,0,0,0" Command="{Binding ChooseExportCommand}"
+                                                Content="{Binding [DrChange], Source={x:Static inf:Loc.Instance}}" />
+                                    </Grid>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <!-- Restore -->
+                        <Border Grid.Column="2" Style="{StaticResource FeatureCard}" inf:Fx.Enter="140">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top">
+                                    <Border Style="{StaticResource CardIcon}">
+                                        <TextBlock Text="&#xE896;" Style="{StaticResource Glyph}" FontSize="17" Foreground="White" />
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding [DrRestoreTitle], Source={x:Static inf:Loc.Instance}}" FontSize="15" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding [DrRestoreDesc], Source={x:Static inf:Loc.Instance}}" FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource DimBrush}" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <Button DockPanel.Dock="Bottom" Style="{StaticResource PrimaryButton}" Height="40" FontSize="13.5" Margin="0,12,0,0"
+                                        Command="{Binding RestoreCommand}" AutomationProperties.AutomationId="driversRestore"
+                                        Content="{Binding [DrRestoreButton], Source={x:Static inf:Loc.Instance}}" />
+                                <StackPanel Margin="0,14,0,0">
+                                    <TextBlock Text="{Binding [DrSourceFolder], Source={x:Static inf:Loc.Instance}, Converter={StaticResource Upper}}"
+                                               Style="{StaticResource Eyebrow}" FontSize="10.5" Foreground="{DynamicResource FaintBrush}" Margin="0,0,0,5" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource FieldBorder}" MinHeight="30">
+                                            <Grid>
+                                                <TextBlock Text="{Binding RestoreFolder}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                           ToolTip="{Binding RestoreFolder}" />
+                                                <TextBlock Text="{Binding [DrNoFolder], Source={x:Static inf:Loc.Instance}}" FontSize="12" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource FaintBrush}"
+                                                           Visibility="{Binding HasRestoreFolder, Converter={StaticResource InvVis}}" />
+                                            </Grid>
+                                        </Border>
+                                        <Button Grid.Column="1" Style="{StaticResource LinkButton}" Margin="8,0,0,0" Command="{Binding ChooseRestoreCommand}"
+                                                Content="{Binding [DrChoose], Source={x:Static inf:Loc.Instance}}"
+                                                AutomationProperties.AutomationId="driversChooseRestore" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding RestoreCountText}" FontSize="12" Margin="2,6,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding RestoreCountIsWarning}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                    <TextBox Grid.Row="2" Text="{Binding LogText, Mode=OneWay}" Style="{StaticResource OutputBox}" IsReadOnly="True" MinHeight="60"
+                             VerticalScrollBarVisibility="Auto" Margin="4,12,4,0" inf:Fx.Show="0"
+                             Visibility="{Binding HasLog, Converter={StaticResource BoolVis}}" />
+                    <StackPanel Grid.Row="3" Margin="4,12,4,0">
+                        <Grid Margin="0,0,0,8" Visibility="{Binding ShowProgress, Converter={StaticResource BoolVis}}">
+                            <c:SmoothBar Style="{StaticResource SlimBar}" Height="4" Target="{Binding Percent}"
+                                         Visibility="{Binding HasTotal, Converter={StaticResource BoolVis}}" />
+                            <Border Style="{StaticResource ShimmerBar}" Height="4"
+                                    Visibility="{Binding HasTotal, Converter={StaticResource InvVis}}" />
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock Text="{Binding ProgressText}" FontSize="12" Foreground="{DynamicResource AccentBrush}"
+                                           Visibility="{Binding IsRunning, Converter={StaticResource BoolVis}}" />
+                                <TextBlock Text="{Binding Message}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MessageText}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasMessage}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource LinkButton}" Command="{Binding CancelCommand}" Padding="14,8"
+                                    Content="{Binding [AppsCancel], Source={x:Static inf:Loc.Instance}}"
+                                    Visibility="{Binding IsRunning, Converter={StaticResource BoolVis}}"
+                                    AutomationProperties.AutomationId="driversCancel" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+
                 <!-- ===== Save ===== -->
-                <Grid Visibility="{Binding ShowSave, Converter={StaticResource BoolVis}}">
+                <Grid inf:Fx.Show="0" Visibility="{Binding ShowSave, Converter={StaticResource BoolVis}}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
@@ -163,7 +359,7 @@
                 </Grid>
 
                 <!-- ===== Restore ===== -->
-                <Grid Visibility="{Binding ShowRestore, Converter={StaticResource BoolVis}}">
+                <Grid inf:Fx.Show="0" Visibility="{Binding ShowRestore, Converter={StaticResource BoolVis}}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
