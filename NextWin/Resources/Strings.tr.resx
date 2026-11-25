@@ -140,6 +140,7 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="TwCat_Privacy" xml:space="preserve"><value>Gizlilik ve reklamlar</value></data>
   <data name="TwCat_Taskbar" xml:space="preserve"><value>Görev çubuğu</value></data>
   <data name="TwCat_Explorer" xml:space="preserve"><value>Dosya Gezgini</value></data>
+  <data name="TwCat_Performance" xml:space="preserve"><value>Oyun ve performans</value></data>
   <data name="TwCat_Storage" xml:space="preserve"><value>Depolama ve başlangıç</value></data>
   <data name="TwCat_Comfort" xml:space="preserve"><value>Günlük rahatlık</value></data>
   <data name="Tw.startAds.T" xml:space="preserve"><value>Başlat'ta reklam olmasın</value></data>
@@ -211,6 +212,21 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="Tw.hideHome.T" xml:space="preserve"><value>Giriş sol bölmede olmasın</value></data>
   <data name="Tw.hideHome.D" xml:space="preserve"><value>Dosya Gezgini'nin sol bölmesinden Giriş'i kaldırır. Gezgin'in Giriş yerine Bu Bilgisayar'da açılması için "Gezgin Bu Bilgisayar'da açılsın" ayarını da uygula. Uygulamak için Gezgin'i yeniden başlat.</value></data>
   <data name="Tw.hideHome.W" xml:space="preserve"><value>Giriş son kullanılan ve önerilen dosyaları listeler; sol bölmede sürücülerinin ve klasörlerinin önünde durmasına gerek yok.</value></data>
+  <data name="Tw.gameMode.T" xml:space="preserve"><value>Oyun Modu açık</value></data>
+  <data name="Tw.gameMode.D" xml:space="preserve"><value>Oyun oynarken Windows güncelleme kurulumlarını ve bildirimleri erteler, kaynakları oyuna ayırır. Windows'ta varsayılan olarak açıktır; kapatılmışsa yeniden açar.</value></data>
+  <data name="Tw.gameMode.W" xml:space="preserve"><value>Arka plandaki işlerin oyun sırasında kare hızını düşürmesini azaltır.</value></data>
+  <data name="Tw.gameDvr.T" xml:space="preserve"><value>Xbox Game Bar ve arka plan kaydı kapalı</value></data>
+  <data name="Tw.gameDvr.D" xml:space="preserve"><value>Win+G ile açılan Xbox Game Bar'ı ve oyunların arka planda kaydedilmesini (Game DVR) kapatır.</value></data>
+  <data name="Tw.gameDvr.W" xml:space="preserve"><value>Arka plan kaydı oyun sırasında işlemciyi, ekran kartını ve diski meşgul eder; ekran kaydı almıyorsan gereksizdir.</value></data>
+  <data name="Tw.visualFx.T" xml:space="preserve"><value>Görsel efektleri azalt</value></data>
+  <data name="Tw.visualFx.D" xml:space="preserve"><value>Pencere ve görev çubuğu animasyonlarını, gölgeleri, yarı saydam seçim kutusunu ve Aero Peek'i kapatır. Yazı tipi yumuşatma ve küçük resimler korunur. Oturumu kapatıp açınca geçerli olur.</value></data>
+  <data name="Tw.visualFx.W" xml:space="preserve"><value>Animasyonlar her pencere açılışında küçük beklemeler ekler; özellikle eski ya da zayıf bilgisayarlar daha hızlı hissettirir.</value></data>
+  <data name="Tw.startupDelay.T" xml:space="preserve"><value>Başlangıç uygulamalarını bekletme</value></data>
+  <data name="Tw.startupDelay.D" xml:space="preserve"><value>Oturum açıldıktan sonra başlangıç uygulamaları birkaç saniye beklemeden hemen başlar. Oturumu kapatıp açınca geçerli olur.</value></data>
+  <data name="Tw.startupDelay.W" xml:space="preserve"><value>Windows başlangıç uygulamalarını masaüstü önce yüklensin diye bilerek geciktirir; SSD'li bilgisayarlarda bu bekleme gereksizdir.</value></data>
+  <data name="Tw.hags.T" xml:space="preserve"><value>Donanım hızlandırmalı GPU zamanlaması</value></data>
+  <data name="Tw.hags.D" xml:space="preserve"><value>Ekran kartının kendi belleğini ve iş sırasını kendisinin yönetmesini sağlar (HAGS). Destekleyen ekran kartı ve sürücü gerekir. Yönetici gerekir, yeniden başlatınca geçerli olur.</value></data>
+  <data name="Tw.hags.W" xml:space="preserve"><value>Uyumlu sistemlerde gecikmeyi biraz azaltır ve kare üretimi gibi bazı oyun özellikleri için gereklidir. Sorun görürsen geri al.</value></data>
   <data name="Tw.storageSense.T" xml:space="preserve"><value>Otomatik temizlik (Depolama Bilinci)</value></data>
   <data name="Tw.storageSense.D" xml:space="preserve"><value>Windows geçici dosyaları ve eski geri dönüşüm kutusunu temizleyerek kendi kendine yer açar.</value></data>
   <data name="Tw.storageSense.W" xml:space="preserve"><value>Hiçbir şey temizlemene gerek kalmadan boş alanın yavaş yavaş erimesini önler.</value></data>

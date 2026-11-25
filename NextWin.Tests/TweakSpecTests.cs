@@ -50,6 +50,26 @@ public class TweakSpecTests
         ["hideHome"] = new(TweakCategory.Explorer, false, TweakEffect.RestartExplorer, 22621, false,
             D(HKCU, @"Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}", "System.IsPinnedToNameSpaceTree", 0)),
 
+        // ---- Gaming and performance ----
+        ["gameMode"] = new(TweakCategory.Performance, false, TweakEffect.None, 0, false,
+            D(HKCU, @"Software\Microsoft\GameBar", "AutoGameModeEnabled", 1)),
+        ["gameDvr"] = new(TweakCategory.Performance, false, TweakEffect.None, 0, false,
+            D(HKCU, @"System\GameConfigStore", "GameDVR_Enabled", 0),
+            D(HKCU, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled", 0),
+            D(HKCU, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "HistoricalCaptureEnabled", 0),
+            D(HKCU, @"Software\Microsoft\GameBar", "UseNexusForGameBarEnabled", 0)),
+        ["visualFx"] = new(TweakCategory.Performance, false, TweakEffect.SignOut, 0, false,
+            D(HKCU, @"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 3),
+            S(HKCU, @"Control Panel\Desktop\WindowMetrics", "MinAnimate", "0"),
+            D(HKCU, Adv, "TaskbarAnimations", 0),
+            D(HKCU, Adv, "ListviewAlphaSelect", 0),
+            D(HKCU, Adv, "ListviewShadow", 0),
+            D(HKCU, @"Software\Microsoft\Windows\DWM", "EnableAeroPeek", 0)),
+        ["startupDelay"] = new(TweakCategory.Performance, false, TweakEffect.SignOut, 0, true,
+            D(HKCU, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize", "StartupDelayInMSec", 0)),
+        ["hags"] = new(TweakCategory.Performance, true, TweakEffect.Reboot, 19041, false,
+            D(HKLM, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", 2)),
+
         // ---- Taskbar ----
         ["taskbarLeft"] = new(TweakCategory.Taskbar, false, TweakEffect.Broadcast, 22000, false,
             D(HKCU, Adv, "TaskbarAl", 0)),
@@ -181,6 +201,15 @@ public class TweakSpecTests
             else Assert.True(s.Default.SameAs(now), s.Name);
         }
         Assert.All(t.CleanupKeys, k => Assert.False(reg.KeyExists(t.Settings[0].Hive, k), k));
+    }
+
+    [Fact]
+    public void Fewer_visual_effects_keeps_font_smoothing_and_thumbnails()
+    {
+        var names = T("visualFx").Settings.Select(s => s.Name).ToList();
+        Assert.DoesNotContain("FontSmoothing", names);
+        Assert.DoesNotContain("IconsOnly", names);
+        Assert.DoesNotContain("UserPreferencesMask", names);   // a shared bit mask: never overwritten wholesale
     }
 
     [Fact]

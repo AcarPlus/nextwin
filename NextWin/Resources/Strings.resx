@@ -140,6 +140,7 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="TwCat_Privacy" xml:space="preserve"><value>Privacy and ads</value></data>
   <data name="TwCat_Taskbar" xml:space="preserve"><value>Taskbar</value></data>
   <data name="TwCat_Explorer" xml:space="preserve"><value>File Explorer</value></data>
+  <data name="TwCat_Performance" xml:space="preserve"><value>Gaming and performance</value></data>
   <data name="TwCat_Storage" xml:space="preserve"><value>Storage and startup</value></data>
   <data name="TwCat_Comfort" xml:space="preserve"><value>Everyday comfort</value></data>
   <data name="Tw.startAds.T" xml:space="preserve"><value>No ads in Start</value></data>
@@ -211,6 +212,21 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="Tw.hideHome.T" xml:space="preserve"><value>No Home in the navigation pane</value></data>
   <data name="Tw.hideHome.D" xml:space="preserve"><value>Removes Home from File Explorer's navigation pane. To have Explorer open on This PC instead of Home, also apply "Open Explorer at This PC". Restart Explorer to apply.</value></data>
   <data name="Tw.hideHome.W" xml:space="preserve"><value>Home lists recent and recommended files; it does not need to sit above your drives and folders in the navigation pane.</value></data>
+  <data name="Tw.gameMode.T" xml:space="preserve"><value>Game Mode on</value></data>
+  <data name="Tw.gameMode.D" xml:space="preserve"><value>While you play, Windows holds back update installs and notifications and gives the game priority. On by default; turns it back on if it was switched off.</value></data>
+  <data name="Tw.gameMode.W" xml:space="preserve"><value>Keeps background work from dragging down the frame rate while you play.</value></data>
+  <data name="Tw.gameDvr.T" xml:space="preserve"><value>Xbox Game Bar and background recording off</value></data>
+  <data name="Tw.gameDvr.D" xml:space="preserve"><value>Turns off the Xbox Game Bar (Win+G) and background recording of games (Game DVR).</value></data>
+  <data name="Tw.gameDvr.W" xml:space="preserve"><value>Background recording keeps the CPU, GPU and disk busy while you play; if you do not record clips it is wasted.</value></data>
+  <data name="Tw.visualFx.T" xml:space="preserve"><value>Fewer visual effects</value></data>
+  <data name="Tw.visualFx.D" xml:space="preserve"><value>Turns off window and taskbar animations, shadows, the translucent selection box and Aero Peek. Font smoothing and thumbnails stay. Takes effect after signing out and in.</value></data>
+  <data name="Tw.visualFx.W" xml:space="preserve"><value>Animations add small waits every time a window opens; older or slower PCs in particular feel faster.</value></data>
+  <data name="Tw.startupDelay.T" xml:space="preserve"><value>No delay for startup apps</value></data>
+  <data name="Tw.startupDelay.D" xml:space="preserve"><value>Startup apps start right after sign-in instead of waiting a few seconds. Takes effect after signing out and in.</value></data>
+  <data name="Tw.startupDelay.W" xml:space="preserve"><value>Windows deliberately delays startup apps so the desktop loads first; on PCs with an SSD the wait is unnecessary.</value></data>
+  <data name="Tw.hags.T" xml:space="preserve"><value>Hardware-accelerated GPU scheduling</value></data>
+  <data name="Tw.hags.D" xml:space="preserve"><value>Lets the graphics card manage its own memory and work queue (HAGS). Needs a supporting graphics card and driver. Needs administrator; takes effect after a restart.</value></data>
+  <data name="Tw.hags.W" xml:space="preserve"><value>On compatible systems it slightly lowers latency, and some game features such as frame generation need it. Undo it if you see problems.</value></data>
   <data name="Tw.storageSense.T" xml:space="preserve"><value>Automatic cleanup (Storage Sense)</value></data>
   <data name="Tw.storageSense.D" xml:space="preserve"><value>Windows frees disk space on its own by clearing temporary files and the old recycle bin.</value></data>
   <data name="Tw.storageSense.W" xml:space="preserve"><value>Keeps free space from slowly disappearing without you having to clean anything.</value></data>

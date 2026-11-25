@@ -20,6 +20,8 @@ public static class TweakCatalog
     private const string CabinetState = @"Software\Microsoft\Windows\CurrentVersion\Explorer\CabinetState";
     private const string GalleryClsid = @"Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}";
     private const string HomeClsid = @"Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}";
+    private const string GameBarKey = @"Software\Microsoft\GameBar";
+    private const string SerializeKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize";
     private const string SearchKey = @"Software\Microsoft\Windows\CurrentVersion\Search";
     private const string UserPolicy = @"Software\Policies\Microsoft\Windows";
     private const string CopilotPolicy = UserPolicy + @"\WindowsCopilot";
@@ -224,6 +226,51 @@ public static class TweakCatalog
             Id = "classicMenu", Category = TweakCategory.Explorer, Icon = "", MinBuild = 22000, Effect = TweakEffect.RestartExplorer,
             Settings = new[] { US(ClassicMenuClsid + @"\InprocServer32", "", "", null) },
             CleanupKeys = new[] { ClassicMenuClsid + @"\InprocServer32", ClassicMenuClsid }
+        },
+
+        // ---- Gaming and performance ----
+        new Tweak
+        {
+            Id = "gameMode", Category = TweakCategory.Performance, Icon = "",
+            Settings = new[] { U(GameBarKey, "AutoGameModeEnabled", 1) }
+        },
+        new Tweak
+        {
+            Id = "gameDvr", Category = TweakCategory.Performance, Icon = "",
+            Settings = new[]
+            {
+                U(@"System\GameConfigStore", "GameDVR_Enabled", 0, 1),
+                U(@"Software\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled", 0),
+                U(@"Software\Microsoft\Windows\CurrentVersion\GameDVR", "HistoricalCaptureEnabled", 0),
+                U(GameBarKey, "UseNexusForGameBarEnabled", 0),
+            }
+        },
+        new Tweak
+        {
+            // "Adjust for best performance" minus the parts people miss: font smoothing (FontSmoothing) and thumbnails
+            // (IconsOnly) are deliberately not touched. VisualFXSetting 3 = "Custom" in System Properties.
+            Id = "visualFx", Category = TweakCategory.Performance, Icon = "", Effect = TweakEffect.SignOut,
+            Settings = new[]
+            {
+                U(@"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 3),
+                US(@"Control Panel\Desktop\WindowMetrics", "MinAnimate", "0", "1"),
+                U(Adv, "TaskbarAnimations", 0),
+                U(Adv, "ListviewAlphaSelect", 0),
+                U(Adv, "ListviewShadow", 0),
+                U(@"Software\Microsoft\Windows\DWM", "EnableAeroPeek", 0),
+            }
+        },
+        new Tweak
+        {
+            Id = "startupDelay", Category = TweakCategory.Performance, Icon = "", Recommended = true, Effect = TweakEffect.SignOut,
+            Settings = new[] { U(SerializeKey, "StartupDelayInMSec", 0) },
+            CleanupKeys = new[] { SerializeKey }
+        },
+        new Tweak
+        {
+            // 2 = on, 1 = off; absent = the driver's default. Only GPUs/drivers that support it (WDDM 2.7+) use it.
+            Id = "hags", Category = TweakCategory.Performance, Icon = "", MinBuild = 19041, Effect = TweakEffect.Reboot,
+            Settings = new[] { M(@"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", 2) }
         },
 
         // ---- Storage and startup ----
