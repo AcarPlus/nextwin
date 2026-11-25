@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using NextWin.Core.Apps;
 using NextWin.Core.Registry;
+using NextWin.Core.Restore;
 using NextWin.Core.Tweaks;
 using NextWin.Infrastructure;
 using NextWin.Models;
@@ -63,9 +64,28 @@ public sealed class MainViewModel : ObservableObject
 
         IsElevated = SystemProbe.IsElevated();
 
+        Dialogs = new WpfUiDialogs();
+        RestorePoints = new RestorePointService(
+            new RestorePointGuard(new WindowsSystemRestore(new WindowsRegistryStore(), new ProcessRunner()), () => App.Settings.AutoRestorePoint),
+            Dialogs);
+        if (Tasks.FirstOrDefault(t => t.Id == "restorepoint") is { } rp)
+        {
+            rp.IsChecked = App.Settings.AutoRestorePoint;
+            rp.Action = RestorePointStepAsync;
+        }
+
         Tweaks = new TweaksViewModel(
             new TweakEngine(new WindowsRegistryStore(), new TweakBackupStore(AppPaths.TweakBackupFile), Environment.OSVersion.Version.Build),
             IsElevated, TweakCatalog.Visible, ShellNotify.AfterTweak);
+        Tweaks.ConfigureRestorePoint(
+            () => RestorePoints.EnsureProceedAsync("nextwin: Ayarlar"),
+            () => App.Settings.AutoRestorePoint,
+            on =>
+            {
+                App.Settings.AutoRestorePoint = on;
+                App.Settings.Save();
+                if (!IsRunning && Tasks.FirstOrDefault(t => t.Id == "restorepoint") is { } task) task.IsChecked = on;
+            });
         Apps = new AppsViewModel(
             ct => new AppScanner(new ProcessRunner(), new WindowsRegistryStore())
                 .ScanAsync(SystemProbe.WingetExists(), Path.Combine(AppPaths.Root, "tmp"), ct),
@@ -315,6 +335,31 @@ public sealed class MainViewModel : ObservableObject
     public IReadOnlyList<LanguageOption> Languages { get; }
     public bool IsElevated { get; }
     public bool ShowAdminBanner => !IsElevated;
+
+    // ---- Restore point (shared by Maintenance, Settings and the profile) ----
+    public IUiDialogs Dialogs { get; }
+    public RestorePointService RestorePoints { get; }
+
+    /// <summary>The "restore point" pipeline step: only when a selected task changes the system; asks instead of failing.</summary>
+    private async Task<StepOutcome> RestorePointStepAsync(OutputSink sink, CancellationToken ct)
+    {
+        var others = (_runSet ?? new List<MaintenanceTask>()).Where(t => t.Id != "restorepoint");
+        if (!others.Any(t => t.ChangesSystem))
+        {
+            sink.Write(L["RpLogNothing"]);
+            return StepOutcome.Skipped;
+        }
+        sink.Write(L["RpLogWorking"]);
+        // The user ticked the step, so it runs even when the automatic restore point is turned off.
+        var r = await RestorePoints.EnsureAsync("nextwin: Bakim", ct, force: true);
+        sink.Write(RestorePointService.ResultLine(r));
+        return r.Outcome switch
+        {
+            GuardOutcome.Created or GuardOutcome.NotNeeded => StepOutcome.Succeeded,
+            GuardOutcome.ContinuedWithout => StepOutcome.Skipped,
+            _ => StepOutcome.StopRun
+        };
+    }
 
     // ---- Pages (Maintenance / Settings / My apps) ----
     public PageNavigation Nav { get; } = new();

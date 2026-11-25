@@ -8,6 +8,16 @@ public enum OutputEncodingKind { Oem, Utf8, Unicode }
 
 public enum RunStatus { Pending, Running, Succeeded, Failed, Skipped, Cancelled }
 
+/// <summary>Result of an in-process step (<see cref="MaintenanceTask.Action"/>).</summary>
+public enum StepOutcome
+{
+    Succeeded,
+    Failed,
+    Skipped,
+    /// <summary>Stop the whole run (the user declined to continue).</summary>
+    StopRun
+}
+
 /// <param name="Arguments">May contain the {reportdir} placeholder, resolved at run time.</param>
 /// <param name="Condition">If it returns false the step is skipped.</param>
 /// <param name="OkExitCodes">Extra exit codes (besides 0) counted as success.</param>
@@ -73,6 +83,14 @@ public sealed class MaintenanceTask : ObservableObject
 
     public bool AskContinueOnFailure { get; init; }
     public bool IsReport { get; init; }
+    /// <summary>Changes the system (repairs, updates, deletes): a restore point is made before it.</summary>
+    public bool ChangesSystem { get; init; }
+
+    /// <summary>
+    /// Runs in-process instead of <see cref="Steps"/> (restore point, disk cleanup). Writes its own log lines to the sink.
+    /// Set by the view model, which owns the services it needs.
+    /// </summary>
+    public Func<NextWin.Services.OutputSink, CancellationToken, Task<StepOutcome>>? Action { get; set; }
 
     public string Title => Loc.Instance[TitleKey];
     public string Description => Loc.Instance[DescriptionKey];

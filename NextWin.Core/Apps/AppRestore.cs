@@ -12,13 +12,19 @@ public interface IProcessRunner
 
 public sealed class ProcessRunner : IProcessRunner
 {
+    private readonly Encoding _encoding;
+
+    /// <param name="encoding">How the program writes its output: UTF-8 (winget, PowerShell scripts that switch to UTF-8) by
+    /// default; console tools such as pnputil and DISM write the OEM code page.</param>
+    public ProcessRunner(Encoding? encoding = null) => _encoding = encoding ?? new UTF8Encoding(false);
+
     public async Task<int> RunAsync(string file, string args, Action<string> onLine, CancellationToken ct)
     {
         var psi = new ProcessStartInfo(file, args)
         {
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true,
-            StandardOutputEncoding = new UTF8Encoding(false), StandardErrorEncoding = new UTF8Encoding(false)
+            StandardOutputEncoding = _encoding, StandardErrorEncoding = _encoding
         };
         using var p = new Process { StartInfo = psi };
         p.Start();

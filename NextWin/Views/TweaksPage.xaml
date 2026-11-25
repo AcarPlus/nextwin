@@ -126,15 +126,53 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <StackPanel Margin="26,20,26,10">
-                <TextBlock Text="{Binding [TwPageTitle], Source={x:Static inf:Loc.Instance}}" FontSize="20" FontWeight="SemiBold"
-                           FontFamily="{StaticResource DisplayFont}" />
-                <TextBlock Text="{Binding [TwPageSub], Source={x:Static inf:Loc.Instance}}" TextWrapping="Wrap" FontSize="12.5"
-                           Foreground="{DynamicResource DimBrush}" Margin="0,4,0,0" />
-            </StackPanel>
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0" Margin="22,4,16,16">
-                <ItemsControl ItemsSource="{Binding Sections}" ItemTemplate="{StaticResource TweakSectionTemplate}" />
-            </ScrollViewer>
+            <Grid Margin="26,20,26,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding [TwPageTitle], Source={x:Static inf:Loc.Instance}}" FontSize="20" FontWeight="SemiBold"
+                               FontFamily="{StaticResource DisplayFont}" />
+                    <TextBlock Text="{Binding [TwPageSub], Source={x:Static inf:Loc.Instance}}" TextWrapping="Wrap" FontSize="12.5"
+                               Foreground="{DynamicResource DimBrush}" Margin="0,4,12,0" />
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1">
+                <!-- ===== Recommended settings ===== -->
+                <Grid x:Name="TweaksView" inf:Fx.Show="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <!-- Restore point switch: a soft accent callout above the list -->
+                    <Border Margin="26,0,28,8" CornerRadius="12" Padding="14,10" BorderThickness="1"
+                            Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}"
+                            Visibility="{Binding HasRestoreToggle, Converter={StaticResource BoolVis}}" inf:Fx.Enter="120">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="30" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="&#xE83D;" Style="{StaticResource Glyph}" FontSize="15" Foreground="{DynamicResource AccentBrush}"
+                                       VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding [RpToggle], Source={x:Static inf:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="{Binding [RpToggleHint], Source={x:Static inf:Loc.Instance}}" FontSize="11.5" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource DimBrush}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="2" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                      IsChecked="{Binding AutoRestorePoint}"
+                                      AutomationProperties.AutomationId="autoRestorePoint"
+                                      AutomationProperties.Name="{Binding [RpToggle], Source={x:Static inf:Loc.Instance}}" />
+                        </Grid>
+                    </Border>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0" Margin="22,4,16,16">
+                        <ItemsControl ItemsSource="{Binding Sections}" ItemTemplate="{StaticResource TweakSectionTemplate}" />
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
         </Grid>
     </c:GlowCard>
 </UserControl>

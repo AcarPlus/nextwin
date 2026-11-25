@@ -16,6 +16,8 @@ public sealed class AppSettings
 {
     public string? Language { get; set; }
     public string? ReportDir { get; set; }
+    /// <summary>Create a System Restore point before nextwin changes the system (tweaks, maintenance, profile). On by default.</summary>
+    public bool AutoRestorePoint { get; set; } = true;
 
     public static AppSettings Load()
     {

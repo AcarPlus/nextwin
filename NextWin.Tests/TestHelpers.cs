@@ -26,6 +26,7 @@ internal sealed class FailingRegistryStore : IRegistryStore
     public bool KeyExists(RegHive hive, string path) => _inner.KeyExists(hive, path);
     public RegValue? Get(RegHive hive, string path, string name) => _inner.Get(hive, path, name);
     public IReadOnlyList<string> SubKeyNames(RegHive hive, string path) => _inner.SubKeyNames(hive, path);
+    public IReadOnlyList<string> ValueNames(RegHive hive, string path) => _inner.ValueNames(hive, path);
     public void Set(RegHive hive, string path, string name, RegValue value) { Write(); _inner.Set(hive, path, name, value); }
     public void DeleteValue(RegHive hive, string path, string name) { Write(); _inner.DeleteValue(hive, path, name); }
     public bool DeleteKeyIfEmpty(RegHive hive, string path) { Write(); return _inner.DeleteKeyIfEmpty(hive, path); }

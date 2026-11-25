@@ -23,6 +23,21 @@ public static class Fx
     public static double GetStagger(DependencyObject d) => (double)d.GetValue(StaggerProperty);
     public static void SetStagger(DependencyObject d, double v) => d.SetValue(StaggerProperty, v);
 
+    /// <summary>Fx.Show="40": the element fades and lifts in every time it becomes visible (mode switches, expanders).</summary>
+    public static readonly DependencyProperty ShowProperty = DependencyProperty.RegisterAttached(
+        "Show", typeof(double), typeof(Fx), new PropertyMetadata(-1.0, OnShowChanged));
+    public static double GetShow(DependencyObject d) => (double)d.GetValue(ShowProperty);
+    public static void SetShow(DependencyObject d, double v) => d.SetValue(ShowProperty, v);
+
+    private static void OnShowChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not FrameworkElement fe || (double)e.OldValue >= 0) return;
+        fe.IsVisibleChanged += (_, args) =>
+        {
+            if (args.NewValue is true && Enabled) Play(fe, GetShow(fe), 12);
+        };
+    }
+
     private static readonly DependencyProperty DoneProperty = DependencyProperty.RegisterAttached(
         "Done", typeof(bool), typeof(Fx), new PropertyMetadata(false));
 

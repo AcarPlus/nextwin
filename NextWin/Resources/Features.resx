@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Restore points -->
+  <data name="RpToggle" xml:space="preserve"><value>Create a restore point before changes</value></data>
+  <data name="RpToggleHint" xml:space="preserve"><value>Once per session, before settings, maintenance or a profile change the system.</value></data>
+  <data name="RpCreating" xml:space="preserve"><value>Creating a restore point first...</value></data>
+  <data name="RpAbortedTweak" xml:space="preserve"><value>Not changed: no restore point and you chose not to continue.</value></data>
+  <data name="RpAskProtectionOff" xml:space="preserve"><value>A restore point cannot be created because System Protection is turned off.
+
+To turn it on: Start › "Create a restore point" › Configure.
+
+Continue without a restore point?</value></data>
+  <data name="RpAskRecent" xml:space="preserve"><value>Windows already created a restore point at {0} and makes at most one per 24 hours, so no new one will be created.
+
+Continue with the existing restore point?</value></data>
+  <data name="RpAskRecentUnknown" xml:space="preserve"><value>Windows did not create a new restore point (it makes at most one per 24 hours).
+
+Continue without a new restore point?</value></data>
+  <data name="RpAskFailed" xml:space="preserve"><value>The restore point could not be created: {0}
+
+Continue without a restore point?</value></data>
+  <data name="RpLogCreated" xml:space="preserve"><value>Restore point created.</value></data>
+  <data name="RpLogSession" xml:space="preserve"><value>A restore point was already taken care of in this session.</value></data>
+  <data name="RpLogDisabled" xml:space="preserve"><value>Automatic restore point is turned off (Settings).</value></data>
+  <data name="RpLogContinued" xml:space="preserve"><value>No new restore point; continuing as you confirmed.</value></data>
+  <data name="RpLogAborted" xml:space="preserve"><value>Stopped: no restore point and you chose not to continue.</value></data>
+  <data name="RpLogNothing" xml:space="preserve"><value>None of the selected tasks changes the system: no restore point needed.</value></data>
+  <data name="RpLogWorking" xml:space="preserve"><value>Creating restore point (this can take a minute)...</value></data>
+</root>

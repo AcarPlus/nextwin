@@ -19,8 +19,8 @@ public sealed class TweakItemViewModel : ObservableObject
     {
         _owner = owner;
         Tweak = tweak;
-        ApplyCommand = new RelayCommand(_ => _owner.Apply(this), _ => CanApply);
-        RevertCommand = new RelayCommand(_ => _owner.Revert(this), _ => CanRevert);
+        ApplyCommand = new RelayCommand(_ => _owner.Apply(this), _ => CanApply && !_owner.IsBusy);
+        RevertCommand = new RelayCommand(_ => _owner.Revert(this), _ => CanRevert && !_owner.IsBusy);
         Refresh();
     }
 
@@ -113,6 +113,10 @@ public sealed class TweaksViewModel : ObservableObject
     private static Loc L => Loc.Instance;
 
     private readonly Action<TweakEffect>? _afterChange;
+    private Func<Task<bool>>? _beforeApply;
+    private Func<bool>? _getAutoRestore;
+    private Action<bool>? _setAutoRestore;
+    private bool _isBusy;
 
     /// <param name="afterChange">Called after a successful change with the tweak's effect (e.g. broadcast a settings change).</param>
     public TweaksViewModel(TweakEngine engine, bool isElevated, IEnumerable<Tweak> tweaks, Action<TweakEffect>? afterChange = null)
@@ -141,6 +145,33 @@ public sealed class TweaksViewModel : ObservableObject
     }
 
     internal TweakEngine Engine { get; }
+
+    /// <summary>
+    /// Wires the restore point: <paramref name="beforeApply"/> runs before a tweak is applied (false = do not apply);
+    /// the getter/setter back the "restore point before changes" switch on the page.
+    /// </summary>
+    public void ConfigureRestorePoint(Func<Task<bool>> beforeApply, Func<bool> getAuto, Action<bool> setAuto)
+    {
+        _beforeApply = beforeApply;
+        _getAutoRestore = getAuto;
+        _setAutoRestore = setAuto;
+        Raise(nameof(AutoRestorePoint)); Raise(nameof(HasRestoreToggle));
+    }
+
+    public bool HasRestoreToggle => _getAutoRestore != null;
+    public bool AutoRestorePoint
+    {
+        get => _getAutoRestore?.Invoke() ?? false;
+        set { if (_setAutoRestore == null || value == AutoRestorePoint) return; _setAutoRestore(value); Raise(); }
+    }
+
+    /// <summary>A restore point is being made: Apply / Undo wait.</summary>
+    public bool IsBusy
+    {
+        get => _isBusy;
+        private set { if (Set(ref _isBusy, value)) System.Windows.Input.CommandManager.InvalidateRequerySuggested(); }
+    }
+
     public bool IsElevated { get; }
     public IReadOnlyList<TweakItemViewModel> Items { get; }
     public IReadOnlyList<TweakSection> Sections { get; }
@@ -152,16 +183,53 @@ public sealed class TweaksViewModel : ObservableObject
         foreach (var i in Items) i.Refresh();
     }
 
-    public void Apply(TweakItemViewModel item) => Run(item, apply: true);
-    public void Revert(TweakItemViewModel item) => Run(item, apply: false);
+    /// <summary>Applies the tweak (after the restore point, if one is configured). Without a restore point hook it
+    /// completes synchronously.</summary>
+    public void Apply(TweakItemViewModel item) => _ = RunAsync(item, apply: true);
+    public void Revert(TweakItemViewModel item) => _ = RunAsync(item, apply: false);
+    public Task ApplyAsync(TweakItemViewModel item) => RunAsync(item, apply: true);
 
-    private void Run(TweakItemViewModel item, bool apply)
+    // ---- used by the profile (My apps page): the same code path as the Apply button ----
+
+    /// <summary>Ids of the listed tweaks that are fully on right now.</summary>
+    public IReadOnlyList<string> AppliedIds()
     {
-        if (!Items.Contains(item)) return;
+        foreach (var i in Items) i.Refresh();
+        return Items.Where(i => i.IsOn).Select(i => i.Id).ToList();
+    }
+
+    public TweakItemViewModel? Find(string id) => Items.FirstOrDefault(i => string.Equals(i.Id, id, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Applies one listed tweak without asking for a restore point (the caller already did). True when it is on afterwards.</summary>
+    public bool ApplyWithoutGate(TweakItemViewModel item)
+    {
+        Apply(item, gate: false).GetAwaiter().GetResult();
+        return item.IsOn;
+    }
+
+    private Task Apply(TweakItemViewModel item, bool gate) => RunAsync(item, true, gate);
+
+    private async Task RunAsync(TweakItemViewModel item, bool apply, bool gate = true)
+    {
+        if (!Items.Contains(item) || IsBusy) return;
         item.Refresh();
         if (item.AdminBlocked) { item.SetMessage(() => L["TwNeedsAdmin"], true); return; }
         if (!item.IsSupported) { item.SetMessage(() => L["TwUnsupported"], true); return; }
         if (apply ? !item.CanApply : !item.CanRevert) return;
+
+        if (apply && gate && _beforeApply != null)
+        {
+            IsBusy = true;
+            item.SetMessage(() => L["RpCreating"]);
+            bool go;
+            try { go = await _beforeApply(); }
+            catch { go = false; }
+            finally { IsBusy = false; }
+            if (!go) { item.SetMessage(() => L["RpAbortedTweak"], true); return; }
+            item.SetMessage(null);
+            item.Refresh();
+            if (!item.CanApply) return;
+        }
 
         var t = item.Tweak;
         var result = apply ? Engine.Apply(t) : Engine.Revert(t);
