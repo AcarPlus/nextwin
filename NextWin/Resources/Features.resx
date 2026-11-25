@@ -94,4 +94,34 @@ Continue?</value></data>
   <data name="DrFailed" xml:space="preserve"><value>pnputil reported an error (exit code {0}). See the output above.</value></data>
   <data name="DrCancelled" xml:space="preserve"><value>Cancelled.</value></data>
   <data name="DrError" xml:space="preserve"><value>Could not run pnputil: {0}</value></data>
+
+  <!-- Profile -->
+  <data name="PrSaveButton" xml:space="preserve"><value>Save profile…</value></data>
+  <data name="PrSaveHint" xml:space="preserve"><value>One file with the ticked apps and the settings that are on now (Settings page). Nothing else: no account, no user name.</value></data>
+  <data name="PrSaved" xml:space="preserve"><value>Profile saved: {0} apps and {1} settings in {2}</value></data>
+  <data name="PrOpenFile" xml:space="preserve"><value>Open list or profile…</value></data>
+  <data name="PrLoadedTitle" xml:space="preserve"><value>Profile</value></data>
+  <data name="PrSummary" xml:space="preserve"><value>Saved {0} · {1} apps · {2} settings. Untick what you do not want, then apply.</value></data>
+  <data name="PrSecTweaks" xml:space="preserve"><value>Settings</value></data>
+  <data name="PrTweakCount" xml:space="preserve"><value>{0} / {1} selected</value></data>
+  <data name="PrKindTweak" xml:space="preserve"><value>setting</value></data>
+  <data name="PrTweakUnknown" xml:space="preserve"><value>Not available in this nextwin version: skipped.</value></data>
+  <data name="PrTweakAlreadyOn" xml:space="preserve"><value>Already on.</value></data>
+  <data name="PrTweakNeedsAdmin" xml:space="preserve"><value>Needs administrator rights: skipped.</value></data>
+  <data name="PrApplyButton" xml:space="preserve"><value>Apply profile</value></data>
+  <data name="PrConfirm" xml:space="preserve"><value>Apply the profile?
+
+• {1} settings will be changed (a restore point comes first)
+• {0} apps will be installed with winget
+
+Everything can be undone: settings on the Settings page, apps in Windows Settings.</value></data>
+  <data name="PrRestorePointNow" xml:space="preserve"><value>restore point</value></data>
+  <data name="PrTweaksDone" xml:space="preserve"><value>Settings: {0} applied, {1} failed.</value></data>
+  <data name="PrSt_Pending" xml:space="preserve"><value>waiting</value></data>
+  <data name="PrSt_Running" xml:space="preserve"><value>applying...</value></data>
+  <data name="PrSt_Installed" xml:space="preserve"><value>applied</value></data>
+  <data name="PrSt_AlreadyInstalled" xml:space="preserve"><value>already on</value></data>
+  <data name="PrSt_Failed" xml:space="preserve"><value>failed</value></data>
+  <data name="PrSt_Cancelled" xml:space="preserve"><value>skipped</value></data>
+  <data name="PrSt_Skipped" xml:space="preserve"><value></value></data>
 </root>

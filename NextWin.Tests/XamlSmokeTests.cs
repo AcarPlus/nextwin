@@ -128,8 +128,18 @@ public class XamlSmokeTests
         apps.ScanAsync().GetAwaiter().GetResult();
         var ap = new AppsPage { DataContext = apps };
         Shows(ap, "Alpha");
+        apps.ProfileTweaks = new TweaksProfileAdapter(tweaks, () => Task.FromResult(true));
+        using (var dir = new TempDir())
+        {
+            var path = dir.File("p.json");
+            File.WriteAllText(path, NextWin.Core.Profile.ProfileFile.ToJson(NextWin.Core.Profile.ProfileFile.Create(
+                new[] { new AppEntry { Name = "Alpha", Source = AppSource.Winget, PackageId = "Alpha.App" } },
+                new[] { TweakCatalog.Visible[0].Id, "unknownTweak" }, null)));
+            apps.LoadFrom(path);
+        }
         apps.ShowRestore = true;
-        Layout(ap);
+        Shows(ap, "unknownTweak");
+        Shows(ap, Loc("PrApplyButton"));
         apps.ShowDrivers = true;
         Shows(ap, Loc("DrBackupTitle"));
     }

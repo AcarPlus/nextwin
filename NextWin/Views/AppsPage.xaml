@@ -89,6 +89,38 @@
             </Border>
         </DataTemplate>
 
+        <!-- A tweak of a loaded profile: tick box, title, note (already on / unknown), status. -->
+        <DataTemplate x:Key="ProfileTweakRow" DataType="{x:Type vm:ProfileTweakRowViewModel}">
+            <Border CornerRadius="10" Margin="0,2" Padding="12,8" Background="{DynamicResource TileBrush}"
+                    BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox IsChecked="{Binding Selected}" IsEnabled="{Binding CanApply}" VerticalAlignment="Center" Margin="0,0,12,0"
+                              AutomationProperties.Name="{Binding Title}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Note}" FontSize="11.5" Foreground="{DynamicResource DimBrush}"
+                                   Visibility="{Binding HasNote, Converter={StaticResource BoolVis}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+                                   Visibility="{Binding HasStatus, Converter={StaticResource BoolVis}}" />
+                        <Border Style="{StaticResource Chip}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="10" Foreground="{DynamicResource DimBrush}" Margin="0,0,5,0" />
+                                <TextBlock Text="{Binding [PrKindTweak], Source={x:Static inf:Loc.Instance}}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource DimBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
         <!-- Apps winget cannot install: a download link / web search button. -->
         <DataTemplate x:Key="AppManualRow" DataType="{x:Type vm:AppRowViewModel}">
             <Border CornerRadius="10" Margin="0,2" Padding="12,8" Background="{DynamicResource TileBrush}"
@@ -352,9 +384,19 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Padding="18,8"
-                                Content="{Binding [AppsSaveButton], Source={x:Static inf:Loc.Instance}}"
-                                AutomationProperties.AutomationId="appsSave" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Style="{StaticResource LinkButton}" Command="{Binding SaveProfileCommand}" Padding="16,0" Height="48" Margin="0,0,10,0"
+                                    ToolTip="{Binding [PrSaveHint], Source={x:Static inf:Loc.Instance}}"
+                                    AutomationProperties.AutomationId="appsSaveProfile">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE77B;" Style="{StaticResource Glyph}" FontSize="13" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}" />
+                                    <TextBlock Text="{Binding [PrSaveButton], Source={x:Static inf:Loc.Instance}}" FontSize="13" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Padding="18,8"
+                                    Content="{Binding [AppsSaveButton], Source={x:Static inf:Loc.Instance}}"
+                                    AutomationProperties.AutomationId="appsSave" />
+                        </StackPanel>
                     </Grid>
                 </Grid>
 
@@ -367,14 +409,14 @@
                     </Grid.RowDefinitions>
                     <StackPanel Orientation="Horizontal" Margin="4,0,0,8">
                         <Button Style="{StaticResource LinkButton}" Command="{Binding LoadCommand}" Margin="0,0,14,0"
-                                Content="{Binding [AppsOpenFile], Source={x:Static inf:Loc.Instance}}"
+                                Content="{Binding [PrOpenFile], Source={x:Static inf:Loc.Instance}}"
                                 AutomationProperties.AutomationId="appsOpenFile" />
                         <Button Style="{StaticResource LinkButton}" Command="{Binding RestoreSelectAllCommand}" Margin="0,0,6,0"
                                 Content="{Binding [AppsSelectAll], Source={x:Static inf:Loc.Instance}}"
-                                Visibility="{Binding HasOneClick, Converter={StaticResource BoolVis}}" />
+                                Visibility="{Binding HasLoaded, Converter={StaticResource BoolVis}}" />
                         <Button Style="{StaticResource LinkButton}" Command="{Binding RestoreSelectNoneCommand}" Margin="0,0,14,0"
                                 Content="{Binding [AppsSelectNone], Source={x:Static inf:Loc.Instance}}"
-                                Visibility="{Binding HasOneClick, Converter={StaticResource BoolVis}}" />
+                                Visibility="{Binding HasLoaded, Converter={StaticResource BoolVis}}" />
                         <TextBlock Text="{Binding RestoreCountText}" Foreground="{DynamicResource DimBrush}" FontSize="12" VerticalAlignment="Center"
                                    Visibility="{Binding HasLoaded, Converter={StaticResource BoolVis}}" />
                     </StackPanel>
@@ -396,6 +438,26 @@
                             <TextBlock Text="{Binding [AppsNoWingetInstall], Source={x:Static inf:Loc.Instance}}" TextWrapping="Wrap"
                                        Foreground="{DynamicResource WarnBrush}" Margin="4,4,4,8"
                                        Visibility="{Binding WingetMissing, Converter={StaticResource BoolVis}}" />
+                            <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1"
+                                    CornerRadius="12" Padding="14,10" Margin="4,0,4,8" inf:Fx.Show="0"
+                                    Visibility="{Binding IsProfileLoaded, Converter={StaticResource BoolVis}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE77B;" Style="{StaticResource Glyph}" FontSize="15" Foreground="{DynamicResource AccentBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,12,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding [PrLoadedTitle], Source={x:Static inf:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" />
+                                        <TextBlock Text="{Binding ProfileSummary}" FontSize="12" Foreground="{DynamicResource DimBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Visibility="{Binding HasTweakItems, Converter={StaticResource BoolVis}}" Margin="0,0,0,10">
+                                <DockPanel Margin="4,6,4,4">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding TweakCountText}" FontSize="11.5" Foreground="{DynamicResource DimBrush}" />
+                                    <TextBlock Text="{Binding [PrSecTweaks], Source={x:Static inf:Loc.Instance}, Converter={StaticResource Upper}}"
+                                               Style="{StaticResource Eyebrow}" Foreground="{DynamicResource FaintBrush}" FontSize="10.5" />
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding TweakItems}" ItemTemplate="{StaticResource ProfileTweakRow}" />
+                            </StackPanel>
                             <StackPanel Visibility="{Binding HasOneClick, Converter={StaticResource BoolVis}}">
                                 <TextBlock Text="{Binding [AppsSecAuto], Source={x:Static inf:Loc.Instance}, Converter={StaticResource Upper}}"
                                            Style="{StaticResource Eyebrow}" Foreground="{DynamicResource FaintBrush}" FontSize="10.5" Margin="4,6,0,4" />
@@ -446,7 +508,7 @@
                                         Visibility="{Binding IsInstalling, Converter={StaticResource BoolVis}}"
                                         AutomationProperties.AutomationId="appsCancel" />
                                 <Button Style="{StaticResource PrimaryButton}" Command="{Binding InstallCommand}" Padding="18,8"
-                                        Content="{Binding [AppsInstall], Source={x:Static inf:Loc.Instance}}"
+                                        Content="{Binding InstallButtonText}"
                                         AutomationProperties.AutomationId="appsInstall" />
                             </StackPanel>
                         </Grid>

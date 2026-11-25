@@ -94,4 +94,34 @@ Devam edilsin mi?</value></data>
   <data name="DrFailed" xml:space="preserve"><value>pnputil bir hata bildirdi (çıkış kodu {0}). Yukarıdaki çıktıya bak.</value></data>
   <data name="DrCancelled" xml:space="preserve"><value>İptal edildi.</value></data>
   <data name="DrError" xml:space="preserve"><value>pnputil çalıştırılamadı: {0}</value></data>
+
+  <!-- Profile -->
+  <data name="PrSaveButton" xml:space="preserve"><value>Profili kaydet…</value></data>
+  <data name="PrSaveHint" xml:space="preserve"><value>Seçili uygulamalar ve şu an açık olan ayarlar (Ayarlar sayfası) tek dosyada. Başka bir şey yok: hesap yok, kullanıcı adı yok.</value></data>
+  <data name="PrSaved" xml:space="preserve"><value>Profil kaydedildi: {0} uygulama ve {1} ayar, {2}</value></data>
+  <data name="PrOpenFile" xml:space="preserve"><value>Liste ya da profil aç…</value></data>
+  <data name="PrLoadedTitle" xml:space="preserve"><value>Profil</value></data>
+  <data name="PrSummary" xml:space="preserve"><value>{0} tarihinde kaydedildi · {1} uygulama · {2} ayar. İstemediklerinin işaretini kaldır, sonra uygula.</value></data>
+  <data name="PrSecTweaks" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="PrTweakCount" xml:space="preserve"><value>{0} / {1} seçili</value></data>
+  <data name="PrKindTweak" xml:space="preserve"><value>ayar</value></data>
+  <data name="PrTweakUnknown" xml:space="preserve"><value>Bu nextwin sürümünde yok: atlanacak.</value></data>
+  <data name="PrTweakAlreadyOn" xml:space="preserve"><value>Zaten açık.</value></data>
+  <data name="PrTweakNeedsAdmin" xml:space="preserve"><value>Yönetici yetkisi gerekir: atlanacak.</value></data>
+  <data name="PrApplyButton" xml:space="preserve"><value>Profili uygula</value></data>
+  <data name="PrConfirm" xml:space="preserve"><value>Profil uygulansın mı?
+
+• {1} ayar değiştirilecek (önce geri yükleme noktası)
+• {0} uygulama winget ile kurulacak
+
+Hepsi geri alınabilir: ayarlar Ayarlar sayfasından, uygulamalar Windows Ayarları'ndan.</value></data>
+  <data name="PrRestorePointNow" xml:space="preserve"><value>geri yükleme noktası</value></data>
+  <data name="PrTweaksDone" xml:space="preserve"><value>Ayarlar: {0} uygulandı, {1} başarısız.</value></data>
+  <data name="PrSt_Pending" xml:space="preserve"><value>sırada</value></data>
+  <data name="PrSt_Running" xml:space="preserve"><value>uygulanıyor...</value></data>
+  <data name="PrSt_Installed" xml:space="preserve"><value>uygulandı</value></data>
+  <data name="PrSt_AlreadyInstalled" xml:space="preserve"><value>zaten açık</value></data>
+  <data name="PrSt_Failed" xml:space="preserve"><value>başarısız</value></data>
+  <data name="PrSt_Cancelled" xml:space="preserve"><value>atlandı</value></data>
+  <data name="PrSt_Skipped" xml:space="preserve"><value></value></data>
 </root>

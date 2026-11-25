@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Input;
 using NextWin.Core.Apps;
+using NextWin.Core.Profile;
 using NextWin.Infrastructure;
 
 namespace NextWin.ViewModels;
@@ -101,15 +102,17 @@ public sealed class AppsViewModel : ObservableObject
         SelectAllCommand = new RelayCommand(_ => SetAll(SaveItems, true), _ => !IsBusy);
         SelectNoneCommand = new RelayCommand(_ => SetAll(SaveItems, false), _ => !IsBusy);
         SaveCommand = new RelayCommand(_ => Save(), _ => !IsBusy && SelectedSaveCount > 0);
+        SaveProfileCommand = new RelayCommand(_ => SaveProfile(), _ => !IsBusy && _scanned && (SelectedSaveCount > 0 || ProfileTweaks != null));
         LoadCommand = new RelayCommand(_ => Load(), _ => !IsBusy);
-        RestoreSelectAllCommand = new RelayCommand(_ => SetAll(OneClickItems, true), _ => !IsInstalling);
-        RestoreSelectNoneCommand = new RelayCommand(_ => SetAll(OneClickItems, false), _ => !IsInstalling);
-        InstallCommand = new RelayCommand(async _ => await InstallAsync(), _ => !IsBusy && SelectedInstallCount > 0);
+        RestoreSelectAllCommand = new RelayCommand(_ => { SetAll(OneClickItems, true); foreach (var t in TweakItems) t.Selected = true; }, _ => !IsInstalling);
+        RestoreSelectNoneCommand = new RelayCommand(_ => { SetAll(OneClickItems, false); foreach (var t in TweakItems) t.Selected = false; }, _ => !IsInstalling);
+        InstallCommand = new RelayCommand(async _ => await InstallAsync(), _ => !IsBusy && (SelectedInstallCount > 0 || SelectedTweakCount > 0));
         CancelCommand = new RelayCommand(_ => Cancel(), _ => IsInstalling);
 
         L.CultureChanged += () =>
         {
             foreach (var r in SaveItems.Concat(OneClickItems).Concat(ManualItems)) r.RaiseTexts();
+            foreach (var t in TweakItems) t.RaiseTexts();
             Raise(string.Empty);
         };
     }
@@ -179,11 +182,59 @@ public sealed class AppsViewModel : ObservableObject
     public ICommand SelectAllCommand { get; }
     public ICommand SelectNoneCommand { get; }
     public ICommand SaveCommand { get; }
+    public ICommand SaveProfileCommand { get; }
     public ICommand LoadCommand { get; }
     public ICommand RestoreSelectAllCommand { get; }
     public ICommand RestoreSelectNoneCommand { get; }
     public ICommand InstallCommand { get; }
     public ICommand CancelCommand { get; }
+
+    // ---- profile (apps + tweak ids in one file) ----
+    private IProfileTweaks? _profileTweaks;
+    private bool _isProfile;
+    private DateTime? _profileCreatedUtc;
+
+    /// <summary>Source of the tweak ids for "Save profile" and target for applying a loaded profile; null = apps only.</summary>
+    public IProfileTweaks? ProfileTweaks { get => _profileTweaks; set { if (Set(ref _profileTweaks, value)) CommandManager.InvalidateRequerySuggested(); } }
+    /// <summary>Asks before a profile changes settings; null = no question (tests).</summary>
+    public IUiDialogs? Confirmations { get; set; }
+
+    public ObservableCollection<ProfileTweakRowViewModel> TweakItems { get; } = new();
+    public bool HasTweakItems => TweakItems.Count > 0;
+    public bool IsProfileLoaded => _isProfile;
+    public int SelectedTweakCount => TweakItems.Count(t => t.Selected && t.CanApply);
+    public string TweakCountText => L.Format("PrTweakCount", SelectedTweakCount, TweakItems.Count);
+    public string ProfileSummary => !_isProfile ? "" : L.Format("PrSummary",
+        (_profileCreatedUtc ?? DateTime.UtcNow).ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentUICulture),
+        OneClickItems.Count + ManualItems.Count, TweakItems.Count);
+    public string InstallButtonText => L[SelectedTweakCount > 0 ? "PrApplyButton" : "AppsInstall"];
+
+    /// <summary>Writes the ticked apps and the tweaks that are on now into one profile file.</summary>
+    public void SaveProfile()
+    {
+        var path = _dialogs.PickSavePath(ProfileFile.SuggestedName(DateTime.Now), _documentsDir());
+        if (string.IsNullOrWhiteSpace(path)) return;
+        try
+        {
+            var ids = ProfileTweaks?.AppliedIds() ?? Array.Empty<string>();
+            var doc = ProfileFile.Create(SaveItems.Select(i => i.Entry), ids, _windowsInfo());
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            File.WriteAllText(path, ProfileFile.ToJson(doc));
+            int n = doc.Apps.Count, t = doc.Tweaks.Count;
+            SetSaveMessage(() => L.Format("PrSaved", n, t, path));
+        }
+        catch (Exception ex)
+        {
+            var m = ex.Message;
+            SetSaveMessage(() => L.Format("AppsSaveFailed", m), true);
+        }
+    }
+
+    private void OnTweakRowChanged(object? s, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ProfileTweakRowViewModel.Selected)) RaiseRestore();
+    }
 
     // ---- save ----
     /// <summary>Called when the page is shown: scans once; later visits keep the list (use the refresh button to rescan).</summary>
@@ -276,8 +327,8 @@ public sealed class AppsViewModel : ObservableObject
 
     public void LoadFrom(string path)
     {
-        AppSnapshot snap;
-        try { snap = AppSnapshot.FromJson(File.ReadAllText(path)); }
+        LoadedProfile snap;
+        try { snap = ProfileFile.Parse(File.ReadAllText(path)); }
         catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
         {
             SetRestoreMessage(() => L["AppsLoadInvalid"], true);
@@ -293,10 +344,23 @@ public sealed class AppsViewModel : ObservableObject
             if (a.OneClick) { row.PropertyChanged += OnRestoreRowChanged; OneClickItems.Add(row); }
             else ManualItems.Add(row);
         }
+        foreach (var t in TweakItems) t.PropertyChanged -= OnTweakRowChanged;
+        TweakItems.Clear();
+        _isProfile = !snap.IsAppListOnly;
+        _profileCreatedUtc = snap.CreatedUtc;
+        if (ProfileTweaks is { } pt)
+        {
+            foreach (var id in snap.TweakIds)
+            {
+                var row = new ProfileTweakRowViewModel(id, () => pt.TitleOf(id), pt.StateOf(id));
+                row.PropertyChanged += OnTweakRowChanged;
+                TweakItems.Add(row);
+            }
+        }
         _loadedFile = path;
         Done = 0; Total = 0; _currentName = "";
         ClearLog();
-        bool empty = snap.Apps.Count == 0;
+        bool empty = snap.Apps.Count == 0 && TweakItems.Count == 0;
         SetRestoreMessage(empty ? () => L["AppsLoadEmpty"] : null, empty);
         RaiseRestore();
     }
@@ -309,50 +373,105 @@ public sealed class AppsViewModel : ObservableObject
     private void RaiseRestore()
     {
         foreach (var n in new[] { nameof(HasLoaded), nameof(HasOneClick), nameof(HasManual), nameof(SelectedInstallCount),
-                     nameof(RestoreCountText), nameof(WingetMissing), nameof(ProgressText), nameof(ShowProgress) })
+                     nameof(RestoreCountText), nameof(WingetMissing), nameof(ProgressText), nameof(ShowProgress),
+                     nameof(HasTweakItems), nameof(SelectedTweakCount), nameof(TweakCountText), nameof(IsProfileLoaded),
+                     nameof(ProfileSummary), nameof(InstallButtonText) })
             Raise(n);
         CommandManager.InvalidateRequerySuggested();
     }
 
+    /// <summary>
+    /// Installs the ticked apps; for a profile also applies the ticked tweaks first (after a confirmation and the restore
+    /// point), through the Settings page's own apply path.
+    /// </summary>
     public async Task InstallAsync()
     {
         if (IsBusy) return;
         var rows = OneClickItems.Where(i => i.Selected).ToList();
-        if (rows.Count == 0) return;
-        if (!_wingetAvailable())
+        var tweakRows = ProfileTweaks == null ? new List<ProfileTweakRowViewModel>()
+            : TweakItems.Where(t => t.Selected && t.CanApply).ToList();
+        if (rows.Count == 0 && tweakRows.Count == 0) return;
+        bool skipAppsNoWinget = false;
+        if (rows.Count > 0 && !_wingetAvailable())
         {
-            SetRestoreMessage(() => L["AppsNoWingetInstall"], true);
             Raise(nameof(WingetMissing));
-            return;
+            if (tweakRows.Count == 0)
+            {
+                SetRestoreMessage(() => L["AppsNoWingetInstall"], true);
+                return;
+            }
+            rows.Clear(); // the settings can still be applied
+            skipAppsNoWinget = true;
         }
+        if (tweakRows.Count > 0 && Confirmations != null &&
+            !Confirmations.Confirm(L.Format("PrConfirm", rows.Count, tweakRows.Count), warning: false))
+            return;
 
         var steps = RestorePlanner.Plan(rows.Select(r => r.Entry));
-        if (steps.Count == 0) return;
+        if (steps.Count == 0 && tweakRows.Count == 0) return;
         var byApp = rows.ToDictionary(r => r.Entry);
         foreach (var r in OneClickItems) r.Status = RestoreStatus.Skipped;
+        foreach (var t in TweakItems) t.Status = RestoreStatus.Skipped;
         var counts = new Dictionary<RestoreStatus, int>();
+        int tweaksOk = 0, tweaksFailed = 0;
+        bool aborted = false;
 
         ClearLog();
         SetRestoreMessage(null);
-        Done = 0; Total = steps.Count; _currentName = "";
+        Done = 0; Total = steps.Count + tweakRows.Count; _currentName = "";
         using var cts = new CancellationTokenSource();
         _cts = cts;
         IsInstalling = true;
         Raise(nameof(ShowProgress));
         try
         {
-            await new AppRestorer(_runner).RunAsync(steps, (step, status, _) =>
+            if (tweakRows.Count > 0)
             {
-                var row = byApp[step.App];
-                row.Status = status;
-                if (status == RestoreStatus.Running) _currentName = row.Name;
-                if (status is RestoreStatus.Installed or RestoreStatus.AlreadyInstalled or RestoreStatus.Failed or RestoreStatus.Cancelled)
-                {
-                    counts[status] = counts.GetValueOrDefault(status) + 1;
-                    Done++;
-                }
+                foreach (var t in tweakRows) t.Status = RestoreStatus.Pending;
+                _currentName = L["PrRestorePointNow"];
                 Raise(nameof(ProgressText));
-            }, line => _post(() => AppendLog(line)), cts.Token);
+                bool go;
+                try { go = await ProfileTweaks!.BeforeApplyAsync(); }
+                catch { go = false; }
+                if (!go)
+                {
+                    aborted = true;
+                    foreach (var t in tweakRows) t.Status = RestoreStatus.Cancelled;
+                }
+                else
+                {
+                    foreach (var t in tweakRows)
+                    {
+                        if (cts.IsCancellationRequested) { t.Status = RestoreStatus.Cancelled; Done++; continue; }
+                        t.Status = RestoreStatus.Running;
+                        _currentName = t.Title;
+                        Raise(nameof(ProgressText));
+                        bool applied;
+                        try { applied = ProfileTweaks!.Apply(t.Id); }
+                        catch { applied = false; }
+                        t.Status = applied ? RestoreStatus.Installed : RestoreStatus.Failed;
+                        if (applied) tweaksOk++; else tweaksFailed++;
+                        AppendLog((applied ? "✓ " : "✗ ") + t.Title);
+                        Done++;
+                    }
+                }
+            }
+
+            if (!aborted && steps.Count > 0)
+            {
+                await new AppRestorer(_runner).RunAsync(steps, (step, status, _) =>
+                {
+                    var row = byApp[step.App];
+                    row.Status = status;
+                    if (status == RestoreStatus.Running) _currentName = row.Name;
+                    if (status is RestoreStatus.Installed or RestoreStatus.AlreadyInstalled or RestoreStatus.Failed or RestoreStatus.Cancelled)
+                    {
+                        counts[status] = counts.GetValueOrDefault(status) + 1;
+                        Done++;
+                    }
+                    Raise(nameof(ProgressText));
+                }, line => _post(() => AppendLog(line)), cts.Token);
+            }
         }
         finally
         {
@@ -361,9 +480,23 @@ public sealed class AppsViewModel : ObservableObject
             IsInstalling = false;
         }
 
+        if (aborted)
+        {
+            SetRestoreMessage(() => L["RpAbortedTweak"], true);
+            return;
+        }
         int ok = counts.GetValueOrDefault(RestoreStatus.Installed), had = counts.GetValueOrDefault(RestoreStatus.AlreadyInstalled),
             fail = counts.GetValueOrDefault(RestoreStatus.Failed), cancelled = counts.GetValueOrDefault(RestoreStatus.Cancelled);
-        SetRestoreMessage(() => L.Format(cancelled > 0 ? "AppsRestoreCancelled" : "AppsRestoreDone", ok, had, fail, cancelled), fail > 0);
+        int tOk = tweaksOk, tFail = tweaksFailed;
+        bool anyApps = steps.Count > 0, anyTweaks = tweakRows.Count > 0;
+        SetRestoreMessage(() =>
+        {
+            var parts = new List<string>();
+            if (anyTweaks) parts.Add(L.Format("PrTweaksDone", tOk, tFail));
+            if (anyApps) parts.Add(L.Format(cancelled > 0 ? "AppsRestoreCancelled" : "AppsRestoreDone", ok, had, fail, cancelled));
+            if (skipAppsNoWinget) parts.Add(L["AppsNoWingetInstall"]);
+            return string.Join("  ", parts);
+        }, fail > 0 || tFail > 0 || skipAppsNoWinget);
     }
 
     public void Cancel() => _cts?.Cancel();

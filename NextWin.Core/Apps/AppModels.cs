@@ -59,16 +59,23 @@ public sealed class AppSnapshot
         catch (JsonException ex) { throw new InvalidDataException("Not a nextwin app list.", ex); }
         if (s == null || s.Format != FormatName) throw new InvalidDataException("Not a nextwin app list.");
         if (s.Version > CurrentVersion) throw new InvalidDataException("This list was saved by a newer nextwin.");
-        s.Apps ??= new();
-        s.Apps.RemoveAll(a => string.IsNullOrWhiteSpace(a.Name));
-        foreach (var a in s.Apps)
+        s.Apps = Sanitize(s.Apps);
+        return s;
+    }
+
+    /// <summary>Drops nameless entries and anything a hand-edited file could abuse (ids that are not ids, links that are not web links).</summary>
+    public static List<AppEntry> Sanitize(List<AppEntry>? apps)
+    {
+        apps ??= new();
+        apps.RemoveAll(a => a == null || string.IsNullOrWhiteSpace(a.Name));
+        foreach (var a in apps)
         {
             // Never trust a hand-edited file to carry a command line in the id.
             if (a.PackageId != null && !AppRules.IsSafePackageId(a.PackageId)) { a.PackageId = null; a.Source = AppSource.Manual; }
             if (a.Link != null && !AppRules.IsWebLink(a.Link)) a.Link = null;
             if (a.Source != AppSource.Manual && a.PackageId == null) a.Source = AppSource.Manual;
         }
-        return s;
+        return apps;
     }
 }
 
