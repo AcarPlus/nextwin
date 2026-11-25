@@ -131,7 +131,6 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="TwUnsupported" xml:space="preserve"><value>Bu Windows sürümü bu ayarı desteklemiyor.</value></data>
   <data name="TwNeedsAdmin" xml:space="preserve"><value>Yönetici gerekir: bunu değiştirmek için nextwin'i yönetici olarak başlat.</value></data>
   <data name="TwAdminBadge" xml:space="preserve"><value>Yönetici</value></data>
-  <data name="TwAdminNote" xml:space="preserve"><value>Bunlar tüm sistemi etkileyen ayarlardır ve yönetici hakkı ister.</value></data>
   <data name="TwApplied" xml:space="preserve"><value>Uygulandı.</value></data>
   <data name="TwReverted" xml:space="preserve"><value>Geri alındı.</value></data>
   <data name="TwFailed" xml:space="preserve"><value>Değiştirilemedi: {0}</value></data>
@@ -142,7 +141,6 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="TwCat_Explorer" xml:space="preserve"><value>Dosya Gezgini</value></data>
   <data name="TwCat_Storage" xml:space="preserve"><value>Depolama ve başlangıç</value></data>
   <data name="TwCat_Comfort" xml:space="preserve"><value>Günlük rahatlık</value></data>
-  <data name="TwCat_Admin" xml:space="preserve"><value>Yönetici gerektirir</value></data>
   <data name="Tw.startAds.T" xml:space="preserve"><value>Başlat'ta reklam olmasın</value></data>
   <data name="Tw.startAds.D" xml:space="preserve"><value>Başlat ve Ayarlar'daki uygulama önerilerini, sponsorlu uygulamaları ve sessiz uygulama kurulumlarını kapatır.</value></data>
   <data name="Tw.startAds.W" xml:space="preserve"><value>Windows Başlat'ta sürekli sponsorlu uygulama ve öneri gösterir. Kapatınca yalnız kendi uygulamaların kalır.</value></data>

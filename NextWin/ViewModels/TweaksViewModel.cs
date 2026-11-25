@@ -85,23 +85,20 @@ public sealed class TweakItemViewModel : ObservableObject
     }
 }
 
-/// <summary>A titled group of tweaks (a category, or the "needs administrator" group).</summary>
+/// <summary>A titled group of tweaks: one category.</summary>
 public sealed class TweakSection : ObservableObject
 {
-    public TweakSection(string titleKey, bool isAdmin, IReadOnlyList<TweakItemViewModel> items)
+    public TweakSection(string titleKey, IReadOnlyList<TweakItemViewModel> items)
     {
         TitleKey = titleKey;
-        IsAdmin = isAdmin;
         Items = items;
     }
 
     public string TitleKey { get; }
     public string Title => Loc.Instance[TitleKey];
-    public string Note => IsAdmin ? Loc.Instance["TwAdminNote"] : "";
-    public bool IsAdmin { get; }
     public IReadOnlyList<TweakItemViewModel> Items { get; }
 
-    internal void RaiseTexts() { Raise(nameof(Title)); Raise(nameof(Note)); }
+    internal void RaiseTexts() => Raise(nameof(Title));
 }
 
 /// <summary>
@@ -125,11 +122,11 @@ public sealed class TweaksViewModel : ObservableObject
         var sections = new List<TweakSection>();
         foreach (var cat in Enum.GetValues<TweakCategory>())
         {
-            var list = items.Where(i => !i.RequiresAdmin && i.Tweak.Category == cat).ToList();
-            if (list.Count > 0) sections.Add(new TweakSection($"TwCat_{cat}", false, list));
+            // Administrator-only tweaks stay in their own category (their card carries the "Administrator" badge),
+            // after the per-user ones, so e.g. the update settings are not scattered into a separate group.
+            var list = items.Where(i => i.Tweak.Category == cat).OrderBy(i => i.RequiresAdmin).ToList();
+            if (list.Count > 0) sections.Add(new TweakSection($"TwCat_{cat}", list));
         }
-        var admin = items.Where(i => i.RequiresAdmin).ToList();
-        if (admin.Count > 0) sections.Add(new TweakSection("TwCat_Admin", true, admin));
         Items = items;
         Sections = sections;
 

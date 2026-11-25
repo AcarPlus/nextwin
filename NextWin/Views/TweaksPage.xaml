@@ -102,19 +102,6 @@
             <StackPanel Margin="0,0,0,14">
                 <TextBlock Text="{Binding Title, Converter={StaticResource Upper}}" Style="{StaticResource Eyebrow}"
                            Foreground="{DynamicResource FaintBrush}" FontSize="10.5" Margin="4,6,0,4" />
-                <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource WarnBrush}"
-                           Margin="4,0,0,4">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsAdmin}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
                 <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource TweakCard}" />
             </StackPanel>
         </DataTemplate>

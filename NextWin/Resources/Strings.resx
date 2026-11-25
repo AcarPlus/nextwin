@@ -131,7 +131,6 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="TwUnsupported" xml:space="preserve"><value>This Windows version does not support this setting.</value></data>
   <data name="TwNeedsAdmin" xml:space="preserve"><value>Needs administrator: start nextwin as administrator to change this.</value></data>
   <data name="TwAdminBadge" xml:space="preserve"><value>Administrator</value></data>
-  <data name="TwAdminNote" xml:space="preserve"><value>These change system-wide settings and need administrator rights.</value></data>
   <data name="TwApplied" xml:space="preserve"><value>Applied.</value></data>
   <data name="TwReverted" xml:space="preserve"><value>Undone.</value></data>
   <data name="TwFailed" xml:space="preserve"><value>Could not change it: {0}</value></data>
@@ -142,7 +141,6 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="TwCat_Explorer" xml:space="preserve"><value>File Explorer</value></data>
   <data name="TwCat_Storage" xml:space="preserve"><value>Storage and startup</value></data>
   <data name="TwCat_Comfort" xml:space="preserve"><value>Everyday comfort</value></data>
-  <data name="TwCat_Admin" xml:space="preserve"><value>Needs administrator</value></data>
   <data name="Tw.startAds.T" xml:space="preserve"><value>No ads in Start</value></data>
   <data name="Tw.startAds.D" xml:space="preserve"><value>Stops app suggestions, promoted apps and silent app installs in Start and Settings.</value></data>
   <data name="Tw.startAds.W" xml:space="preserve"><value>Windows keeps showing sponsored apps and suggestions in Start. Turning this off keeps it to your own apps.</value></data>

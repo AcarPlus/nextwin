@@ -41,15 +41,21 @@ public class TweaksViewModelTests
     }
 
     [Fact]
-    public void Admin_tweaks_sit_in_their_own_last_section_and_nowhere_else()
+    public void Sections_follow_the_categories_and_admin_tweaks_stay_in_theirs_after_the_others()
     {
         var e = New();
-        var admin = e.Vm.Sections.Where(s => s.IsAdmin).ToList();
-        Assert.Single(admin);
-        Assert.Same(admin[0], e.Vm.Sections[^1]);
-        Assert.Contains(admin[0].Items, i => i.Id == "fastStartup");
-        Assert.All(admin[0].Items, i => Assert.True(i.RequiresAdmin));
-        Assert.All(e.Vm.Sections.Where(s => !s.IsAdmin).SelectMany(s => s.Items), i => Assert.False(i.RequiresAdmin));
+        var expected = Enum.GetValues<TweakCategory>()
+            .Where(c => TweakCatalog.Visible.Any(t => t.Category == c)).Select(c => "TwCat_" + c);
+        Assert.Equal(expected, e.Vm.Sections.Select(s => s.TitleKey));
+        foreach (var s in e.Vm.Sections)
+        {
+            var cat = s.TitleKey["TwCat_".Length..];
+            Assert.All(s.Items, i => Assert.Equal(cat, i.Tweak.Category.ToString()));
+            // Per-user tweaks first, administrator-only ones at the end of the same section.
+            Assert.Equal(s.Items.OrderBy(i => i.RequiresAdmin).Select(i => i.Id), s.Items.Select(i => i.Id));
+        }
+        var storage = e.Vm.Sections.Single(s => s.TitleKey == "TwCat_Storage");
+        Assert.Contains(storage.Items, i => i.Id == "fastStartup");
     }
 
     [Fact]
@@ -57,7 +63,7 @@ public class TweaksViewModelTests
     {
         var e = New(tweaks: TweakCatalog.All.Where(t => t.Id != "fastStartup" && t.Category != TweakCategory.Explorer));
         Assert.DoesNotContain(e.Vm.Items, i => i.Id == "fastStartup");
-        Assert.DoesNotContain(e.Vm.Sections, s => s.IsAdmin);
+        Assert.DoesNotContain(e.Vm.Sections.SelectMany(s => s.Items), i => i.Id == "fastStartup");
         Assert.DoesNotContain(e.Vm.Sections, s => s.TitleKey == "TwCat_Explorer");
         Assert.Contains(e.Vm.Sections, s => s.TitleKey == "TwCat_Privacy");
     }
@@ -255,8 +261,8 @@ public class TweaksViewModelTests
         var keys = new List<string>
         {
             "NavSettings", "TwPageTitle", "TwPageSub", "TwApply", "TwRevert", "TwStateOn", "TwStateOff", "TwStatePartial",
-            "TwStateUnsupported", "TwUnsupported", "TwNeedsAdmin", "TwAdminBadge", "TwAdminNote", "TwApplied", "TwReverted",
-            "TwFailed", "TwEff_RestartExplorer", "TwEff_SignOut", "TwEff_Reboot", "TwCat_Admin"
+            "TwStateUnsupported", "TwUnsupported", "TwNeedsAdmin", "TwAdminBadge", "TwApplied", "TwReverted",
+            "TwFailed", "TwEff_RestartExplorer", "TwEff_SignOut", "TwEff_Reboot"
         };
         keys.AddRange(Enum.GetNames<TweakCategory>().Select(c => "TwCat_" + c));
         keys.AddRange(TweakCatalog.All.SelectMany(t => new[] { $"Tw.{t.Id}.T", $"Tw.{t.Id}.D", $"Tw.{t.Id}.W" }));
