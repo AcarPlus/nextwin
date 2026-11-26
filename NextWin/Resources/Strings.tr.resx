@@ -14,6 +14,17 @@
   <data name="Copy" xml:space="preserve"><value>Kopyala</value></data>
   <data name="Clear" xml:space="preserve"><value>Temizle</value></data>
   <data name="CloseOutput" xml:space="preserve"><value>Kapat</value></data>
+  <data name="UpdCheck" xml:space="preserve"><value>Güncellemeleri denetle</value></data>
+  <data name="UpdChecking" xml:space="preserve"><value>Denetleniyor…</value></data>
+  <data name="UpdUpToDate" xml:space="preserve"><value>Güncel</value></data>
+  <data name="UpdAvailable" xml:space="preserve"><value>Güncelle · {0}</value></data>
+  <data name="UpdDownloading" xml:space="preserve"><value>İndiriliyor %{0}</value></data>
+  <data name="UpdFailed" xml:space="preserve"><value>Güncellenemedi</value></data>
+  <data name="UpdAvailableTip" xml:space="preserve"><value>Yeni sürüm hazır: {0} → {1}. Tıklayınca indirilir, doğrulanır (SHA-256) ve nextwin yeniden açılır.</value></data>
+  <data name="UpdFailedTip" xml:space="preserve"><value>Güncelleme başarısız: {0}</value></data>
+  <data name="UpdCurrentTip" xml:space="preserve"><value>nextwin {0} · GitHub'da yeni sürüm var mı bak</value></data>
+  <data name="UpdHashMismatch" xml:space="preserve"><value>indirilen dosya doğrulanamadı (SHA-256 tutmuyor), kullanılmadı</value></data>
+  <data name="UpdNotExe" xml:space="preserve"><value>bu kopya kendini güncelleyemez (NextWin.exe olarak çalışmıyor)</value></data>
   <data name="Output" xml:space="preserve"><value>Canlı çıktı</value></data>
   <data name="ReportFolder" xml:space="preserve"><value>Rapor klasörü</value></data>
   <data name="ChooseFolder" xml:space="preserve"><value>Değiştir…</value></data>

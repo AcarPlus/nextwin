@@ -12,6 +12,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        // The exe an update replaced ("NextWin.exe.old") is removed once the new one runs.
+        if (Environment.ProcessPath is string exe) NextWin.Core.Update.ExeSwap.CleanupOld(exe);
         var lang = Settings.Language
                    ?? (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? "tr" : "en");
         Loc.Instance.SetCulture(lang);

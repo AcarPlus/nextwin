@@ -19,6 +19,12 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => { _frame.Attach(); ApplyBackdrop(); };
         DpiChanged += (_, _) => LoadTitleIcon();
         Loaded += (_, _) => LoadTitleIcon();
+        // One quiet update check a few seconds after start (nothing is shown unless a newer release exists).
+        Loaded += async (_, _) =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(4));
+            await _vm.Update.CheckOnStartAsync();
+        };
         StateChanged += (_, _) => UpdateState();
         ThemeManager.Changed += ApplyBackdrop;
         // Short windows get a compact hero so the pipeline and focus card keep room.

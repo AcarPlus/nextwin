@@ -14,6 +14,17 @@
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Clear" xml:space="preserve"><value>Clear</value></data>
   <data name="CloseOutput" xml:space="preserve"><value>Close</value></data>
+  <data name="UpdCheck" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="UpdChecking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="UpdUpToDate" xml:space="preserve"><value>Up to date</value></data>
+  <data name="UpdAvailable" xml:space="preserve"><value>Update · {0}</value></data>
+  <data name="UpdDownloading" xml:space="preserve"><value>Downloading {0}%</value></data>
+  <data name="UpdFailed" xml:space="preserve"><value>Update failed</value></data>
+  <data name="UpdAvailableTip" xml:space="preserve"><value>A new version is ready: {0} → {1}. Click to download, verify (SHA-256) and restart nextwin.</value></data>
+  <data name="UpdFailedTip" xml:space="preserve"><value>Update failed: {0}</value></data>
+  <data name="UpdCurrentTip" xml:space="preserve"><value>nextwin {0} · check GitHub for a newer version</value></data>
+  <data name="UpdHashMismatch" xml:space="preserve"><value>the downloaded file could not be verified (SHA-256 mismatch) and was not used</value></data>
+  <data name="UpdNotExe" xml:space="preserve"><value>this copy cannot update itself (it is not running as NextWin.exe)</value></data>
   <data name="Output" xml:space="preserve"><value>Live output</value></data>
   <data name="ReportFolder" xml:space="preserve"><value>Report folder</value></data>
   <data name="ChooseFolder" xml:space="preserve"><value>Change…</value></data>

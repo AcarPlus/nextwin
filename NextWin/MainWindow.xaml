@@ -85,6 +85,29 @@
                 <!-- Tools -->
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0"
                             WindowChrome.IsHitTestVisibleInChrome="True">
+                    <!-- Update: "Check for updates"; turns into an accent "Update · x.y.z" pill when one is waiting. -->
+                    <Button x:Name="UpdateBtn" Command="{Binding Update.PrimaryCommand}" Padding="10,6" Margin="0,0,2,0"
+                            AutomationProperties.AutomationId="updateButton"
+                            ToolTip="{Binding Update.Tooltip}" AutomationProperties.Name="{Binding Update.Label}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource ToolButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Update.IsAvailable}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <Grid Margin="0,0,7,0">
+                                <TextBlock Text="&#xE895;" Style="{StaticResource Glyph}" FontSize="13" Foreground="{DynamicResource DimBrush}" />
+                                <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentGradient}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                         Margin="0,-2,-3,0" Visibility="{Binding Update.IsAvailable, Converter={StaticResource BoolVis}}" />
+                            </Grid>
+                            <TextBlock Text="{Binding Update.Label}" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource ToolButton}" Command="{Binding OpenLogFolderCommand}" Padding="10,6"
                             ToolTip="{Binding [OpenLogFolder], Source={x:Static inf:Loc.Instance}}"
                             AutomationProperties.Name="{Binding [OpenLogFolder], Source={x:Static inf:Loc.Instance}}">

@@ -355,6 +355,9 @@ public sealed class MainViewModel : ObservableObject
     public ICollectionView TasksView { get; }
     public OutputSink Sink { get; } = new();
     public IReadOnlyList<LanguageOption> Languages { get; }
+
+    /// <summary>The update button in the top bar (GitHub releases of AcarPlus/nextwin).</summary>
+    public UpdateViewModel Update { get; } = UpdateViewModel.ForThisApp();
     public bool IsElevated { get; }
     public bool ShowAdminBanner => !IsElevated;
 
