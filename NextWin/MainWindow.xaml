@@ -85,14 +85,6 @@
                 <!-- Tools -->
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0"
                             WindowChrome.IsHitTestVisibleInChrome="True">
-                    <Button Style="{StaticResource ToolButton}" Command="{Binding UserAccountsCommand}" Padding="10,6" Margin="0,0,2,0"
-                            ToolTip="{Binding [UserAccounts], Source={x:Static inf:Loc.Instance}}"
-                            AutomationProperties.Name="{Binding [UserAccounts], Source={x:Static inf:Loc.Instance}}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE77B;" Style="{StaticResource Glyph}" FontSize="13" Margin="0,0,7,0" Foreground="{DynamicResource DimBrush}" />
-                            <TextBlock Text="{Binding [UserAccounts], Source={x:Static inf:Loc.Instance}}" FontSize="12" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
                     <Button Style="{StaticResource ToolButton}" Command="{Binding OpenLogFolderCommand}" Padding="10,6"
                             ToolTip="{Binding [OpenLogFolder], Source={x:Static inf:Loc.Instance}}"
                             AutomationProperties.Name="{Binding [OpenLogFolder], Source={x:Static inf:Loc.Instance}}">

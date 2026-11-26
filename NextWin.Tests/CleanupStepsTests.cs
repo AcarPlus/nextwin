@@ -35,6 +35,62 @@ public class CleanupStepsTests
         Assert.NotNull(tasks[0].Action);
         Assert.NotNull(tasks[1].Action);
         Assert.Null(tasks[2].Action);
+        Assert.True(tasks[0].CanPreview);
+        Assert.True(tasks[1].CanPreview);
+        Assert.False(tasks[2].CanPreview);
+    }
+
+    [Fact]
+    public async Task Preview_opens_with_the_files_and_closes_on_the_second_click_without_deleting()
+    {
+        var r = new Rig();
+        r.Fs.AddFile(UserTemp + @"\sub\big.bin", 5000, Old);
+        r.Fs.AddFile(UserTemp + @"\a.tmp", 100, Old);
+        r.Fs.AddFile(WinTemp + @"\w.tmp", 40, Old);
+        var t = Task("cleantemp");
+        t.Note = "x";
+        var steps = new CleanupSteps(r.Cleaner, elevated: true);
+        steps.Attach(new[] { t });
+        Assert.True(t.ShowPreviewNote);
+        Assert.False(t.ShowPlainNote);
+
+        await steps.TogglePreviewAsync(t);
+        Assert.True(t.PreviewOpen);
+        Assert.False(t.PreviewBusy);
+        Assert.Equal(2, t.Preview.Count);
+        var user = t.Preview[0];
+        Assert.Equal(UserTemp, user.Root);
+        Assert.Equal(new[] { "big.bin", "a.tmp" }, user.Files.Select(f => f.Name));
+        Assert.Equal("sub", user.Files[0].Folder);
+        Assert.Equal("", user.Files[1].Folder);
+        Assert.Equal(UserTemp + @"\sub\big.bin", user.Files[0].FullPath);
+        Assert.Empty(r.Fs.Deleted);
+
+        await steps.TogglePreviewAsync(t);
+        Assert.False(t.PreviewOpen);
+    }
+
+    [Fact]
+    public async Task Preview_leaves_out_admin_folders_when_not_elevated()
+    {
+        var r = new Rig();
+        r.Fs.AddFile(WinTemp + @"\w.tmp", 40, Old);
+        var t = Task("cleantemp");
+        var steps = new CleanupSteps(r.Cleaner, elevated: false);
+        steps.Attach(new[] { t });
+        await steps.TogglePreviewAsync(t);
+        Assert.Equal(new[] { UserTemp }, t.Preview.Select(s => s.Root));
+    }
+
+    [Fact]
+    public void Component_store_preview_explains_instead_of_listing()
+    {
+        var s = CleanupSteps.Section(new CleanupPreviewGroup(CleanupKind.ComponentStore, null, 0, 0,
+            Array.Empty<NextWin.Core.IO.FileItem>(), Unknown: true));
+        Assert.False(s.HasRoot);
+        Assert.False(s.HasFiles);
+        Assert.False(string.IsNullOrWhiteSpace(s.Rule));
+        Assert.False(string.IsNullOrWhiteSpace(s.Summary));
     }
 
     [Fact]

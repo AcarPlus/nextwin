@@ -32,6 +32,10 @@ public sealed record FolderStats(long Bytes, int Files);
 public sealed record CleanResult(long FreedBytes, int Deleted, int Skipped);
 public sealed record CleanupItemResult(CleanupKind Kind, bool Ok, long FreedBytes, int Deleted = 0, int Skipped = 0, string? Error = null);
 
+/// <summary>What one cleanup item would delete: its folder (null for the Recycle Bin / component store), totals and the largest files.</summary>
+public sealed record CleanupPreviewGroup(CleanupKind Kind, string? Root, long Bytes, int Files, IReadOnlyList<FileItem> Largest,
+    bool Unknown = false);
+
 public sealed record CleanupReport(IReadOnlyList<CleanupItemResult> Items)
 {
     public long TotalFreed => Items.Sum(i => Math.Max(0, i.FreedBytes));
@@ -103,6 +107,33 @@ public static class FolderCleaner
             files++;
         }
         return new FolderStats(bytes, files);
+    }
+
+    /// <summary>
+    /// Read-only preview: the same files <see cref="Clean"/> would try to delete (same age rule), totals and the
+    /// <paramref name="max"/> largest of them.
+    /// </summary>
+    public static (FolderStats Stats, List<FileItem> Largest) Preview(IFileSystem fs, string root, DateTime? cutoffUtc, int max)
+    {
+        long bytes = 0;
+        int files = 0;
+        var top = new List<FileItem>();
+        foreach (var f in fs.EnumerateFiles(root))
+        {
+            if (cutoffUtc is DateTime c && f.LastWriteUtc >= c) continue;
+            bytes += f.Length;
+            files++;
+            if (max <= 0) continue;
+            if (top.Count < max) top.Add(f);
+            else
+            {
+                int min = 0;
+                for (int i = 1; i < top.Count; i++) if (top[i].Length < top[min].Length) min = i;
+                if (f.Length > top[min].Length) top[min] = f;
+            }
+        }
+        top.Sort((a, b) => b.Length.CompareTo(a.Length));
+        return (new FolderStats(bytes, files), top);
     }
 
     public static CleanResult Clean(IFileSystem fs, string root, DateTime? cutoffUtc, CancellationToken ct)
@@ -201,6 +232,47 @@ public sealed class DiskCleaner
             }
         }
         catch { return null; }
+    }
+
+    /// <summary>
+    /// What the given items would delete, without deleting anything: per folder the totals and the largest files; the
+    /// Recycle Bin only as totals; the component store is <see cref="CleanupPreviewGroup.Unknown"/> (DISM decides).
+    /// </summary>
+    public Task<IReadOnlyList<CleanupPreviewGroup>> PreviewAsync(IReadOnlyCollection<CleanupKind> kinds, int maxFiles, CancellationToken ct) =>
+        Task.Run<IReadOnlyList<CleanupPreviewGroup>>(() =>
+        {
+            var groups = new List<CleanupPreviewGroup>();
+            foreach (var k in Enum.GetValues<CleanupKind>().Where(kinds.Contains))
+            {
+                ct.ThrowIfCancellationRequested();
+                groups.Add(PreviewOne(k, maxFiles));
+            }
+            return groups;
+        }, ct);
+
+    private CleanupPreviewGroup PreviewOne(CleanupKind k, int maxFiles)
+    {
+        try
+        {
+            switch (k)
+            {
+                case CleanupKind.ComponentStore:
+                    return new CleanupPreviewGroup(k, null, 0, 0, Array.Empty<FileItem>(), Unknown: true);
+                case CleanupKind.RecycleBin:
+                    var (bytes, items) = _bin.Query();
+                    return new CleanupPreviewGroup(k, null, bytes, (int)Math.Min(int.MaxValue, items), Array.Empty<FileItem>());
+                default:
+                    var root = Root(k)!;
+                    if (!FolderCleaner.IsSafeRoot(k, root) || !_fs.DirectoryExists(root))
+                        return new CleanupPreviewGroup(k, root, 0, 0, Array.Empty<FileItem>());
+                    var (stats, largest) = FolderCleaner.Preview(_fs, root, Cutoff(k), maxFiles);
+                    return new CleanupPreviewGroup(k, root, stats.Bytes, stats.Files, largest);
+            }
+        }
+        catch
+        {
+            return new CleanupPreviewGroup(k, Root(k), 0, 0, Array.Empty<FileItem>(), Unknown: true);
+        }
     }
 
     /// <summary>Runs the chosen items in a fixed order. A failing item does not stop the others; cancel stops between files.</summary>

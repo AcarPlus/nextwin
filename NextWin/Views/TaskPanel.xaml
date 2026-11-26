@@ -26,6 +26,54 @@
             <GradientStop Color="#002EC5FF" Offset="0.8" />
         </LinearGradientBrush>
 
+        <!-- A text link (the disk cleanup estimate, "Open folder"): accent text, underline on hover. -->
+        <Style x:Key="NoteLink" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" Padding="0,1">
+                            <ContentPresenter x:Name="Cp" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Cp" Property="Opacity" Value="0.8" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Cp" Property="Opacity" Value="0.6" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- One file of the cleanup preview: click shows it selected in Explorer. -->
+        <Style x:Key="FileRow" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Hv" Background="{DynamicResource SurfaceHoverBrush}" CornerRadius="6" Opacity="0" />
+                            <ContentPresenter Margin="6,3" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource HoverIn}" /></Trigger.EnterActions>
+                                <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource HoverOut}" /></Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <DataTemplate DataType="{x:Type m:MaintenanceTask}">
             <StackPanel>
                 <!-- Section label (first task of a category) -->
@@ -93,7 +141,92 @@
                                                Foreground="{DynamicResource DimBrush}" Margin="0,2,0,0" />
                                     <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="12"
                                                Foreground="{DynamicResource AccentBrush}" Margin="0,3,0,0"
-                                               Visibility="{Binding HasNote, Converter={StaticResource BoolVis}}" />
+                                               Visibility="{Binding ShowPlainNote, Converter={StaticResource BoolVis}}" />
+                                    <!-- Disk cleanup: the estimate opens the list of what would be deleted (read-only). -->
+                                    <Button Style="{StaticResource NoteLink}" Margin="0,3,0,0" HorizontalAlignment="Left"
+                                            Command="{Binding DataContext.CleanupPreviewCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.AutomationId="{Binding Id, StringFormat=preview_{0}}"
+                                            ToolTip="{Binding [ClPreviewHint], Source={x:Static inf:Loc.Instance}}"
+                                            Visibility="{Binding ShowPreviewNote, Converter={StaticResource BoolVis}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Note}" FontSize="12" />
+                                            <TextBlock x:Name="Chevron" Text="&#xE70D;" Style="{StaticResource Glyph}" FontSize="9"
+                                                       Margin="6,1,0,0" RenderTransformOrigin="0.5,0.5">
+                                                <TextBlock.RenderTransform><RotateTransform /></TextBlock.RenderTransform>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Button>
+                                    <Border x:Name="PreviewBox" Margin="0,8,0,2" Padding="12,10" CornerRadius="10"
+                                            Background="{DynamicResource OutputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                            Visibility="{Binding PreviewOpen, Converter={StaticResource BoolVis}}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding [ClPreviewLoading], Source={x:Static inf:Loc.Instance}}" FontSize="12"
+                                                       Foreground="{DynamicResource DimBrush}"
+                                                       Visibility="{Binding PreviewBusy, Converter={StaticResource BoolVis}}" />
+                                            <ItemsControl ItemsSource="{Binding Preview}"
+                                                          Visibility="{Binding PreviewBusy, Converter={StaticResource InvVis}}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="{x:Type m:CleanupPreviewSection}">
+                                                        <StackPanel Margin="0,0,0,10">
+                                                            <DockPanel>
+                                                                <Button DockPanel.Dock="Right" Style="{StaticResource NoteLink}" FontSize="11.5"
+                                                                        Content="{Binding [ClPreviewOpenFolder], Source={x:Static inf:Loc.Instance}}"
+                                                                        Command="{Binding DataContext.OpenCleanupFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                        CommandParameter="{Binding Root}"
+                                                                        Visibility="{Binding HasRoot, Converter={StaticResource BoolVis}}" />
+                                                                <TextBlock FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
+                                                                    <Run Text="{Binding Title, Mode=OneWay}" />
+                                                                    <Run Text=" · " Foreground="{DynamicResource FaintBrush}" />
+                                                                    <Run Text="{Binding Summary, Mode=OneWay}" Foreground="{DynamicResource AccentBrush}" />
+                                                                </TextBlock>
+                                                            </DockPanel>
+                                                            <TextBlock Text="{Binding Root}" FontSize="11" FontFamily="Cascadia Mono, Consolas"
+                                                                       Foreground="{DynamicResource FaintBrush}" TextTrimming="CharacterEllipsis"
+                                                                       ToolTip="{Binding Root}" Margin="0,2,0,0"
+                                                                       Visibility="{Binding HasRoot, Converter={StaticResource BoolVis}}" />
+                                                            <TextBlock Text="{Binding Rule}" FontSize="11.5" TextWrapping="Wrap"
+                                                                       Foreground="{DynamicResource DimBrush}" Margin="0,4,0,0" />
+                                                            <TextBlock Text="{Binding LargestHeader}" FontSize="11" FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource FaintBrush}" Margin="0,8,0,3"
+                                                                       Visibility="{Binding HasFiles, Converter={StaticResource BoolVis}}" />
+                                                            <ItemsControl ItemsSource="{Binding Files}"
+                                                                          Visibility="{Binding HasFiles, Converter={StaticResource BoolVis}}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate DataType="{x:Type m:CleanupPreviewFile}">
+                                                                        <Button Style="{StaticResource FileRow}"
+                                                                                Command="{Binding DataContext.RevealCleanupFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                CommandParameter="{Binding FullPath}" ToolTip="{Binding FullPath}">
+                                                                            <Grid>
+                                                                                <Grid.ColumnDefinitions>
+                                                                                    <ColumnDefinition Width="*" />
+                                                                                    <ColumnDefinition Width="Auto" />
+                                                                                    <ColumnDefinition Width="Auto" />
+                                                                                </Grid.ColumnDefinitions>
+                                                                                <TextBlock TextTrimming="CharacterEllipsis" FontSize="11.5">
+                                                                                    <Run Text="{Binding Name, Mode=OneWay}" />
+                                                                                    <Run Text="{Binding Folder, Mode=OneWay}" Foreground="{DynamicResource FaintBrush}" FontSize="10.5" />
+                                                                                </TextBlock>
+                                                                                <TextBlock Grid.Column="1" Text="{Binding Date}" FontSize="11" Margin="12,0,0,0"
+                                                                                           Foreground="{DynamicResource FaintBrush}" />
+                                                                                <TextBlock Grid.Column="2" Text="{Binding Size}" FontSize="11.5" Width="64"
+                                                                                           TextAlignment="Right" FontWeight="SemiBold" />
+                                                                            </Grid>
+                                                                        </Button>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock FontSize="11" Foreground="{DynamicResource FaintBrush}"
+                                                       Visibility="{Binding PreviewBusy, Converter={StaticResource InvVis}}">
+                                                <Run Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource SuccessBrush}" />
+                                                <Run Text="{Binding [ClPreviewFootnote], Source={x:Static inf:Loc.Instance}, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
                                     <Border Background="{DynamicResource WarnBgBrush}" CornerRadius="9" Padding="8,2" Margin="0,6,0,0"
                                             HorizontalAlignment="Left"
                                             Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolVis}}">
@@ -145,6 +278,25 @@
                 </Grid>
             </StackPanel>
             <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding PreviewOpen}" Value="True">
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Chevron" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                 To="180" Duration="0:0:0.25"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="PreviewBox" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.22" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Chevron" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                 To="0" Duration="0:0:0.25"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.ExitActions>
+                </DataTrigger>
                 <Trigger SourceName="Card" Property="IsMouseOver" Value="True">
                     <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource HoverIn}" /></Trigger.EnterActions>
                     <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource HoverOut}" /></Trigger.ExitActions>

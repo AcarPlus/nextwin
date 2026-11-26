@@ -83,9 +83,14 @@
                         <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" Click="OnCopy" Margin="0,0,2,0"
                                 ToolTip="{Binding [Copy], Source={x:Static inf:Loc.Instance}}"
                                 AutomationProperties.Name="{Binding [Copy], Source={x:Static inf:Loc.Instance}}" />
-                        <Button Style="{StaticResource IconButton}" Content="&#xE894;" Click="OnClear"
+                        <!-- Clear is a trash can (an × here read as "close" but only emptied the lines). -->
+                        <Button Style="{StaticResource IconButton}" Content="&#xE74D;" Click="OnClear" Margin="0,0,2,0"
                                 ToolTip="{Binding [Clear], Source={x:Static inf:Loc.Instance}}"
                                 AutomationProperties.Name="{Binding [Clear], Source={x:Static inf:Loc.Instance}}" />
+                        <Button Style="{StaticResource IconButton}" Content="&#xE711;" Command="{Binding HideDetailsCommand}"
+                                AutomationProperties.AutomationId="closeOutput"
+                                ToolTip="{Binding [CloseOutput], Source={x:Static inf:Loc.Instance}}"
+                                AutomationProperties.Name="{Binding [CloseOutput], Source={x:Static inf:Loc.Instance}}" />
                     </StackPanel>
                 </Grid>
             </Border>

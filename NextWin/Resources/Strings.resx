@@ -6,7 +6,6 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <data name="Tools" xml:space="preserve"><value>Tools</value></data>
-  <data name="UserAccounts" xml:space="preserve"><value>User accounts</value></data>
   <data name="OpenLogFolder" xml:space="preserve"><value>Open log folder</value></data>
   <data name="Language" xml:space="preserve"><value>Language</value></data>
   <data name="AdminBanner" xml:space="preserve"><value>Not running as administrator — repair tasks will fail.</value></data>
@@ -14,6 +13,7 @@
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="CloseOutput" xml:space="preserve"><value>Close</value></data>
   <data name="Output" xml:space="preserve"><value>Live output</value></data>
   <data name="ReportFolder" xml:space="preserve"><value>Report folder</value></data>
   <data name="ChooseFolder" xml:space="preserve"><value>Change…</value></data>

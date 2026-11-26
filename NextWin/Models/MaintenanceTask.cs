@@ -95,9 +95,28 @@ public sealed class MaintenanceTask : ObservableObject
     public string Note
     {
         get => _note;
-        set { if (Set(ref _note, value ?? "")) Raise(nameof(HasNote)); }
+        set { if (Set(ref _note, value ?? "")) { Raise(nameof(HasNote)); Raise(nameof(ShowPlainNote)); Raise(nameof(ShowPreviewNote)); } }
     }
     public bool HasNote => _note.Length > 0;
+
+    private bool _canPreview, _previewOpen, _previewBusy;
+    private IReadOnlyList<CleanupPreviewSection> _preview = Array.Empty<CleanupPreviewSection>();
+
+    /// <summary>The note can be clicked to list what this step would delete (disk cleanup cards).</summary>
+    public bool CanPreview
+    {
+        get => _canPreview;
+        set { if (Set(ref _canPreview, value)) { Raise(nameof(ShowPlainNote)); Raise(nameof(ShowPreviewNote)); } }
+    }
+    public bool ShowPlainNote => HasNote && !_canPreview;
+    public bool ShowPreviewNote => HasNote && _canPreview;
+    public bool PreviewOpen { get => _previewOpen; set => Set(ref _previewOpen, value); }
+    public bool PreviewBusy { get => _previewBusy; set => Set(ref _previewBusy, value); }
+    public IReadOnlyList<CleanupPreviewSection> Preview
+    {
+        get => _preview;
+        set => Set(ref _preview, value ?? Array.Empty<CleanupPreviewSection>());
+    }
 
     /// <summary>
     /// Runs in-process instead of <see cref="Steps"/> (restore point, disk cleanup). Writes its own log lines to the sink.

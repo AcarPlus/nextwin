@@ -126,7 +126,10 @@ public sealed class MainViewModel : ObservableObject
         CancelCommand = new RelayCommand(_ => _cts?.Cancel(), _ => IsRunning);
         ChooseReportDirCommand = new RelayCommand(_ => ChooseReportDir(), _ => !IsRunning);
         OpenLogFolderCommand = new RelayCommand(_ => OpenLogFolder());
-        UserAccountsCommand = new RelayCommand(_ => Launch("control.exe", "userpasswords2"));
+        CleanupPreviewCommand = new RelayCommand(p => { if (p is MaintenanceTask t) _ = Cleanup.TogglePreviewAsync(t); });
+        OpenCleanupFolderCommand = new RelayCommand(p => { if (p is string dir && Directory.Exists(dir)) Launch("explorer.exe", $"\"{dir}\""); });
+        RevealCleanupFileCommand = new RelayCommand(p => { if (p is string file && File.Exists(file)) Launch("explorer.exe", $"/select,\"{file}\""); });
+        HideDetailsCommand = new RelayCommand(_ => ShowDetails = false);
         OpenLinkCommand = new RelayCommand(p => { if (p is string uri) Launch(uri, null); });
         DismissSummaryCommand = new RelayCommand(_ => { ShowSummary = false; RaisePhase(); });
 
@@ -397,7 +400,12 @@ public sealed class MainViewModel : ObservableObject
     public ICommand CancelCommand { get; }
     public ICommand ChooseReportDirCommand { get; }
     public ICommand OpenLogFolderCommand { get; }
-    public ICommand UserAccountsCommand { get; }
+    /// <summary>Opens/closes the "what will be deleted" list under a disk cleanup card (parameter: the task).</summary>
+    public ICommand CleanupPreviewCommand { get; }
+    public ICommand OpenCleanupFolderCommand { get; }
+    public ICommand RevealCleanupFileCommand { get; }
+    /// <summary>Closes the live output (the "Details" toggle off).</summary>
+    public ICommand HideDetailsCommand { get; }
     public ICommand OpenLinkCommand { get; }
 
     public string StatusText => _status();

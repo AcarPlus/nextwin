@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using NextWin.Core.Apps;
 using NextWin.Core.Drivers;
@@ -54,7 +55,12 @@ public class XamlSmokeTests
     {
         var list = new List<string>();
         if (root is UIElement { Visibility: not Visibility.Visible }) return list;
-        if (root is TextBlock tb && !string.IsNullOrEmpty(tb.Text)) list.Add(tb.Text);
+        if (root is TextBlock tb)
+        {
+            // Text set through <Run>s is not in TextBlock.Text.
+            var t = !string.IsNullOrEmpty(tb.Text) ? tb.Text : new System.Windows.Documents.TextRange(tb.ContentStart, tb.ContentEnd).Text;
+            if (!string.IsNullOrEmpty(t)) list.Add(t);
+        }
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++) list.AddRange(Texts(VisualTreeHelper.GetChild(root, i)));
         return list;
     }
@@ -153,5 +159,74 @@ public class XamlSmokeTests
         Shows(ap, "Gamma.App");
         apps.ShowDrivers = true;
         Shows(ap, Loc("DrBackupTitle"));
+
+        // ---- Maintenance: disk cleanup card with its "what will be deleted" list open ----
+        var rig = new DiskCleanerTests.Rig();
+        rig.Fs.AddFile(DiskCleanerTests.UserTemp + @"\setup\installer-cache.msi", 812_000_000, DiskCleanerTests.Old);
+        rig.Fs.AddFile(DiskCleanerTests.UserTemp + @"\crash.dmp", 96_000_000, DiskCleanerTests.Old);
+        rig.Fs.AddFile(DiskCleanerTests.WinTemp + @"\cbs.log", 4_500_000, DiskCleanerTests.Old);
+        var clean = new NextWin.Models.MaintenanceTask("cleantemp", NextWin.Models.TaskCategory.Disk, true) { IsChecked = true };
+        var steps = new CleanupSteps(rig.Cleaner, true);
+        steps.Attach(new[] { clean });
+        steps.RefreshEstimatesAsync(new[] { clean }).GetAwaiter().GetResult();
+        var plan = new PlanVm(steps, clean);
+        // Opened before the panel is built: the continuation runs off this thread (no dispatcher pumps here).
+        var ctx = System.Threading.SynchronizationContext.Current;
+        System.Threading.SynchronizationContext.SetSynchronizationContext(null);
+        try { steps.TogglePreviewAsync(clean).GetAwaiter().GetResult(); }
+        finally { System.Threading.SynchronizationContext.SetSynchronizationContext(ctx); }
+        Assert.False(clean.PreviewBusy);
+        var panel = new TaskPanel { DataContext = plan, Width = 520, Height = 720 };
+        Layout(panel);
+        Shows(panel, "installer-cache.msi");
+        Shows(panel, Loc("ClPreviewFootnote"));
+        Shot(panel, "nextwin-temizlik-onizleme.png");
+    }
+
+    /// <summary>Saves a picture of an off-screen element when NEXTWIN_SHOTS names a folder (manual visual checks).</summary>
+    private static void Shot(FrameworkElement e, string name)
+    {
+        var dir = Environment.GetEnvironmentVariable("NEXTWIN_SHOTS");
+        if (string.IsNullOrEmpty(dir)) return;
+        var size = new Size(double.IsNaN(e.Width) ? 1100 : e.Width, double.IsNaN(e.Height) ? 720 : e.Height);
+        e.SetValue(TextElement.ForegroundProperty, Application.Current.FindResource("TextBrush"));
+        e.Measure(size);
+        e.Arrange(new Rect(size));
+        e.UpdateLayout();
+        var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap((int)e.ActualWidth, (int)e.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        var bg = new System.Windows.Shapes.Rectangle { Width = e.ActualWidth, Height = e.ActualHeight, Fill = (Brush)Application.Current.FindResource("BgBrush") };
+        bg.Measure(new Size(e.ActualWidth, e.ActualHeight));
+        bg.Arrange(new Rect(0, 0, e.ActualWidth, e.ActualHeight));
+        bmp.Render(bg);
+        bmp.Render(e);
+        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+        Directory.CreateDirectory(dir);
+        using var f = File.Create(Path.Combine(dir, name));
+        enc.Save(f);
+    }
+
+    /// <summary>The parts of the main view model the maintenance plan panel binds to.</summary>
+    public sealed class PlanVm
+    {
+        public PlanVm(CleanupSteps steps, NextWin.Models.MaintenanceTask task)
+        {
+            Tasks = new() { task };
+            PlannedTasks = new() { task };
+            TasksView = Tasks;
+            CleanupPreviewCommand = new NextWin.Infrastructure.RelayCommand(p => _ = steps.TogglePreviewAsync((NextWin.Models.MaintenanceTask)p!));
+        }
+        public System.Collections.ObjectModel.ObservableCollection<NextWin.Models.MaintenanceTask> Tasks { get; }
+        public System.Collections.ObjectModel.ObservableCollection<NextWin.Models.MaintenanceTask> PlannedTasks { get; }
+        public System.Collections.IEnumerable TasksView { get; }
+        public System.Windows.Input.ICommand RunCommand { get; } = new NextWin.Infrastructure.RelayCommand(_ => { });
+        public System.Windows.Input.ICommand OpenLinkCommand { get; } = new NextWin.Infrastructure.RelayCommand(_ => { });
+        public System.Windows.Input.ICommand CancelCommand { get; } = new NextWin.Infrastructure.RelayCommand(_ => { });
+        public System.Windows.Input.ICommand CleanupPreviewCommand { get; }
+        public System.Windows.Input.ICommand OpenCleanupFolderCommand { get; } = new NextWin.Infrastructure.RelayCommand(_ => { });
+        public System.Windows.Input.ICommand RevealCleanupFileCommand { get; } = new NextWin.Infrastructure.RelayCommand(_ => { });
+        public string StatusText => "";
+        public string ProgressText => "";
+        public double Progress => 0;
     }
 }

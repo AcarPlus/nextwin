@@ -176,4 +176,17 @@ Continue?</value></data>
   <data name="ClUnsafePath" xml:space="preserve"><value>the folder does not look like a temporary folder, nothing was deleted</value></data>
   <data name="ClLogTotal" xml:space="preserve"><value>Total freed: {0}</value></data>
   <data name="ClEstimate" xml:space="preserve"><value>About {0} can be freed</value></data>
+  <data name="ClPreviewHint" xml:space="preserve"><value>Show what will be deleted</value></data>
+  <data name="ClPreviewLoading" xml:space="preserve"><value>Listing files…</value></data>
+  <data name="ClPreviewSummary" xml:space="preserve"><value>{0} file(s) · {1}</value></data>
+  <data name="ClPreviewLargest" xml:space="preserve"><value>Largest {0} file(s)</value></data>
+  <data name="ClPreviewRuleTemp" xml:space="preserve"><value>Only files older than one day are deleted; open (in use) files are skipped, the folder itself stays.</value></data>
+  <data name="ClPreviewRuleUpdate" xml:space="preserve"><value>Update files Windows Update has downloaded and installed; Windows downloads them again if needed.</value></data>
+  <data name="ClPreviewRuleDism" xml:space="preserve"><value>DISM picks the old component versions Windows has replaced; they cannot be listed beforehand. Installed updates can no longer be uninstalled afterwards.</value></data>
+  <data name="ClPreviewRuleBin" xml:space="preserve"><value>Items in the Recycle Bin are deleted permanently.</value></data>
+  <data name="ClPreviewUnknown" xml:space="preserve"><value>Size not known beforehand</value></data>
+  <data name="ClPreviewEmpty" xml:space="preserve"><value>Nothing to delete.</value></data>
+  <data name="ClPreviewOpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="ClPreviewFootnote" xml:space="preserve"><value>This list only shows; nothing has been deleted.</value></data>
+  <data name="ClPreviewMore" xml:space="preserve"><value>and {0} more files</value></data>
 </root>

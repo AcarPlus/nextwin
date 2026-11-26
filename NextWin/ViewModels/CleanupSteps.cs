@@ -49,7 +49,68 @@ public sealed class CleanupSteps
     {
         foreach (var t in tasks)
             if (TaskKinds.TryGetValue(t.Id, out var kinds))
+            {
                 t.Action = (sink, ct) => RunAsync(kinds, sink, ct);
+                t.CanPreview = true;
+            }
+    }
+
+    /// <summary>How many of the largest files each preview section lists.</summary>
+    public const int PreviewFiles = 15;
+
+    /// <summary>
+    /// Opens (listing the files fresh) or closes the "what will be deleted" panel under a cleanup card. Read-only:
+    /// lists exactly what the step would try to delete, with the same rules; nothing is deleted.
+    /// </summary>
+    public async Task TogglePreviewAsync(MaintenanceTask t, CancellationToken ct = default)
+    {
+        if (t.PreviewOpen) { t.PreviewOpen = false; return; }
+        if (!TaskKinds.TryGetValue(t.Id, out var kinds) || t.PreviewBusy) return;
+        var shown = kinds.Where(k => _elevated || !DiskCleaner.NeedsAdmin(k)).ToArray();
+        t.PreviewBusy = true;
+        t.PreviewOpen = true;
+        try
+        {
+            var groups = await _cleaner.PreviewAsync(shown, PreviewFiles, ct);
+            t.Preview = groups.Select(Section).ToList();
+        }
+        catch (OperationCanceledException) { t.PreviewOpen = false; }
+        catch { t.Preview = Array.Empty<CleanupPreviewSection>(); }
+        finally { t.PreviewBusy = false; }
+    }
+
+    public static CleanupPreviewSection Section(CleanupPreviewGroup g)
+    {
+        var c = Culture;
+        string summary = g.Unknown ? L["ClPreviewUnknown"]
+            : g.Files == 0 && g.Bytes == 0 ? L["ClPreviewEmpty"]
+            : L.Format("ClPreviewSummary", g.Files.ToString("N0", c), SizeText.Format(g.Bytes, c));
+        string rule = g.Kind switch
+        {
+            CleanupKind.UpdateCache => L["ClPreviewRuleUpdate"],
+            CleanupKind.ComponentStore => L["ClPreviewRuleDism"],
+            CleanupKind.RecycleBin => L["ClPreviewRuleBin"],
+            _ => L["ClPreviewRuleTemp"]
+        };
+        var files = g.Largest.Select(f => new CleanupPreviewFile(
+            Path.GetFileName(f.Path),
+            ShortFolder(g.Root, f.Path),
+            SizeText.Format(f.Length, c),
+            f.LastWriteUtc.ToLocalTime().ToString("d", c),
+            f.Path)).ToList();
+        string header = files.Count == 0 ? ""
+            : g.Files > files.Count ? $"{L.Format("ClPreviewLargest", files.Count)} ({L.Format("ClPreviewMore", (g.Files - files.Count).ToString("N0", c))})"
+            : L.Format("ClPreviewLargest", files.Count);
+        return new CleanupPreviewSection(L["ClKind_" + g.Kind], summary, rule, g.Root, header, files);
+    }
+
+    /// <summary>The file's folder relative to the cleaned root ("" when directly in it).</summary>
+    private static string ShortFolder(string? root, string path)
+    {
+        var dir = Path.GetDirectoryName(path) ?? "";
+        if (root is null) return dir;
+        var r = root.TrimEnd('\\', '/');
+        return dir.Length > r.Length && dir.StartsWith(r, StringComparison.OrdinalIgnoreCase) ? dir[(r.Length + 1)..] : "";
     }
 
     /// <summary>Runs the items; ones that need administrator rights are left out (with a log line) when not elevated.</summary>

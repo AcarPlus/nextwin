@@ -176,4 +176,17 @@ Devam edilsin mi?</value></data>
   <data name="ClUnsafePath" xml:space="preserve"><value>klasör geçici klasöre benzemiyor, hiçbir şey silinmedi</value></data>
   <data name="ClLogTotal" xml:space="preserve"><value>Toplam boşaltılan: {0}</value></data>
   <data name="ClEstimate" xml:space="preserve"><value>Yaklaşık {0} boşaltılabilir</value></data>
+  <data name="ClPreviewHint" xml:space="preserve"><value>Neler silinecek, göster</value></data>
+  <data name="ClPreviewLoading" xml:space="preserve"><value>Dosyalar listeleniyor…</value></data>
+  <data name="ClPreviewSummary" xml:space="preserve"><value>{0} dosya · {1}</value></data>
+  <data name="ClPreviewLargest" xml:space="preserve"><value>En büyük {0} dosya</value></data>
+  <data name="ClPreviewRuleTemp" xml:space="preserve"><value>Yalnız 1 günden eski dosyalar silinir; açık (kullanımdaki) dosyalar atlanır, klasörün kendisi kalır.</value></data>
+  <data name="ClPreviewRuleUpdate" xml:space="preserve"><value>Windows Update'in indirip kurduğu güncelleme dosyaları; gerekirse Windows yeniden indirir.</value></data>
+  <data name="ClPreviewRuleDism" xml:space="preserve"><value>Windows'un yenisiyle değiştirdiği eski bileşen sürümlerini DISM seçer; önceden liste çıkarılamaz. Kurulu güncellemeler sonra kaldırılamaz.</value></data>
+  <data name="ClPreviewRuleBin" xml:space="preserve"><value>Geri Dönüşüm Kutusu'ndaki öğeler kalıcı olarak silinir.</value></data>
+  <data name="ClPreviewUnknown" xml:space="preserve"><value>Boyut önceden bilinmiyor</value></data>
+  <data name="ClPreviewEmpty" xml:space="preserve"><value>Silinecek dosya yok.</value></data>
+  <data name="ClPreviewOpenFolder" xml:space="preserve"><value>Klasörü aç</value></data>
+  <data name="ClPreviewFootnote" xml:space="preserve"><value>Bu liste yalnız gösterir; hiçbir şey silinmedi.</value></data>
+  <data name="ClPreviewMore" xml:space="preserve"><value>ve {0} dosya daha</value></data>
 </root>

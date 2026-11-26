@@ -358,4 +358,58 @@ public class DiskCleanerTests
             new PowerShellServiceControl(runner).StartAsync("wuauserv", CancellationToken.None));
         Assert.Equal("access denied", ex.Message);
     }
+
+    // ---- preview (read-only) ----
+
+    [Fact]
+    public async Task Preview_lists_what_clean_would_delete_largest_first_and_deletes_nothing()
+    {
+        var r = new Rig();
+        r.Fs.AddFile(UserTemp + @"\a.tmp", 100, Old);
+        r.Fs.AddFile(UserTemp + @"\sub\big.bin", 900, Old);
+        r.Fs.AddFile(UserTemp + @"\mid.log", 300, Old);
+        r.Fs.AddFile(UserTemp + @"\fresh.tmp", 5000, Fresh); // younger than a day: never shown, never deleted
+        r.Fs.AddFile(WinTemp + @"\w.tmp", 40, Old);
+        r.Bin.Bytes = 1234; r.Bin.Items = 3;
+
+        var groups = await r.Cleaner.PreviewAsync(
+            new[] { CleanupKind.RecycleBin, CleanupKind.UserTemp, CleanupKind.WindowsTemp, CleanupKind.ComponentStore }, 2,
+            CancellationToken.None);
+
+        Assert.Equal(new[] { CleanupKind.UserTemp, CleanupKind.WindowsTemp, CleanupKind.ComponentStore, CleanupKind.RecycleBin },
+            groups.Select(g => g.Kind));
+        var user = groups[0];
+        Assert.Equal(UserTemp, user.Root);
+        Assert.Equal(1300, user.Bytes);
+        Assert.Equal(3, user.Files);
+        Assert.Equal(new[] { 900L, 300L }, user.Largest.Select(f => f.Length));
+        Assert.DoesNotContain(user.Largest, f => f.Path.EndsWith("fresh.tmp"));
+        Assert.Equal(40, groups[1].Bytes);
+        Assert.True(groups[2].Unknown);
+        Assert.Equal((1234L, 3), (groups[3].Bytes, groups[3].Files));
+        Assert.Empty(r.Fs.Deleted);
+        Assert.Equal(0, r.Bin.EmptyCalls);
+    }
+
+    [Fact]
+    public async Task Preview_matches_the_estimate()
+    {
+        var r = new Rig();
+        for (int i = 0; i < 50; i++) r.Fs.AddFile(UserTemp + $@"\f{i}.tmp", 10 + i, Old);
+        var est = await r.Cleaner.EstimateAsync(CancellationToken.None);
+        var g = (await r.Cleaner.PreviewAsync(new[] { CleanupKind.UserTemp }, 10, CancellationToken.None)).Single();
+        Assert.Equal(est[CleanupKind.UserTemp], g.Bytes);
+        Assert.Equal(10, g.Largest.Count);
+        Assert.Equal(59, g.Largest[0].Length);
+    }
+
+    [Fact]
+    public async Task Preview_of_an_unsafe_temp_root_shows_nothing()
+    {
+        var r = new Rig(new CleanupPaths(@"C:\Users", WinTemp, UpdateDl));
+        r.Fs.AddFile(@"C:\Users\doc.txt", 10, Old);
+        var g = (await r.Cleaner.PreviewAsync(new[] { CleanupKind.UserTemp }, 10, CancellationToken.None)).Single();
+        Assert.Equal(0, g.Files);
+        Assert.Empty(g.Largest);
+    }
 }
