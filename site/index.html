@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nextwin · Windows bakımı tek tıkla</title>
+<meta name="description" content="nextwin: Windows için ücretsiz bakım paneli. Onarım (DISM, SFC, chkdsk), önizlemeli disk temizliği, geri alınabilir 40 ayar, uygulamalarını yeni bilgisayara taşıma ve sürücü yedeği.">
+<meta property="og:title" content="nextwin">
+<meta property="og:description" content="Free Windows maintenance panel: repairs, disk cleanup with a preview, 40 reversible tweaks, move your apps to a new PC and back up drivers.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://acarplus.github.io/nextwin/">
+<meta name="theme-color" content="#07090d">
+<meta property="og:image" content="https://acarplus.github.io/nextwin/logo.png">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<script>(function(){var h=document.documentElement;h.classList.add('js');try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('dil');h.lang=q==='en'||q==='tr'?q:s||((navigator.language||'tr').toLowerCase().indexOf('tr')===0?'tr':'en')}catch(e){}})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="aile.css">
+<style>
+  :root { --a: #a693ff; --a2: #5fd4ff; --a-rgb: 166, 147, 255; --a2-rgb: 95, 212, 255; --a-fg: #14093a; }
+  @media (prefers-color-scheme: light) { :root { --ink: #5b3fe0; --ink2: #0a7fb0; } }
+
+  /* hero scene: the maintenance pipeline */
+  .pipe { padding: 18px 20px 20px; }
+  .pipe .t { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--faint); margin: 0 0 12px; display: flex; justify-content: space-between; }
+  .ps { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; position: relative; padding: 8px 0; }
+  .ps + .ps::before { content: ""; position: absolute; left: 14px; top: -10px; height: 20px; width: 2px; border-radius: 1px; background: var(--line-2); }
+  .ps.done + .ps::before { background: linear-gradient(180deg, var(--a), var(--a2)); }
+  .node { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid rgba(var(--a-rgb), .55); background: var(--surface); color: var(--a); transition: background .5s, border-color .5s, color .5s; }
+  .node svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .node .ck { display: none; }
+  .ps.done .node { background: linear-gradient(135deg, var(--a), var(--a2)); border-color: transparent; color: #fff; }
+  .ps.done .node .ic0 { display: none; }
+  .ps.done .node .ck { display: block; }
+  .ps.run .node { box-shadow: 0 0 0 5px rgba(var(--a-rgb), .14); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(var(--a-rgb), .06); } }
+  .ps b { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ps small { grid-column: 2; font-size: 12px; color: var(--faint); margin-top: -2px; }
+  .ps em { font-style: normal; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ps.done em { color: var(--ink); }
+  .ps .prog { grid-column: 2 / -1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; display: none; }
+  .ps.run .prog { display: block; }
+  .ps .prog i { display: block; height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg, var(--a), var(--a2)); transition: width .9s cubic-bezier(.2, .8, .2, 1); }
+  .f-tweak { top: -22px; left: -46px; }
+  .f-tweak .dot { background: linear-gradient(135deg, var(--a), var(--a2)); color: #14093a; }
+  .f-freed { bottom: -28px; right: -24px; animation-delay: -3s; }
+
+  /* feature visuals */
+  .files { display: grid; gap: 6px; margin-top: 18px; font-size: 13px; }
+  .files .h { display: flex; justify-content: space-between; font-weight: 600; }
+  .files .h span { color: var(--ink); }
+  .files code { font-size: 11.5px; color: var(--faint); }
+  .files div:not(.h) { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--muted); }
+  .files div b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .files .ok { font-size: 12px; color: var(--faint); border: 0; background: none; padding: 2px 0 0; }
+  .tw { display: grid; gap: 8px; margin-top: 18px; }
+  .tw div { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); }
+  .tw i { flex: none; width: 34px; height: 19px; border-radius: 999px; background: var(--line-2); position: relative; }
+  .tw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 13px; height: 13px; border-radius: 50%; background: var(--fg); opacity: .75; transition: transform .3s; }
+  .tw i.on { background: linear-gradient(135deg, var(--a), var(--a2)); }
+  .tw i.on::after { transform: translateX(15px); opacity: 1; background: #fff; }
+  .tw span small { display: block; font-size: 11.5px; color: var(--faint); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chips span { font-size: 13px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); background: var(--card); }
+  .chips span.on { color: var(--fg); border-color: rgba(var(--a-rgb), .5); background: rgba(var(--a-rgb), .1); }
+  .upd { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 13.5px; }
+  .upd .ok { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--a-rgb), .16); color: var(--ink); }
+  .upd .ok svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .upd code { font-size: 11.5px; }
+</style>
+</head>
+<body data-app="nextwin" data-repo="AcarPlus/nextwin" data-title-tr="nextwin · Windows bakımı tek tıkla" data-title-en="nextwin · Windows maintenance in one click">
+<div class="backdrop" aria-hidden="true"><div class="aurora a1"></div><div class="aurora a2"></div></div>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#"><img class="logo" src="logo.png" alt="" width="34" height="34">nextwin</a>
+    <nav class="links" aria-label="Bölümler">
+      <a href="#ozellikler"><span data-tr>Özellikler</span><span data-en>Features</span></a>
+      <a href="#kurulum"><span data-tr>Başlarken</span><span data-en>Get started</span></a>
+      <a href="#sss"><span data-tr>SSS</span><span data-en>FAQ</span></a>
+    </nav>
+    <span class="sp"></span>
+    <button class="iconbtn" id="dil" type="button">EN</button>
+    <a class="iconbtn" href="https://github.com/AcarPlus/nextwin" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z" fill="currentColor" stroke="none"/></svg></a>
+    <a class="btn primary small cta" href="https://github.com/AcarPlus/nextwin/releases/latest" data-asset="^NextWin\.exe$"><span data-tr>İndir</span><span data-en>Download</span></a>
+  </div>
+</header>
+<main>
+<section class="hero" style="padding-top:64px">
+  <div class="wrap">
+    <div class="rv">
+      <a class="pill" href="https://github.com/AcarPlus/nextwin/releases/latest"><b data-ver>v1.0.0</b><span data-tr>İlk sürüm yayında</span><span data-en>First release is out</span></a>
+      <h1><span data-tr>Windows bakımı, <span class="grad">tek tıkla.</span></span><span data-en>Windows upkeep, <span class="grad">in one click.</span></span></h1>
+      <p class="lead" data-tr>nextwin onarım komutlarını doğru sırayla çalıştırır, diski neyin silineceğini göstererek temizler, Windows'u 40 geri alınabilir ayarla sana göre düzenler ve uygulamalarını yeni bilgisayara taşır.</p>
+      <p class="lead" data-en>nextwin runs the repair tools in the right order, cleans your disk while showing exactly what goes, tunes Windows with 40 reversible tweaks and moves your apps to a new PC.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/AcarPlus/nextwin/releases/latest" data-asset="^NextWin\.exe$">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg>
+          <span data-tr>Windows için indir</span><span data-en>Download for Windows</span>
+        </a>
+        <a class="btn ghost" href="https://github.com/AcarPlus/nextwin">
+          <svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z" fill="currentColor" stroke="none"/></svg>
+          <span data-tr>Kaynak kodu</span><span data-en>Source code</span>
+        </a>
+      </div>
+      <div class="meta">
+        <span>Windows 10 / 11</span>
+        <span data-tr>Ücretsiz, kurulumsuz tek dosya</span><span data-en>Free, a single file, no install</span>
+        <span hidden>NextWin.exe&nbsp;<span data-asset="^NextWin\.exe$"></span></span>
+      </div>
+    </div>
+    <div class="stage rv" aria-hidden="true">
+      <div class="float f-tweak"><span class="dot"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><span><b data-tr>Ayar geri alındı</b><b data-en>Tweak reverted</b><small data-tr>eski değer yedekten</small><small data-en>old value from backup</small></span></div>
+      <div class="float f-freed"><span class="dot"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><span><b data-tr>3,8 GB boşaltıldı</b><b data-en>3.8 GB freed</b><small data-tr>kullanımdakiler atlandı</small><small data-en>files in use skipped</small></span></div>
+      <div class="win">
+        <div class="win-bar"><i></i><i></i><i></i><span>nextwin</span><em class="live" style="font-style:normal"><span data-tr>BAKIM</span><span data-en>MAINTENANCE</span></em></div>
+        <div class="pipe">
+          <div class="t"><span data-tr>BAKIM PLANI</span><span data-en>MAINTENANCE PLAN</span><span id="pcount">1 / 5</span></div>
+          <div class="ps"><span class="node"><svg class="ic0" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V7z"/></svg><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b data-tr>Geri yükleme noktası</b><b data-en>Restore point</b><em data-m="hazır|ready"></em><small data-tr>Önce bir güvenlik ağı</small><small data-en>A safety net first</small><span class="prog"><i></i></span></div>
+          <div class="ps"><span class="node"><svg class="ic0" viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b data-tr>Uygulama güncellemeleri</b><b data-en>App updates</b><em data-m="7 güncellendi|7 updated"></em><small>winget</small><span class="prog"><i></i></span></div>
+          <div class="ps"><span class="node"><svg class="ic0" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b data-tr>Windows görüntüsünü onar</b><b data-en>Repair the Windows image</b><em data-m="sağlam|healthy"></em><small>DISM /RestoreHealth</small><span class="prog"><i></i></span></div>
+          <div class="ps"><span class="node"><svg class="ic0" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b data-tr>Sistem dosyalarını denetle</b><b data-en>Check system files</b><em data-m="sorun yok|no issues"></em><small>SFC /scannow</small><span class="prog"><i></i></span></div>
+          <div class="ps"><span class="node"><svg class="ic0" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b data-tr>Geçici dosyaları temizle</b><b data-en>Clean temporary files</b><em data-m="3,8 GB|3.8 GB"></em><small data-tr>Silinecekler önce listelenir</small><small data-en>What goes is listed first</small><span class="prog"><i></i></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="wrap rv">
+  <div class="stats">
+    <div><b>14</b><span data-tr>bakım ve onarım adımı</span><span data-en>maintenance and repair steps</span></div>
+    <div><b>40</b><span data-tr>ayar, her biri geri alınabilir</span><span data-en>tweaks, each one reversible</span></div>
+    <div><b>1</b><span data-tr>dosya, kurulum yok</span><span data-en>file, nothing to install</span></div>
+    <div><b>0</b><span data-tr>veri dışarı gitmez</span><span data-en>data leaves your PC</span></div>
+  </div>
+</div>
+<section id="ozellikler">
+  <div class="wrap">
+    <div class="rv">
+      <div class="eyebrow"><span data-tr>Özellikler</span><span data-en>Features</span></div>
+      <h2 data-tr>Bakım, ayar ve taşınma. Hepsi bir arada.</h2>
+      <h2 data-en>Upkeep, tweaks and moving house. All in one.</h2>
+      <p class="sub" data-tr>Ne yapacağını önceden söyler, ne yaptığını canlı gösterir, her çalıştırmayı kayda geçirir.</p>
+      <p class="sub" data-en>It tells you what it will do, shows what it is doing live and logs every run.</p>
+    </div>
+    <div class="bento">
+      <div class="card w2 rv">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div>
+        <h3 data-tr>Doğru sırada onarım</h3><h3 data-en>Repairs in the right order</h3>
+        <p data-tr>Geri yükleme noktası, winget güncellemeleri, DISM, SFC, chkdsk, sistem raporu. Adımları sen seçersin, çıktı canlı akar, her şey günlüğe yazılır.</p>
+        <p data-en>Restore point, winget upgrades, DISM, SFC, chkdsk and a system report. You pick the steps, the output streams live and everything is logged.</p>
+        <div class="chips"><span class="on" data-tr>Geri yükleme noktası</span><span class="on" data-en>Restore point</span><span class="on">winget</span><span class="on">DISM</span><span class="on">SFC</span><span class="on">chkdsk</span><span data-tr>Sistem raporu</span><span data-en>System report</span><span>WinSAT</span><span>WSL</span></div>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div>
+        <h3 data-tr>Neyin silineceğini gör</h3><h3 data-en>See what will be deleted</h3>
+        <p data-tr>Boşaltılacak boyuta tıkla: klasörler, dosya sayısı ve en büyük dosyalar listelenir. Bir günden yeni ve açık dosyalara dokunulmaz.</p>
+        <p data-en>Click the size to free: folders, file counts and the largest files are listed. Files newer than a day or in use are never touched.</p>
+        <div class="files">
+          <div class="h"><b data-tr>Geçici dosyaların</b><b data-en>Your temp files</b><span data-tr>214 dosya · 866 MB</span><span data-en>214 files · 866 MB</span></div>
+          <div><span>installer-cache.msi</span><b>774 MB</b></div>
+          <div><span>crash.dmp</span><b>91,6 MB</b></div>
+          <div class="ok"><span data-tr>✓ Bu liste yalnız gösterir; hiçbir şey silinmedi.</span><span data-en>✓ This list only shows; nothing has been deleted.</span></div>
+        </div>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div>
+        <h3 data-tr>40 ayar, hepsi geri alınabilir</h3><h3 data-en>40 tweaks, all reversible</h3>
+        <p data-tr>Gizlilik, görev çubuğu, Gezgin, oyun ve performans, güncelleme, konfor. Her ayarın eski değeri yedeklenir; tek tıkla geri gelir.</p>
+        <p data-en>Privacy, taskbar, Explorer, gaming and performance, updates, comfort. Every old value is backed up and comes back in one click.</p>
+        <div class="tw">
+          <div><span>Copilot<small data-tr>Gizlilik</small><small data-en>Privacy</small></span><i class="on"></i></div>
+          <div><span data-tr>Görev çubuğunu sola hizala</span><span data-en>Align taskbar left</span><i class="on"></i></div>
+          <div><span data-tr>Oyun Modu</span><span data-en>Game Mode</span><i></i></div>
+        </div>
+      </div>
+      <div class="card w2 rv">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="10" rx="2"/><path d="M6 18h5M8.5 14v4"/><rect x="17" y="8" width="5" height="12" rx="1.5"/><path d="M13 11h6"/></svg></div>
+        <h3 data-tr>Uygulamalarını yeni bilgisayara taşı</h3><h3 data-en>Move your apps to a new PC</h3>
+        <p data-tr>Kurulu uygulamalarını tarar, listeyi tek dosyaya kaydeder, yeni bilgisayarda winget ile geri kurar; winget'te olmayanlar için indirme bağlantısı verir. İstersen ayarların da aynı profil dosyasına girer.</p>
+        <p data-en>Scans your installed apps, saves the list to one file and reinstalls it on the new PC with winget, with download links for the rest. Your tweaks can go into the same profile file.</p>
+        <div class="chips"><span class="on" data-tr>Uygulama listesi</span><span class="on" data-en>App list</span><span class="on" data-tr>Toplu güncelleme</span><span class="on" data-en>Bulk updates</span><span class="on" data-tr>Sürücü yedeği</span><span class="on" data-en>Driver backup</span><span class="on" data-tr>Başlangıç uygulamaları</span><span class="on" data-en>Startup apps</span><span data-tr>Profil dosyası</span><span data-en>Profile file</span></div>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+        <h3 data-tr>Önce güvenlik</h3><h3 data-en>Safety first</h3>
+        <p data-tr>Sistemi değiştiren her işten önce geri yükleme noktası. Geri alınamayan adımlar (WinSxS temizliği gibi) açıkça işaretlenir.</p>
+        <p data-en>A restore point before anything that changes the system. Irreversible steps (like the WinSxS cleanup) are clearly marked.</p>
+      </div>
+      <div class="card w2 rv">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></div>
+        <h3 data-tr>Kendini günceller</h3><h3 data-en>Updates itself</h3>
+        <p data-tr>Yeni sürüm çıkınca üst satırda "Güncelle" belirir. Tıklayınca indirir, SHA-256 özetini doğrular, eskisinin yerine koyar ve yeniden açılır.</p>
+        <p data-en>When a new version is out, "Update" appears in the top bar. Click it and nextwin downloads it, checks its SHA-256 digest, swaps itself and restarts.</p>
+        <div class="upd"><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><span data-tr>Özet doğrulandı</span><span data-en>Digest verified</span> · <code>sha256:3be1…a07c</code></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="kurulum">
+  <div class="wrap">
+    <div class="rv">
+      <div class="eyebrow"><span data-tr>Başlarken</span><span data-en>Get started</span></div>
+      <h2 data-tr>Kurulum yok. Üç adım.</h2>
+      <h2 data-en>No setup. Three steps.</h2>
+      <p class="sub" data-tr>Tek bir exe; .NET ya da başka bir şey kurman gerekmez.</p>
+      <p class="sub" data-en>A single exe; no .NET or anything else to install.</p>
+    </div>
+    <div class="steps">
+      <div class="card step rv"><div class="num"></div>
+        <h3 data-tr>İndir</h3><h3 data-en>Download</h3>
+        <p data-tr><code>NextWin.exe</code>'yi indirip istediğin klasöre koy.</p>
+        <p data-en>Download <code>NextWin.exe</code> and put it in any folder.</p>
+      </div>
+      <div class="card step rv"><div class="num"></div>
+        <h3 data-tr>Yönetici olarak aç</h3><h3 data-en>Open as administrator</h3>
+        <p data-tr>Onarım ve temizlik yönetici izni ister; Windows bir kez sorar.</p>
+        <p data-en>Repairs and cleanup need admin rights; Windows asks once.</p>
+      </div>
+      <div class="card step rv"><div class="num"></div>
+        <h3 data-tr>Planı seç, başlat</h3><h3 data-en>Pick the plan, start</h3>
+        <p data-tr>Adımları aç/kapat, <b>Bakımı başlat</b>'a bas. Ayarlar ve Uygulamalarım sayfaları da bir tık ötede.</p>
+        <p data-en>Toggle the steps and press <b>Start maintenance</b>. Settings and My apps are one click away.</p>
+      </div>
+    </div>
+    <div class="duo" style="margin-top:16px">
+      <div class="card rv">
+        <h3 data-tr>Gizlilik ve güven</h3><h3 data-en>Privacy and trust</h3>
+        <ul class="ticks" style="margin-top:16px" data-tr>
+          <li><b>Veriler bilgisayarından çıkmaz.</b> Tek ağ isteği GitHub'a "yeni sürüm var mı" diye sormaktır.</li>
+          <li><b>Sormadan bir şey değiştirmez:</b> her ayar ve adım senin seçimin, eski değerler yedeklenir.</li>
+          <li><b>Kaynak kodu açık:</b> tamamı GitHub'da.</li>
+        </ul>
+        <ul class="ticks" style="margin-top:16px" data-en>
+          <li><b>Your data stays on your PC.</b> The only network request asks GitHub whether a new version exists.</li>
+          <li><b>Nothing changes without you:</b> every tweak and step is your choice, old values are backed up.</li>
+          <li><b>Source available:</b> all of it is on GitHub.</li>
+        </ul>
+      </div>
+      <div class="card rv">
+        <h3 data-tr>Türkçe ve İngilizce</h3><h3 data-en>Turkish and English</h3>
+        <p style="margin-top:10px" data-tr>Dil üst satırdan anında değişir; günlükler <code>%LOCALAPPDATA%\nextwin\logs</code> klasöründe.</p>
+        <p style="margin-top:10px" data-en>Switch the language from the top bar at any time; logs live in <code>%LOCALAPPDATA%\nextwin\logs</code>.</p>
+        <div class="btns" style="margin-top:20px">
+          <a class="btn ghost small" href="https://github.com/AcarPlus/nextwin/releases"><span data-tr>Tüm sürümler</span><span data-en>All releases</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="sss">
+  <div class="wrap">
+    <div class="center rv">
+      <div class="eyebrow"><span data-tr>SSS</span><span data-en>FAQ</span></div>
+      <h2 data-tr>Sık sorulanlar</h2><h2 data-en>Questions, answered</h2>
+      <p class="sub"></p>
+    </div>
+    <div class="faq">
+      <details class="rv"><summary><span data-tr>Windows "bilinmeyen yayıncı" uyarısı veriyor</span><span data-en>Windows warns about an "unknown publisher"</span></summary>
+        <p data-tr>nextwin henüz kod imzalı olmadığı için SmartScreen sorar: <b>Ek bilgi → Yine de çalıştır</b>. Akıllı Uygulama Denetimi (Smart App Control) açıksa imzasız dosyayı tamamen engelleyebilir.</p>
+        <p data-en>nextwin isn't code-signed yet, so SmartScreen asks: <b>More info → Run anyway</b>. If Smart App Control is on, it may block unsigned files entirely.</p></details>
+      <details class="rv"><summary><span data-tr>Neden yönetici izni istiyor?</span><span data-en>Why does it need admin rights?</span></summary>
+        <p data-tr>DISM, SFC, chkdsk, geri yükleme noktası ve Windows klasöründeki temizlik yalnız yönetici olarak çalışır. Kendi geçici dosyaların gibi işler izinsiz de yapılabilir.</p>
+        <p data-en>DISM, SFC, chkdsk, restore points and cleaning inside the Windows folder only run as administrator.</p></details>
+      <details class="rv"><summary><span data-tr>Disk temizliği güvenli mi?</span><span data-en>Is the disk cleanup safe?</span></summary>
+        <p data-tr>Yalnız geçici klasörlerde, bir günden eski dosyaları siler; açık dosyaları atlar ve önce listeyi gösterir. WinSxS temizliği geri alınamaz (kurulu güncellemeler sonra kaldırılamaz); bu yüzden varsayılan olarak kapalıdır.</p>
+        <p data-en>It only deletes files older than a day in temp folders, skips files in use and shows the list first. The WinSxS cleanup can't be undone (installed updates can no longer be removed), so it is off by default.</p></details>
+      <details class="rv"><summary><span data-tr>Bir ayarı beğenmezsem?</span><span data-en>What if I don't like a tweak?</span></summary>
+        <p data-tr>Ayarlar sayfasında <b>Geri al</b>'a bas; eski değer yedekten geri yazılır. Ayrıca her değişiklikten önce geri yükleme noktası oluşturulur.</p>
+        <p data-en>Press <b>Revert</b> on the Settings page and the old value is written back from the backup. A restore point is also made before changes.</p></details>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="band rv">
+      <h2 data-tr>Windows'unu <span class="grad">tazele.</span></h2>
+      <h2 data-en>Give Windows <span class="grad">a fresh start.</span></h2>
+      <p class="sub" data-tr>Ücretsiz, tek dosya, kaynak kodu GitHub'da.</p>
+      <p class="sub" data-en>Free, a single file, source on GitHub.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/AcarPlus/nextwin/releases/latest" data-asset="^NextWin\.exe$"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg><span data-tr>nextwin'i indir</span><span data-en>Download nextwin</span></a>
+        <a class="btn ghost" href="https://github.com/AcarPlus/nextwin/issues"><span data-tr>Sorun bildir</span><span data-en>Report an issue</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+<section style="padding-top:72px">
+  <div class="wrap">
+    <div class="eyebrow rv"><span data-tr>Aynı aileden</span><span data-en>From the same family</span></div>
+    <div class="family rv" id="aile"></div>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <a class="brand" href="#"><img class="logo" src="logo.png" alt="" width="28" height="28">nextwin</a>
+    <div>
+      <p data-tr>nextwin, Microsoft ile bağlantılı değildir; Windows, Microsoft Corporation'ın ticari markasıdır.</p>
+      <p data-en>nextwin is not affiliated with Microsoft; Windows is a trademark of Microsoft Corporation.</p>
+      <p>© <span id="yil">2026</span> AcarPlus</p>
+    </div>
+    <nav><a href="https://github.com/AcarPlus/nextwin">GitHub</a><a href="https://github.com/AcarPlus/nextwin/releases"><span data-tr>Sürümler</span><span data-en>Releases</span></a><a href="https://github.com/AcarPlus/nextwin/issues"><span data-tr>Sorun bildir</span><span data-en>Issues</span></a></nav>
+  </div>
+</footer>
+<script src="aile.js"></script>
+<script>
+  // Hero: the pipeline runs step by step, each one fills its bar, gets its check and passes the light on.
+  (function () {
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var steps = [].slice.call(document.querySelectorAll('.pipe .ps'));
+    var count = document.getElementById('pcount');
+    function lang() { return document.documentElement.lang === 'en' ? 1 : 0; }
+    function setDone(s, on) {
+      s.classList.toggle('done', on);
+      s.querySelector('em').textContent = on ? s.querySelector('em').dataset.m.split('|')[lang()] : '';
+    }
+    if (reduce) { steps.forEach(function (s) { setDone(s, true); }); count.textContent = steps.length + ' / ' + steps.length; return; }
+    var i = 0;
+    function run() {
+      if (document.hidden) return setTimeout(run, 800);
+      if (i === steps.length) {
+        setTimeout(function () { steps.forEach(function (s) { setDone(s, false); s.querySelector('.prog i').style.width = '0'; }); i = 0; run(); }, 3200);
+        return;
+      }
+      var s = steps[i], bar = s.querySelector('.prog i');
+      count.textContent = (i + 1) + ' / ' + steps.length;
+      s.classList.add('run');
+      var p = 0;
+      (function grow() {
+        p = Math.min(100, p + 18 + Math.random() * 22);
+        bar.style.width = p + '%';
+        if (p < 100) return setTimeout(grow, 420);
+        setTimeout(function () { s.classList.remove('run'); setDone(s, true); i++; setTimeout(run, 380); }, 450);
+      })();
+    }
+    setTimeout(run, 700);
+  })();
+</script>
+</body>
+</html>
