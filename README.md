@@ -31,3 +31,7 @@ UI languages: Turkish and English (switchable at runtime).
 
 Most repair tasks need administrator rights. The Release build requests elevation;
 the Debug build shows a warning banner instead.
+
+## License
+
+[MIT](LICENSE)
