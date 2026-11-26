@@ -76,6 +76,11 @@ public sealed class MainViewModel : ObservableObject
             rp.IsChecked = App.Settings.AutoRestorePoint;
             rp.Action = RestorePointStepAsync;
         }
+        Cleanup = new CleanupSteps(CleanupSteps.ForThisPc(), IsElevated);
+        Cleanup.Attach(Tasks);
+        _ = Cleanup.RefreshEstimatesAsync(Tasks);
+        RunCompleted += () => _ = Cleanup.RefreshEstimatesAsync(Tasks);
+        L.CultureChanged += () => { if (!IsRunning) _ = Cleanup.RefreshEstimatesAsync(Tasks); };
 
         Tweaks = new TweaksViewModel(
             new TweakEngine(new WindowsRegistryStore(), new TweakBackupStore(AppPaths.TweakBackupFile), Environment.OSVersion.Version.Build),
@@ -353,6 +358,8 @@ public sealed class MainViewModel : ObservableObject
     // ---- Restore point (shared by Maintenance, Settings and the profile) ----
     public IUiDialogs Dialogs { get; }
     public RestorePointService RestorePoints { get; }
+    /// <summary>Disk cleanup steps (temp, update cache, component store, Recycle Bin).</summary>
+    public CleanupSteps Cleanup { get; }
 
     /// <summary>The "restore point" pipeline step: only when a selected task changes the system; asks instead of failing.</summary>
     private async Task<StepOutcome> RestorePointStepAsync(OutputSink sink, CancellationToken ct)

@@ -153,4 +153,27 @@ Devam edilsin mi?</value></data>
   <data name="UpSt_Failed" xml:space="preserve"><value>başarısız</value></data>
   <data name="UpSt_Cancelled" xml:space="preserve"><value>atlandı</value></data>
   <data name="UpSt_Skipped" xml:space="preserve"><value></value></data>
+  <!-- Disk cleanup (Maintenance) -->
+  <data name="Task_cleantemp_Title" xml:space="preserve"><value>Geçici dosyaları temizle</value></data>
+  <data name="Task_cleantemp_Desc" xml:space="preserve"><value>Temp klasöründen ve Windows\Temp'ten bir günden eski dosyaları siler. Kullanımdaki dosyalar atlanır.</value></data>
+  <data name="Task_cleanupdates_Title" xml:space="preserve"><value>Windows Update indirmelerini temizle</value></data>
+  <data name="Task_cleanupdates_Desc" xml:space="preserve"><value>SoftwareDistribution\Download klasörünü boşaltır. Temizlik sırasında Windows Update duraklatılır, gerekenleri yeniden indirir.</value></data>
+  <data name="Task_cleanwinsxs_Title" xml:space="preserve"><value>Eski bileşen sürümlerini temizle (WinSxS)</value></data>
+  <data name="Task_cleanwinsxs_Desc" xml:space="preserve"><value>DISM /StartComponentCleanup, yerini yenisine bırakmış güncelleme dosyalarını siler. Sonrasında kurulu güncellemeler kaldırılamaz.</value></data>
+  <data name="Task_recyclebin_Title" xml:space="preserve"><value>Geri Dönüşüm Kutusu'nu boşalt</value></data>
+  <data name="Task_recyclebin_Desc" xml:space="preserve"><value>Tüm sürücülerdeki Geri Dönüşüm Kutusu içeriğini kalıcı olarak siler.</value></data>
+  <data name="Unavail_admin" xml:space="preserve"><value>Yönetici izni gerekir: nextwin'i yönetici olarak başlat.</value></data>
+  <data name="ClKind_UserTemp" xml:space="preserve"><value>Kendi geçici dosyaların</value></data>
+  <data name="ClKind_WindowsTemp" xml:space="preserve"><value>Windows geçici dosyaları</value></data>
+  <data name="ClKind_UpdateCache" xml:space="preserve"><value>Windows Update indirmeleri</value></data>
+  <data name="ClKind_ComponentStore" xml:space="preserve"><value>Bileşen deposu (WinSxS)</value></data>
+  <data name="ClKind_RecycleBin" xml:space="preserve"><value>Geri Dönüşüm Kutusu</value></data>
+  <data name="ClLogStart" xml:space="preserve"><value>Temizleniyor: {0}</value></data>
+  <data name="ClLogNeedsAdmin" xml:space="preserve"><value>{0}: yönetici izni gerekir, atlandı.</value></data>
+  <data name="ClLogFreed" xml:space="preserve"><value>{0}: {1} boşaltıldı.</value></data>
+  <data name="ClLogFreedSkipped" xml:space="preserve"><value>{0}: {1} boşaltıldı ({2} dosya silindi, kullanımdaki {3} dosya atlandı).</value></data>
+  <data name="ClLogFailed" xml:space="preserve"><value>{0}: başarısız: {1}</value></data>
+  <data name="ClUnsafePath" xml:space="preserve"><value>klasör geçici klasöre benzemiyor, hiçbir şey silinmedi</value></data>
+  <data name="ClLogTotal" xml:space="preserve"><value>Toplam boşaltılan: {0}</value></data>
+  <data name="ClEstimate" xml:space="preserve"><value>Yaklaşık {0} boşaltılabilir</value></data>
 </root>

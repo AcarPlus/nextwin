@@ -37,6 +37,24 @@ public static class TaskCatalog
         sfc.Steps.Add(new CommandStep("sfc", "/scannow", Unicode)); // sfc writes UTF-16LE
         list.Add(sfc);
 
+        // Disk cleanup runs in-process through DiskCleaner (Action set by MainViewModel via CleanupSteps).
+        list.Add(new MaintenanceTask("cleantemp", TaskCategory.Disk, true));
+        list.Add(new MaintenanceTask("cleanupdates", TaskCategory.Disk, false)
+        {
+            RequiresAdmin = true,
+            Availability = SystemProbe.IsElevated,
+            UnavailableKey = "Unavail_admin"
+        });
+        // Superseded component versions are removed for good: installed updates can no longer be uninstalled.
+        list.Add(new MaintenanceTask("cleanwinsxs", TaskCategory.Disk, false)
+        {
+            ChangesSystem = true,
+            RequiresAdmin = true,
+            Availability = SystemProbe.IsElevated,
+            UnavailableKey = "Unavail_admin"
+        });
+        list.Add(new MaintenanceTask("recyclebin", TaskCategory.Disk, false));
+
         var scan = new MaintenanceTask("chkdskscan", TaskCategory.Disk, true);
         scan.Steps.Add(new CommandStep("chkdsk", "C: /scan", Oem, OkExitCodes: new[] { 1 }));
         list.Add(scan);

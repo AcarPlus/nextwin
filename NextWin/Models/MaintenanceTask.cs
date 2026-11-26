@@ -62,13 +62,15 @@ public sealed class MaintenanceTask : ObservableObject
     {
         "restorepoint" => "", "winget" => "", "dism" => "", "sfc" => "",
         "chkdskscan" => "", "chkdskfix" => "", "report" => "", "wsl" => "",
-        "memoryusage" => "", "winsat" => "", _ => ""
+        "memoryusage" => "", "winsat" => "", "cleantemp" => "", "cleanupdates" => "", "cleanwinsxs" => "", "recyclebin" => "",
+        _ => ""
     };
     /// <summary>Rough typical duration, used only for the "about N min" estimate.</summary>
     public double EstimatedMinutes => Id switch
     {
         "restorepoint" => 1, "winget" => 6, "dism" => 15, "sfc" => 12, "chkdskscan" => 3,
-        "chkdskfix" => 0.5, "report" => 1, "wsl" => 0.2, "memoryusage" => 0.1, "winsat" => 3, _ => 1
+        "chkdskfix" => 0.5, "report" => 1, "wsl" => 0.2, "memoryusage" => 0.1, "winsat" => 3,
+        "cleantemp" => 1, "cleanupdates" => 1, "cleanwinsxs" => 10, "recyclebin" => 0.2, _ => 1
     };
     public string CategoryName => Loc.Instance["Cat_" + Category];
     public string TitleKey => $"Task_{Id}_Title";
@@ -85,6 +87,17 @@ public sealed class MaintenanceTask : ObservableObject
     public bool IsReport { get; init; }
     /// <summary>Changes the system (repairs, updates, deletes): a restore point is made before it.</summary>
     public bool ChangesSystem { get; init; }
+    /// <summary>Needs administrator rights: shown with a badge (and unavailable when nextwin is not elevated).</summary>
+    public bool RequiresAdmin { get; init; }
+
+    private string _note = "";
+    /// <summary>Extra line under the description (e.g. how much disk cleanup can free); empty when there is none.</summary>
+    public string Note
+    {
+        get => _note;
+        set { if (Set(ref _note, value ?? "")) Raise(nameof(HasNote)); }
+    }
+    public bool HasNote => _note.Length > 0;
 
     /// <summary>
     /// Runs in-process instead of <see cref="Steps"/> (restore point, disk cleanup). Writes its own log lines to the sink.

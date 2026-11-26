@@ -153,4 +153,27 @@ Continue?</value></data>
   <data name="UpSt_Failed" xml:space="preserve"><value>failed</value></data>
   <data name="UpSt_Cancelled" xml:space="preserve"><value>skipped</value></data>
   <data name="UpSt_Skipped" xml:space="preserve"><value></value></data>
+  <!-- Disk cleanup (Maintenance) -->
+  <data name="Task_cleantemp_Title" xml:space="preserve"><value>Clean temporary files</value></data>
+  <data name="Task_cleantemp_Desc" xml:space="preserve"><value>Deletes files older than a day from your Temp folder and Windows\Temp. Files in use are skipped.</value></data>
+  <data name="Task_cleanupdates_Title" xml:space="preserve"><value>Clear Windows Update downloads</value></data>
+  <data name="Task_cleanupdates_Desc" xml:space="preserve"><value>Empties SoftwareDistribution\Download. Windows Update is paused while cleaning and downloads again what it still needs.</value></data>
+  <data name="Task_cleanwinsxs_Title" xml:space="preserve"><value>Clean up old component versions (WinSxS)</value></data>
+  <data name="Task_cleanwinsxs_Desc" xml:space="preserve"><value>DISM /StartComponentCleanup removes replaced update files. Afterwards installed updates can no longer be uninstalled.</value></data>
+  <data name="Task_recyclebin_Title" xml:space="preserve"><value>Empty the Recycle Bin</value></data>
+  <data name="Task_recyclebin_Desc" xml:space="preserve"><value>Permanently deletes everything in the Recycle Bin on all drives.</value></data>
+  <data name="Unavail_admin" xml:space="preserve"><value>Needs administrator rights: start nextwin as administrator.</value></data>
+  <data name="ClKind_UserTemp" xml:space="preserve"><value>Your temporary files</value></data>
+  <data name="ClKind_WindowsTemp" xml:space="preserve"><value>Windows temporary files</value></data>
+  <data name="ClKind_UpdateCache" xml:space="preserve"><value>Windows Update downloads</value></data>
+  <data name="ClKind_ComponentStore" xml:space="preserve"><value>Component store (WinSxS)</value></data>
+  <data name="ClKind_RecycleBin" xml:space="preserve"><value>Recycle Bin</value></data>
+  <data name="ClLogStart" xml:space="preserve"><value>Cleaning: {0}</value></data>
+  <data name="ClLogNeedsAdmin" xml:space="preserve"><value>{0}: needs administrator rights, skipped.</value></data>
+  <data name="ClLogFreed" xml:space="preserve"><value>{0}: {1} freed.</value></data>
+  <data name="ClLogFreedSkipped" xml:space="preserve"><value>{0}: {1} freed ({2} files deleted, {3} in use and skipped).</value></data>
+  <data name="ClLogFailed" xml:space="preserve"><value>{0}: failed: {1}</value></data>
+  <data name="ClUnsafePath" xml:space="preserve"><value>the folder does not look like a temporary folder, nothing was deleted</value></data>
+  <data name="ClLogTotal" xml:space="preserve"><value>Total freed: {0}</value></data>
+  <data name="ClEstimate" xml:space="preserve"><value>About {0} can be freed</value></data>
 </root>
