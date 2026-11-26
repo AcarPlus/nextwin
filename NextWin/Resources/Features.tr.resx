@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Geri yükleme noktaları -->
+  <data name="RpToggle" xml:space="preserve"><value>Değişiklikten önce geri yükleme noktası oluştur</value></data>
+  <data name="RpToggleHint" xml:space="preserve"><value>Oturum başına bir kez; ayarlar, bakım ya da profil sistemi değiştirmeden önce.</value></data>
+  <data name="RpCreating" xml:space="preserve"><value>Önce geri yükleme noktası oluşturuluyor...</value></data>
+  <data name="RpAbortedTweak" xml:space="preserve"><value>Değiştirilmedi: geri yükleme noktası yok ve devam etmemeyi seçtin.</value></data>
+  <data name="RpAskProtectionOff" xml:space="preserve"><value>Sistem Koruması kapalı olduğu için geri yükleme noktası oluşturulamıyor.
+
+Açmak için: Başlat › "Geri yükleme noktası oluştur" › Yapılandır.
+
+Geri yükleme noktası olmadan devam edilsin mi?</value></data>
+  <data name="RpAskRecent" xml:space="preserve"><value>Windows {0} tarihinde zaten bir geri yükleme noktası oluşturdu ve 24 saatte en fazla bir tane oluşturur; yenisi oluşturulmayacak.
+
+Mevcut geri yükleme noktasıyla devam edilsin mi?</value></data>
+  <data name="RpAskRecentUnknown" xml:space="preserve"><value>Windows yeni bir geri yükleme noktası oluşturmadı (24 saatte en fazla bir tane oluşturur).
+
+Yeni bir nokta olmadan devam edilsin mi?</value></data>
+  <data name="RpAskFailed" xml:space="preserve"><value>Geri yükleme noktası oluşturulamadı: {0}
+
+Geri yükleme noktası olmadan devam edilsin mi?</value></data>
+  <data name="RpLogCreated" xml:space="preserve"><value>Geri yükleme noktası oluşturuldu.</value></data>
+  <data name="RpLogSession" xml:space="preserve"><value>Bu oturumda geri yükleme noktası zaten halledildi.</value></data>
+  <data name="RpLogDisabled" xml:space="preserve"><value>Otomatik geri yükleme noktası kapalı (Ayarlar).</value></data>
+  <data name="RpLogContinued" xml:space="preserve"><value>Yeni geri yükleme noktası yok; onayınla devam ediliyor.</value></data>
+  <data name="RpLogAborted" xml:space="preserve"><value>Durduruldu: geri yükleme noktası yok ve devam etmemeyi seçtin.</value></data>
+  <data name="RpLogNothing" xml:space="preserve"><value>Seçili görevlerin hiçbiri sistemi değiştirmiyor: geri yükleme noktası gerekmez.</value></data>
+  <data name="RpLogWorking" xml:space="preserve"><value>Geri yükleme noktası oluşturuluyor (bir dakika sürebilir)...</value></data>
+
+  <!-- Startup apps -->
+  <data name="StModeTweaks" xml:space="preserve"><value>Önerilen</value></data>
+  <data name="StModeStartup" xml:space="preserve"><value>Başlangıç uygulamaları</value></data>
+  <data name="StIntro" xml:space="preserve"><value>Windows ile birlikte açılanlar. Kapatmak Görev Yöneticisi gibi çalışır: hiçbir şey silinmez, istediğin zaman geri açabilirsin.</value></data>
+  <data name="StRefresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="StLoading" xml:space="preserve"><value>Başlangıç öğeleri okunuyor...</value></data>
+  <data name="StEmpty" xml:space="preserve"><value>Windows ile birlikte açılan bir şey yok.</value></data>
+  <data name="StCount" xml:space="preserve"><value>{0} öğe · {1} kapalı</value></data>
+  <data name="StOn" xml:space="preserve"><value>açık</value></data>
+  <data name="StOff" xml:space="preserve"><value>kapalı</value></data>
+  <data name="StOffSince" xml:space="preserve"><value>{0} tarihinden beri kapalı</value></data>
+  <data name="StTaskHint" xml:space="preserve"><value>Zamanlanmış görev: Görev Zamanlayıcı'dan yönetilir.</value></data>
+  <data name="StAdminHint" xml:space="preserve"><value>Tüm kullanıcılar için: yönetici yetkisi gerekir.</value></data>
+  <data name="StEnabledMsg" xml:space="preserve"><value>{0} yeniden Windows ile açılacak.</value></data>
+  <data name="StDisabledMsg" xml:space="preserve"><value>{0} artık Windows ile açılmayacak (geri açabilirsin).</value></data>
+  <data name="StToggleFailed" xml:space="preserve"><value>Değiştirilemedi: {0}</value></data>
+  <data name="StLoadFailed" xml:space="preserve"><value>Başlangıç öğeleri okunamadı: {0}</value></data>
+  <data name="StSrc_RunUser" xml:space="preserve"><value>bu kullanıcı</value></data>
+  <data name="StSrc_RunMachine" xml:space="preserve"><value>tüm kullanıcılar</value></data>
+  <data name="StSrc_RunMachine32" xml:space="preserve"><value>tüm kullanıcılar (32 bit)</value></data>
+  <data name="StSrc_FolderUser" xml:space="preserve"><value>Başlangıç klasörü</value></data>
+  <data name="StSrc_FolderCommon" xml:space="preserve"><value>Başlangıç klasörü (tümü)</value></data>
+  <data name="StSrc_LogonTask" xml:space="preserve"><value>zamanlanmış görev</value></data>
+
+  <!-- Driver backup -->
+  <data name="DrMode" xml:space="preserve"><value>Sürücüler</value></data>
+  <data name="DrNeedsAdmin" xml:space="preserve"><value>Sürücüleri yedeklemek ve kurmak yönetici yetkisi ister. nextwin'i yönetici olarak başlat.</value></data>
+  <data name="DrBackupTitle" xml:space="preserve"><value>Sürücüleri yedekle</value></data>
+  <data name="DrBackupDesc" xml:space="preserve"><value>Sıfırlamadan önce: Windows ile gelmeyen tüm sürücüleri (ekran kartı, ses, ağ, yazıcı...) bir klasöre kopyalar. Klasörü USB belleğe ya da başka bir diske al.</value></data>
+  <data name="DrRestoreTitle" xml:space="preserve"><value>Yedekten sürücü kur</value></data>
+  <data name="DrRestoreDesc" xml:space="preserve"><value>Sıfırlamadan sonra: yedek klasördeki sürücüleri bu bilgisayarın aygıtlarına kurar. Kurulu daha yeni sürücüler korunur.</value></data>
+  <data name="DrExportButton" xml:space="preserve"><value>Sürücüleri yedekle</value></data>
+  <data name="DrRestoreButton" xml:space="preserve"><value>Sürücüleri kur</value></data>
+  <data name="DrTargetFolder" xml:space="preserve"><value>Yedek klasörü</value></data>
+  <data name="DrSourceFolder" xml:space="preserve"><value>Kurulacak klasör</value></data>
+  <data name="DrChange" xml:space="preserve"><value>Değiştir…</value></data>
+  <data name="DrChoose" xml:space="preserve"><value>Klasör seç…</value></data>
+  <data name="DrNoFolder" xml:space="preserve"><value>Klasör seçilmedi</value></data>
+  <data name="DrInfsFound" xml:space="preserve"><value>{0} sürücü paketi bulundu</value></data>
+  <data name="DrNoInfs" xml:space="preserve"><value>Bu klasörde sürücü (.inf dosyası) yok.</value></data>
+  <data name="DrBadFolder" xml:space="preserve"><value>Tam bir klasör yolu seç (sürücü kökü olmasın, özel karakter içermesin).</value></data>
+  <data name="DrConfirmNotEmpty" xml:space="preserve"><value>Klasör boş değil:
+{0}
+
+Sürücü yedeği yine de bu klasöre yazılsın mı? Var olan dosyalar silinmez.</value></data>
+  <data name="DrConfirmRestore" xml:space="preserve"><value>Şu klasördeki {0} sürücü paketi
+{1}
+bu bilgisayara kurulacak.
+
+Devam edilsin mi?</value></data>
+  <data name="DrExporting" xml:space="preserve"><value>Yedekleniyor: {0} / {1}</value></data>
+  <data name="DrExportingNoCount" xml:space="preserve"><value>Sürücüler yedekleniyor...</value></data>
+  <data name="DrInstalling" xml:space="preserve"><value>Kuruluyor: {0} / {1}</value></data>
+  <data name="DrInstallingNoCount" xml:space="preserve"><value>Sürücüler kuruluyor...</value></data>
+  <data name="DrExportDone" xml:space="preserve"><value>Bitti: {0} sürücü şuraya yedeklendi: {1}</value></data>
+  <data name="DrExportNone" xml:space="preserve"><value>Yedeklenecek üçüncü taraf sürücü yok.</value></data>
+  <data name="DrRestoreDone" xml:space="preserve"><value>Bitti: {0} sürücü paketi işlendi.</value></data>
+  <data name="DrRestoreReboot" xml:space="preserve"><value>Bitti: {0} sürücü paketi işlendi. Tamamlamak için bilgisayarı yeniden başlat.</value></data>
+  <data name="DrRestoreNothing" xml:space="preserve"><value>Kurulacak yeni bir şey yok: sürücüler zaten var ya da eşleşen aygıt bulunamadı.</value></data>
+  <data name="DrFailed" xml:space="preserve"><value>pnputil bir hata bildirdi (çıkış kodu {0}). Yukarıdaki çıktıya bak.</value></data>
+  <data name="DrCancelled" xml:space="preserve"><value>İptal edildi.</value></data>
+  <data name="DrError" xml:space="preserve"><value>pnputil çalıştırılamadı: {0}</value></data>
+
+  <!-- Profile -->
+  <data name="PrSaveButton" xml:space="preserve"><value>Profili kaydet…</value></data>
+  <data name="PrSaveHint" xml:space="preserve"><value>Seçili uygulamalar ve şu an açık olan ayarlar (Ayarlar sayfası) tek dosyada. Başka bir şey yok: hesap yok, kullanıcı adı yok.</value></data>
+  <data name="PrSaved" xml:space="preserve"><value>Profil kaydedildi: {0} uygulama ve {1} ayar, {2}</value></data>
+  <data name="PrOpenFile" xml:space="preserve"><value>Liste ya da profil aç…</value></data>
+  <data name="PrLoadedTitle" xml:space="preserve"><value>Profil</value></data>
+  <data name="PrSummary" xml:space="preserve"><value>{0} tarihinde kaydedildi · {1} uygulama · {2} ayar. İstemediklerinin işaretini kaldır, sonra uygula.</value></data>
+  <data name="PrSecTweaks" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="PrTweakCount" xml:space="preserve"><value>{0} / {1} seçili</value></data>
+  <data name="PrKindTweak" xml:space="preserve"><value>ayar</value></data>
+  <data name="PrTweakUnknown" xml:space="preserve"><value>Bu nextwin sürümünde yok: atlanacak.</value></data>
+  <data name="PrTweakAlreadyOn" xml:space="preserve"><value>Zaten açık.</value></data>
+  <data name="PrTweakNeedsAdmin" xml:space="preserve"><value>Yönetici yetkisi gerekir: atlanacak.</value></data>
+  <data name="PrApplyButton" xml:space="preserve"><value>Profili uygula</value></data>
+  <data name="PrConfirm" xml:space="preserve"><value>Profil uygulansın mı?
+
+• {1} ayar değiştirilecek (önce geri yükleme noktası)
+• {0} uygulama winget ile kurulacak
+
+Hepsi geri alınabilir: ayarlar Ayarlar sayfasından, uygulamalar Windows Ayarları'ndan.</value></data>
+  <data name="PrRestorePointNow" xml:space="preserve"><value>geri yükleme noktası</value></data>
+  <data name="PrTweaksDone" xml:space="preserve"><value>Ayarlar: {0} uygulandı, {1} başarısız.</value></data>
+  <data name="PrSt_Pending" xml:space="preserve"><value>sırada</value></data>
+  <data name="PrSt_Running" xml:space="preserve"><value>uygulanıyor...</value></data>
+  <data name="PrSt_Installed" xml:space="preserve"><value>uygulandı</value></data>
+  <data name="PrSt_AlreadyInstalled" xml:space="preserve"><value>zaten açık</value></data>
+  <data name="PrSt_Failed" xml:space="preserve"><value>başarısız</value></data>
+  <data name="PrSt_Cancelled" xml:space="preserve"><value>atlandı</value></data>
+  <data name="PrSt_Skipped" xml:space="preserve"><value></value></data>
+
+  <!-- Updates -->
+  <data name="UpMode" xml:space="preserve"><value>Güncellemeler</value></data>
+  <data name="UpRefresh" xml:space="preserve"><value>Yeniden denetle</value></data>
+  <data name="UpScanning" xml:space="preserve"><value>winget'e güncellemeler soruluyor...</value></data>
+  <data name="UpCount" xml:space="preserve"><value>{0} güncelleme · {1} seçili</value></data>
+  <data name="UpAllCurrent" xml:space="preserve"><value>Her şey güncel</value></data>
+  <data name="UpAllCurrentSub" xml:space="preserve"><value>winget uygulamaların için daha yeni sürüm bulamadı.</value></data>
+  <data name="UpAllButton" xml:space="preserve"><value>Tümünü güncelle</value></data>
+  <data name="UpSelectedButton" xml:space="preserve"><value>Seçilenleri güncelle</value></data>
+  <data name="UpConfirm" xml:space="preserve"><value>{0} uygulama winget ile güncellenecek. Açık uygulamalar güncellenirken kapanabilir.
+
+Devam edilsin mi?</value></data>
+  <data name="UpTruncated" xml:space="preserve"><value>kimliği winget tarafından kısaltıldı: doğrudan winget ile güncelle</value></data>
+  <data name="UpUnsafe" xml:space="preserve"><value>olağandışı kimlik: atlanacak</value></data>
+  <data name="UpExplicit" xml:space="preserve"><value>yalnız seçilince güncellenir</value></data>
+  <data name="UpNoWinget" xml:space="preserve"><value>Bu bilgisayarda winget yok; güncellemeler listelenemiyor. Microsoft Store'dan Uygulama Yükleyici'yi kur.</value></data>
+  <data name="UpScanFailed" xml:space="preserve"><value>Güncellemeler okunamadı: {0}</value></data>
+  <data name="UpProgress" xml:space="preserve"><value>{0} / {1} tamamlandı</value></data>
+  <data name="UpProgressNow" xml:space="preserve"><value>{0} / {1} tamamlandı - güncelleniyor: {2}</value></data>
+  <data name="UpDone" xml:space="preserve"><value>Bitti: {0} güncellendi, {1} zaten günceldi, {2} başarısız.</value></data>
+  <data name="UpCancelled" xml:space="preserve"><value>İptal edildi: {0} güncellendi, {1} zaten günceldi, {2} başarısız, {3} atlandı.</value></data>
+  <data name="UpSt_Pending" xml:space="preserve"><value>sırada</value></data>
+  <data name="UpSt_Running" xml:space="preserve"><value>güncelleniyor...</value></data>
+  <data name="UpSt_Installed" xml:space="preserve"><value>güncellendi</value></data>
+  <data name="UpSt_AlreadyInstalled" xml:space="preserve"><value>zaten güncel</value></data>
+  <data name="UpSt_Failed" xml:space="preserve"><value>başarısız</value></data>
+  <data name="UpSt_Cancelled" xml:space="preserve"><value>atlandı</value></data>
+  <data name="UpSt_Skipped" xml:space="preserve"><value></value></data>
+  <!-- Disk cleanup (Maintenance) -->
+  <data name="Task_cleantemp_Title" xml:space="preserve"><value>Geçici dosyaları temizle</value></data>
+  <data name="Task_cleantemp_Desc" xml:space="preserve"><value>Temp klasöründen ve Windows\Temp'ten bir günden eski dosyaları siler. Kullanımdaki dosyalar atlanır.</value></data>
+  <data name="Task_cleanupdates_Title" xml:space="preserve"><value>Windows Update indirmelerini temizle</value></data>
+  <data name="Task_cleanupdates_Desc" xml:space="preserve"><value>SoftwareDistribution\Download klasörünü boşaltır. Temizlik sırasında Windows Update duraklatılır, gerekenleri yeniden indirir.</value></data>
+  <data name="Task_cleanwinsxs_Title" xml:space="preserve"><value>Eski bileşen sürümlerini temizle (WinSxS)</value></data>
+  <data name="Task_cleanwinsxs_Desc" xml:space="preserve"><value>DISM /StartComponentCleanup, yerini yenisine bırakmış güncelleme dosyalarını siler. Sonrasında kurulu güncellemeler kaldırılamaz.</value></data>
+  <data name="Task_recyclebin_Title" xml:space="preserve"><value>Geri Dönüşüm Kutusu'nu boşalt</value></data>
+  <data name="Task_recyclebin_Desc" xml:space="preserve"><value>Tüm sürücülerdeki Geri Dönüşüm Kutusu içeriğini kalıcı olarak siler.</value></data>
+  <data name="Unavail_admin" xml:space="preserve"><value>Yönetici izni gerekir: nextwin'i yönetici olarak başlat.</value></data>
+  <data name="ClKind_UserTemp" xml:space="preserve"><value>Kendi geçici dosyaların</value></data>
+  <data name="ClKind_WindowsTemp" xml:space="preserve"><value>Windows geçici dosyaları</value></data>
+  <data name="ClKind_UpdateCache" xml:space="preserve"><value>Windows Update indirmeleri</value></data>
+  <data name="ClKind_ComponentStore" xml:space="preserve"><value>Bileşen deposu (WinSxS)</value></data>
+  <data name="ClKind_RecycleBin" xml:space="preserve"><value>Geri Dönüşüm Kutusu</value></data>
+  <data name="ClLogStart" xml:space="preserve"><value>Temizleniyor: {0}</value></data>
+  <data name="ClLogNeedsAdmin" xml:space="preserve"><value>{0}: yönetici izni gerekir, atlandı.</value></data>
+  <data name="ClLogFreed" xml:space="preserve"><value>{0}: {1} boşaltıldı.</value></data>
+  <data name="ClLogFreedSkipped" xml:space="preserve"><value>{0}: {1} boşaltıldı ({2} dosya silindi, kullanımdaki {3} dosya atlandı).</value></data>
+  <data name="ClLogFailed" xml:space="preserve"><value>{0}: başarısız: {1}</value></data>
+  <data name="ClUnsafePath" xml:space="preserve"><value>klasör geçici klasöre benzemiyor, hiçbir şey silinmedi</value></data>
+  <data name="ClLogTotal" xml:space="preserve"><value>Toplam boşaltılan: {0}</value></data>
+  <data name="ClEstimate" xml:space="preserve"><value>Yaklaşık {0} boşaltılabilir</value></data>
+</root>

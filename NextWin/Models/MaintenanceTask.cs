@@ -8,6 +8,16 @@ public enum OutputEncodingKind { Oem, Utf8, Unicode }
 
 public enum RunStatus { Pending, Running, Succeeded, Failed, Skipped, Cancelled }
 
+/// <summary>Result of an in-process step (<see cref="MaintenanceTask.Action"/>).</summary>
+public enum StepOutcome
+{
+    Succeeded,
+    Failed,
+    Skipped,
+    /// <summary>Stop the whole run (the user declined to continue).</summary>
+    StopRun
+}
+
 /// <param name="Arguments">May contain the {reportdir} placeholder, resolved at run time.</param>
 /// <param name="Condition">If it returns false the step is skipped.</param>
 /// <param name="OkExitCodes">Extra exit codes (besides 0) counted as success.</param>
@@ -52,13 +62,15 @@ public sealed class MaintenanceTask : ObservableObject
     {
         "restorepoint" => "", "winget" => "", "dism" => "", "sfc" => "",
         "chkdskscan" => "", "chkdskfix" => "", "report" => "", "wsl" => "",
-        "memoryusage" => "", "winsat" => "", _ => ""
+        "memoryusage" => "", "winsat" => "", "cleantemp" => "", "cleanupdates" => "", "cleanwinsxs" => "", "recyclebin" => "",
+        _ => ""
     };
     /// <summary>Rough typical duration, used only for the "about N min" estimate.</summary>
     public double EstimatedMinutes => Id switch
     {
         "restorepoint" => 1, "winget" => 6, "dism" => 15, "sfc" => 12, "chkdskscan" => 3,
-        "chkdskfix" => 0.5, "report" => 1, "wsl" => 0.2, "memoryusage" => 0.1, "winsat" => 3, _ => 1
+        "chkdskfix" => 0.5, "report" => 1, "wsl" => 0.2, "memoryusage" => 0.1, "winsat" => 3,
+        "cleantemp" => 1, "cleanupdates" => 1, "cleanwinsxs" => 10, "recyclebin" => 0.2, _ => 1
     };
     public string CategoryName => Loc.Instance["Cat_" + Category];
     public string TitleKey => $"Task_{Id}_Title";
@@ -73,6 +85,25 @@ public sealed class MaintenanceTask : ObservableObject
 
     public bool AskContinueOnFailure { get; init; }
     public bool IsReport { get; init; }
+    /// <summary>Changes the system (repairs, updates, deletes): a restore point is made before it.</summary>
+    public bool ChangesSystem { get; init; }
+    /// <summary>Needs administrator rights: shown with a badge (and unavailable when nextwin is not elevated).</summary>
+    public bool RequiresAdmin { get; init; }
+
+    private string _note = "";
+    /// <summary>Extra line under the description (e.g. how much disk cleanup can free); empty when there is none.</summary>
+    public string Note
+    {
+        get => _note;
+        set { if (Set(ref _note, value ?? "")) Raise(nameof(HasNote)); }
+    }
+    public bool HasNote => _note.Length > 0;
+
+    /// <summary>
+    /// Runs in-process instead of <see cref="Steps"/> (restore point, disk cleanup). Writes its own log lines to the sink.
+    /// Set by the view model, which owns the services it needs.
+    /// </summary>
+    public Func<NextWin.Services.OutputSink, CancellationToken, Task<StepOutcome>>? Action { get; set; }
 
     public string Title => Loc.Instance[TitleKey];
     public string Description => Loc.Instance[DescriptionKey];

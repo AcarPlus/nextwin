@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Restore points -->
+  <data name="RpToggle" xml:space="preserve"><value>Create a restore point before changes</value></data>
+  <data name="RpToggleHint" xml:space="preserve"><value>Once per session, before settings, maintenance or a profile change the system.</value></data>
+  <data name="RpCreating" xml:space="preserve"><value>Creating a restore point first...</value></data>
+  <data name="RpAbortedTweak" xml:space="preserve"><value>Not changed: no restore point and you chose not to continue.</value></data>
+  <data name="RpAskProtectionOff" xml:space="preserve"><value>A restore point cannot be created because System Protection is turned off.
+
+To turn it on: Start › "Create a restore point" › Configure.
+
+Continue without a restore point?</value></data>
+  <data name="RpAskRecent" xml:space="preserve"><value>Windows already created a restore point at {0} and makes at most one per 24 hours, so no new one will be created.
+
+Continue with the existing restore point?</value></data>
+  <data name="RpAskRecentUnknown" xml:space="preserve"><value>Windows did not create a new restore point (it makes at most one per 24 hours).
+
+Continue without a new restore point?</value></data>
+  <data name="RpAskFailed" xml:space="preserve"><value>The restore point could not be created: {0}
+
+Continue without a restore point?</value></data>
+  <data name="RpLogCreated" xml:space="preserve"><value>Restore point created.</value></data>
+  <data name="RpLogSession" xml:space="preserve"><value>A restore point was already taken care of in this session.</value></data>
+  <data name="RpLogDisabled" xml:space="preserve"><value>Automatic restore point is turned off (Settings).</value></data>
+  <data name="RpLogContinued" xml:space="preserve"><value>No new restore point; continuing as you confirmed.</value></data>
+  <data name="RpLogAborted" xml:space="preserve"><value>Stopped: no restore point and you chose not to continue.</value></data>
+  <data name="RpLogNothing" xml:space="preserve"><value>None of the selected tasks changes the system: no restore point needed.</value></data>
+  <data name="RpLogWorking" xml:space="preserve"><value>Creating restore point (this can take a minute)...</value></data>
+
+  <!-- Startup apps -->
+  <data name="StModeTweaks" xml:space="preserve"><value>Recommended</value></data>
+  <data name="StModeStartup" xml:space="preserve"><value>Startup apps</value></data>
+  <data name="StIntro" xml:space="preserve"><value>What starts with Windows. Switching off works like Task Manager: nothing is deleted and you can switch it back on any time.</value></data>
+  <data name="StRefresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="StLoading" xml:space="preserve"><value>Reading startup entries...</value></data>
+  <data name="StEmpty" xml:space="preserve"><value>Nothing starts with Windows.</value></data>
+  <data name="StCount" xml:space="preserve"><value>{0} items · {1} off</value></data>
+  <data name="StOn" xml:space="preserve"><value>on</value></data>
+  <data name="StOff" xml:space="preserve"><value>off</value></data>
+  <data name="StOffSince" xml:space="preserve"><value>off since {0}</value></data>
+  <data name="StTaskHint" xml:space="preserve"><value>Scheduled task: manage it in Task Scheduler.</value></data>
+  <data name="StAdminHint" xml:space="preserve"><value>For all users: needs administrator rights.</value></data>
+  <data name="StEnabledMsg" xml:space="preserve"><value>{0} will start with Windows again.</value></data>
+  <data name="StDisabledMsg" xml:space="preserve"><value>{0} will no longer start with Windows (you can switch it back on).</value></data>
+  <data name="StToggleFailed" xml:space="preserve"><value>Could not change it: {0}</value></data>
+  <data name="StLoadFailed" xml:space="preserve"><value>Could not read the startup entries: {0}</value></data>
+  <data name="StSrc_RunUser" xml:space="preserve"><value>this user</value></data>
+  <data name="StSrc_RunMachine" xml:space="preserve"><value>all users</value></data>
+  <data name="StSrc_RunMachine32" xml:space="preserve"><value>all users (32-bit)</value></data>
+  <data name="StSrc_FolderUser" xml:space="preserve"><value>Startup folder</value></data>
+  <data name="StSrc_FolderCommon" xml:space="preserve"><value>Startup folder (all users)</value></data>
+  <data name="StSrc_LogonTask" xml:space="preserve"><value>scheduled task</value></data>
+
+  <!-- Driver backup -->
+  <data name="DrMode" xml:space="preserve"><value>Drivers</value></data>
+  <data name="DrNeedsAdmin" xml:space="preserve"><value>Backing up and installing drivers needs administrator rights. Start nextwin as administrator.</value></data>
+  <data name="DrBackupTitle" xml:space="preserve"><value>Back up drivers</value></data>
+  <data name="DrBackupDesc" xml:space="preserve"><value>Before a reset: copies every driver that did not come with Windows (graphics, sound, network, printers...) into a folder. Put the folder on a USB stick or another drive.</value></data>
+  <data name="DrRestoreTitle" xml:space="preserve"><value>Install drivers from a backup</value></data>
+  <data name="DrRestoreDesc" xml:space="preserve"><value>After a reset: installs the drivers of a backup folder for the devices of this PC. Already installed newer drivers are kept.</value></data>
+  <data name="DrExportButton" xml:space="preserve"><value>Back up drivers</value></data>
+  <data name="DrRestoreButton" xml:space="preserve"><value>Install drivers</value></data>
+  <data name="DrTargetFolder" xml:space="preserve"><value>Backup folder</value></data>
+  <data name="DrSourceFolder" xml:space="preserve"><value>Folder to install from</value></data>
+  <data name="DrChange" xml:space="preserve"><value>Change…</value></data>
+  <data name="DrChoose" xml:space="preserve"><value>Choose folder…</value></data>
+  <data name="DrNoFolder" xml:space="preserve"><value>No folder chosen</value></data>
+  <data name="DrInfsFound" xml:space="preserve"><value>{0} driver packages found</value></data>
+  <data name="DrNoInfs" xml:space="preserve"><value>No drivers (.inf files) in this folder.</value></data>
+  <data name="DrBadFolder" xml:space="preserve"><value>Choose a full folder path (not a drive root, no special characters).</value></data>
+  <data name="DrConfirmNotEmpty" xml:space="preserve"><value>The folder is not empty:
+{0}
+
+Write the driver backup into it anyway? Existing files are kept.</value></data>
+  <data name="DrConfirmRestore" xml:space="preserve"><value>{0} driver packages from
+{1}
+will be installed on this PC.
+
+Continue?</value></data>
+  <data name="DrExporting" xml:space="preserve"><value>Backing up: {0} / {1}</value></data>
+  <data name="DrExportingNoCount" xml:space="preserve"><value>Backing up drivers...</value></data>
+  <data name="DrInstalling" xml:space="preserve"><value>Installing: {0} / {1}</value></data>
+  <data name="DrInstallingNoCount" xml:space="preserve"><value>Installing drivers...</value></data>
+  <data name="DrExportDone" xml:space="preserve"><value>Done: {0} drivers backed up to {1}</value></data>
+  <data name="DrExportNone" xml:space="preserve"><value>There are no third-party drivers to back up.</value></data>
+  <data name="DrRestoreDone" xml:space="preserve"><value>Done: {0} driver packages processed.</value></data>
+  <data name="DrRestoreReboot" xml:space="preserve"><value>Done: {0} driver packages processed. Restart the PC to finish.</value></data>
+  <data name="DrRestoreNothing" xml:space="preserve"><value>Nothing new to install: the drivers are already present or no matching device was found.</value></data>
+  <data name="DrFailed" xml:space="preserve"><value>pnputil reported an error (exit code {0}). See the output above.</value></data>
+  <data name="DrCancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="DrError" xml:space="preserve"><value>Could not run pnputil: {0}</value></data>
+
+  <!-- Profile -->
+  <data name="PrSaveButton" xml:space="preserve"><value>Save profile…</value></data>
+  <data name="PrSaveHint" xml:space="preserve"><value>One file with the ticked apps and the settings that are on now (Settings page). Nothing else: no account, no user name.</value></data>
+  <data name="PrSaved" xml:space="preserve"><value>Profile saved: {0} apps and {1} settings in {2}</value></data>
+  <data name="PrOpenFile" xml:space="preserve"><value>Open list or profile…</value></data>
+  <data name="PrLoadedTitle" xml:space="preserve"><value>Profile</value></data>
+  <data name="PrSummary" xml:space="preserve"><value>Saved {0} · {1} apps · {2} settings. Untick what you do not want, then apply.</value></data>
+  <data name="PrSecTweaks" xml:space="preserve"><value>Settings</value></data>
+  <data name="PrTweakCount" xml:space="preserve"><value>{0} / {1} selected</value></data>
+  <data name="PrKindTweak" xml:space="preserve"><value>setting</value></data>
+  <data name="PrTweakUnknown" xml:space="preserve"><value>Not available in this nextwin version: skipped.</value></data>
+  <data name="PrTweakAlreadyOn" xml:space="preserve"><value>Already on.</value></data>
+  <data name="PrTweakNeedsAdmin" xml:space="preserve"><value>Needs administrator rights: skipped.</value></data>
+  <data name="PrApplyButton" xml:space="preserve"><value>Apply profile</value></data>
+  <data name="PrConfirm" xml:space="preserve"><value>Apply the profile?
+
+• {1} settings will be changed (a restore point comes first)
+• {0} apps will be installed with winget
+
+Everything can be undone: settings on the Settings page, apps in Windows Settings.</value></data>
+  <data name="PrRestorePointNow" xml:space="preserve"><value>restore point</value></data>
+  <data name="PrTweaksDone" xml:space="preserve"><value>Settings: {0} applied, {1} failed.</value></data>
+  <data name="PrSt_Pending" xml:space="preserve"><value>waiting</value></data>
+  <data name="PrSt_Running" xml:space="preserve"><value>applying...</value></data>
+  <data name="PrSt_Installed" xml:space="preserve"><value>applied</value></data>
+  <data name="PrSt_AlreadyInstalled" xml:space="preserve"><value>already on</value></data>
+  <data name="PrSt_Failed" xml:space="preserve"><value>failed</value></data>
+  <data name="PrSt_Cancelled" xml:space="preserve"><value>skipped</value></data>
+  <data name="PrSt_Skipped" xml:space="preserve"><value></value></data>
+
+  <!-- Updates -->
+  <data name="UpMode" xml:space="preserve"><value>Updates</value></data>
+  <data name="UpRefresh" xml:space="preserve"><value>Check again</value></data>
+  <data name="UpScanning" xml:space="preserve"><value>Asking winget for updates...</value></data>
+  <data name="UpCount" xml:space="preserve"><value>{0} updates · {1} selected</value></data>
+  <data name="UpAllCurrent" xml:space="preserve"><value>Everything is up to date</value></data>
+  <data name="UpAllCurrentSub" xml:space="preserve"><value>winget found no newer version of your apps.</value></data>
+  <data name="UpAllButton" xml:space="preserve"><value>Update all</value></data>
+  <data name="UpSelectedButton" xml:space="preserve"><value>Update selected</value></data>
+  <data name="UpConfirm" xml:space="preserve"><value>{0} apps will be updated with winget. Running apps may be closed during their update.
+
+Continue?</value></data>
+  <data name="UpTruncated" xml:space="preserve"><value>id shortened by winget: update it in winget directly</value></data>
+  <data name="UpUnsafe" xml:space="preserve"><value>unusual id: skipped</value></data>
+  <data name="UpExplicit" xml:space="preserve"><value>only updated when chosen</value></data>
+  <data name="UpNoWinget" xml:space="preserve"><value>winget is not installed on this PC, so updates cannot be listed. Install App Installer from the Microsoft Store.</value></data>
+  <data name="UpScanFailed" xml:space="preserve"><value>Could not read the updates: {0}</value></data>
+  <data name="UpProgress" xml:space="preserve"><value>{0} / {1} done</value></data>
+  <data name="UpProgressNow" xml:space="preserve"><value>{0} / {1} done - updating: {2}</value></data>
+  <data name="UpDone" xml:space="preserve"><value>Done: {0} updated, {1} already current, {2} failed.</value></data>
+  <data name="UpCancelled" xml:space="preserve"><value>Cancelled: {0} updated, {1} already current, {2} failed, {3} skipped.</value></data>
+  <data name="UpSt_Pending" xml:space="preserve"><value>waiting</value></data>
+  <data name="UpSt_Running" xml:space="preserve"><value>updating...</value></data>
+  <data name="UpSt_Installed" xml:space="preserve"><value>updated</value></data>
+  <data name="UpSt_AlreadyInstalled" xml:space="preserve"><value>already current</value></data>
+  <data name="UpSt_Failed" xml:space="preserve"><value>failed</value></data>
+  <data name="UpSt_Cancelled" xml:space="preserve"><value>skipped</value></data>
+  <data name="UpSt_Skipped" xml:space="preserve"><value></value></data>
+  <!-- Disk cleanup (Maintenance) -->
+  <data name="Task_cleantemp_Title" xml:space="preserve"><value>Clean temporary files</value></data>
+  <data name="Task_cleantemp_Desc" xml:space="preserve"><value>Deletes files older than a day from your Temp folder and Windows\Temp. Files in use are skipped.</value></data>
+  <data name="Task_cleanupdates_Title" xml:space="preserve"><value>Clear Windows Update downloads</value></data>
+  <data name="Task_cleanupdates_Desc" xml:space="preserve"><value>Empties SoftwareDistribution\Download. Windows Update is paused while cleaning and downloads again what it still needs.</value></data>
+  <data name="Task_cleanwinsxs_Title" xml:space="preserve"><value>Clean up old component versions (WinSxS)</value></data>
+  <data name="Task_cleanwinsxs_Desc" xml:space="preserve"><value>DISM /StartComponentCleanup removes replaced update files. Afterwards installed updates can no longer be uninstalled.</value></data>
+  <data name="Task_recyclebin_Title" xml:space="preserve"><value>Empty the Recycle Bin</value></data>
+  <data name="Task_recyclebin_Desc" xml:space="preserve"><value>Permanently deletes everything in the Recycle Bin on all drives.</value></data>
+  <data name="Unavail_admin" xml:space="preserve"><value>Needs administrator rights: start nextwin as administrator.</value></data>
+  <data name="ClKind_UserTemp" xml:space="preserve"><value>Your temporary files</value></data>
+  <data name="ClKind_WindowsTemp" xml:space="preserve"><value>Windows temporary files</value></data>
+  <data name="ClKind_UpdateCache" xml:space="preserve"><value>Windows Update downloads</value></data>
+  <data name="ClKind_ComponentStore" xml:space="preserve"><value>Component store (WinSxS)</value></data>
+  <data name="ClKind_RecycleBin" xml:space="preserve"><value>Recycle Bin</value></data>
+  <data name="ClLogStart" xml:space="preserve"><value>Cleaning: {0}</value></data>
+  <data name="ClLogNeedsAdmin" xml:space="preserve"><value>{0}: needs administrator rights, skipped.</value></data>
+  <data name="ClLogFreed" xml:space="preserve"><value>{0}: {1} freed.</value></data>
+  <data name="ClLogFreedSkipped" xml:space="preserve"><value>{0}: {1} freed ({2} files deleted, {3} in use and skipped).</value></data>
+  <data name="ClLogFailed" xml:space="preserve"><value>{0}: failed: {1}</value></data>
+  <data name="ClUnsafePath" xml:space="preserve"><value>the folder does not look like a temporary folder, nothing was deleted</value></data>
+  <data name="ClLogTotal" xml:space="preserve"><value>Total freed: {0}</value></data>
+  <data name="ClEstimate" xml:space="preserve"><value>About {0} can be freed</value></data>
+</root>

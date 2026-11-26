@@ -91,6 +91,19 @@
                                     <TextBlock x:Name="TitleText" Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" />
                                     <TextBlock x:Name="Desc" Text="{Binding Description}" TextTrimming="CharacterEllipsis" FontSize="12" ToolTip="{Binding Description}"
                                                Foreground="{DynamicResource DimBrush}" Margin="0,2,0,0" />
+                                    <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontSize="12"
+                                               Foreground="{DynamicResource AccentBrush}" Margin="0,3,0,0"
+                                               Visibility="{Binding HasNote, Converter={StaticResource BoolVis}}" />
+                                    <Border Background="{DynamicResource WarnBgBrush}" CornerRadius="9" Padding="8,2" Margin="0,6,0,0"
+                                            HorizontalAlignment="Left"
+                                            Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolVis}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xEA18;" Style="{StaticResource Glyph}" FontSize="10"
+                                                       Foreground="{DynamicResource WarnBrush}" Margin="0,0,5,0" />
+                                            <TextBlock Text="{Binding [TwAdminBadge], Source={x:Static inf:Loc.Instance}}"
+                                                       FontSize="11" Foreground="{DynamicResource WarnBrush}" />
+                                        </StackPanel>
+                                    </Border>
                                     <TextBlock Text="{Binding UnavailableReason}" TextWrapping="Wrap" FontSize="12"
                                                Foreground="{DynamicResource WarnBrush}" Margin="0,5,0,0"
                                                Visibility="{Binding ShowUnavailable, Converter={StaticResource BoolVis}}" />

@@ -98,6 +98,45 @@
             </Border>
         </DataTemplate>
 
+        <!-- Startup entry: icon, name + command, source chip, state, switch. Rows fade in as they arrive. -->
+        <DataTemplate x:Key="StartupRow" DataType="{x:Type vm:StartupRowViewModel}">
+            <Border x:Name="Card" CornerRadius="12" Margin="0,3" Padding="14,10,14,10" Background="{DynamicResource TileBrush}"
+                    BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" inf:Fx.Enter="0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="34" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="Ico" Text="{Binding Glyph}" Style="{StaticResource Glyph}" FontSize="15" VerticalAlignment="Center"
+                               HorizontalAlignment="Left" Foreground="{DynamicResource AccentBrush}" />
+                    <StackPanel Grid.Column="1" x:Name="Body" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" MaxWidth="380" />
+                            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="9" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding SourceText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource DimBrush}" />
+                            </Border>
+                            <TextBlock Text="{Binding StateText}" FontSize="11.5" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource FaintBrush}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Command}" FontFamily="Cascadia Mono, Consolas" FontSize="11" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource DimBrush}" Margin="0,3,0,0" ToolTip="{Binding Command}" />
+                        <TextBlock Text="{Binding Hint}" FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource WarnBrush}" Margin="0,4,0,0"
+                                   Visibility="{Binding HasHint, Converter={StaticResource BoolVis}}" />
+                    </StackPanel>
+                    <CheckBox Grid.Column="2" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="12,0,0,0"
+                              IsChecked="{Binding Enabled}" IsEnabled="{Binding CanToggle}"
+                              AutomationProperties.Name="{Binding Name}" />
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Enabled}" Value="False">
+                    <Setter TargetName="Body" Property="Opacity" Value="0.6" />
+                    <Setter TargetName="Ico" Property="Foreground" Value="{DynamicResource FaintBrush}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
         <DataTemplate x:Key="TweakSectionTemplate" DataType="{x:Type vm:TweakSection}">
             <StackPanel Margin="0,0,0,14">
                 <TextBlock Text="{Binding Title, Converter={StaticResource Upper}}" Style="{StaticResource Eyebrow}"
@@ -113,15 +152,114 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <StackPanel Margin="26,20,26,10">
-                <TextBlock Text="{Binding [TwPageTitle], Source={x:Static inf:Loc.Instance}}" FontSize="20" FontWeight="SemiBold"
-                           FontFamily="{StaticResource DisplayFont}" />
-                <TextBlock Text="{Binding [TwPageSub], Source={x:Static inf:Loc.Instance}}" TextWrapping="Wrap" FontSize="12.5"
-                           Foreground="{DynamicResource DimBrush}" Margin="0,4,0,0" />
-            </StackPanel>
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0" Margin="22,4,16,16">
-                <ItemsControl ItemsSource="{Binding Sections}" ItemTemplate="{StaticResource TweakSectionTemplate}" />
-            </ScrollViewer>
+            <Grid Margin="26,20,26,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding [TwPageTitle], Source={x:Static inf:Loc.Instance}}" FontSize="20" FontWeight="SemiBold"
+                               FontFamily="{StaticResource DisplayFont}" />
+                    <TextBlock Text="{Binding [TwPageSub], Source={x:Static inf:Loc.Instance}}" TextWrapping="Wrap" FontSize="12.5"
+                               Foreground="{DynamicResource DimBrush}" Margin="0,4,12,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top"
+                            Visibility="{Binding HasStartup, Converter={StaticResource BoolVis}}">
+                    <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowTweaks}" Margin="0,0,8,0"
+                                  AutomationProperties.AutomationId="settingsModeTweaks">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,7,0" />
+                            <TextBlock Text="{Binding [StModeTweaks], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowStartup}"
+                                  AutomationProperties.AutomationId="settingsModeStartup">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,7,0" />
+                            <TextBlock Text="{Binding [StModeStartup], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1">
+                <!-- ===== Recommended settings ===== -->
+                <Grid x:Name="TweaksView" inf:Fx.Show="0" Visibility="{Binding ShowTweaks, Converter={StaticResource BoolVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <!-- Restore point switch: a soft accent callout above the list -->
+                    <Border Margin="26,0,28,8" CornerRadius="12" Padding="14,10" BorderThickness="1"
+                            Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}"
+                            Visibility="{Binding HasRestoreToggle, Converter={StaticResource BoolVis}}" inf:Fx.Enter="120">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="30" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="&#xE83D;" Style="{StaticResource Glyph}" FontSize="15" Foreground="{DynamicResource AccentBrush}"
+                                       VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding [RpToggle], Source={x:Static inf:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="{Binding [RpToggleHint], Source={x:Static inf:Loc.Instance}}" FontSize="11.5" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource DimBrush}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="2" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                      IsChecked="{Binding AutoRestorePoint}"
+                                      AutomationProperties.AutomationId="autoRestorePoint"
+                                      AutomationProperties.Name="{Binding [RpToggle], Source={x:Static inf:Loc.Instance}}" />
+                        </Grid>
+                    </Border>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0" Margin="22,4,16,16">
+                        <ItemsControl ItemsSource="{Binding Sections}" ItemTemplate="{StaticResource TweakSectionTemplate}" />
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- ===== Startup apps ===== -->
+                <Grid inf:Fx.Show="0" DataContext="{Binding Startup}"
+                      Visibility="{Binding DataContext.ShowStartup, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="26,0,28,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding [StIntro], Source={x:Static inf:Loc.Instance}}" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{DynamicResource DimBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding CountText}" FontSize="12" Foreground="{DynamicResource DimBrush}" VerticalAlignment="Center"
+                                       Margin="0,0,10,0" Visibility="{Binding HasItems, Converter={StaticResource BoolVis}}" />
+                            <Button Style="{StaticResource LinkButton}" Command="{Binding RefreshCommand}"
+                                    AutomationProperties.AutomationId="startupRefresh">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72C;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding [StRefresh], Source={x:Static inf:Loc.Instance}}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Grid.Row="1" Margin="22,0,16,0">
+                        <StackPanel VerticalAlignment="Top" Margin="4,8,10,0" Visibility="{Binding IsLoading, Converter={StaticResource BoolVis}}">
+                            <TextBlock Text="{Binding [StLoading], Source={x:Static inf:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource AccentBrush}" />
+                            <Border Style="{StaticResource ShimmerBar}" Height="4" Margin="0,8,0,0" />
+                        </StackPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource StartupRow}" />
+                                <TextBlock Text="{Binding [StEmpty], Source={x:Static inf:Loc.Instance}}" Foreground="{DynamicResource DimBrush}"
+                                           Margin="4,8" Visibility="{Binding ShowEmpty, Converter={StaticResource BoolVis}}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                    <TextBlock Grid.Row="2" Text="{Binding Message}" Margin="26,8,26,16" Style="{StaticResource MessageText}"
+                               Visibility="{Binding HasMessage, Converter={StaticResource BoolVis}}" />
+                </Grid>
+            </Grid>
         </Grid>
     </c:GlowCard>
 </UserControl>

@@ -41,6 +41,24 @@ public sealed class TaskRunner
             task.ExitCode = null;
             sink.Write("");
             sink.Write($"=== {loc[task.TitleKey]} ({DateTime.Now:HH:mm:ss}) ===");
+            if (task.Action != null)
+            {
+                StepOutcome outcome;
+                try { outcome = await task.Action(sink, ct); }
+                catch (OperationCanceledException) { outcome = StepOutcome.Failed; }
+                catch (Exception ex) { sink.Write("! " + ex.Message); outcome = StepOutcome.Failed; }
+                task.Status = ct.IsCancellationRequested ? RunStatus.Cancelled : outcome switch
+                {
+                    StepOutcome.Succeeded => RunStatus.Succeeded,
+                    StepOutcome.Skipped => RunStatus.Skipped,
+                    StepOutcome.StopRun => RunStatus.Cancelled,
+                    _ => RunStatus.Failed
+                };
+                if (outcome == StepOutcome.StopRun) stop = true;
+                else if (task.Status == RunStatus.Failed && task.AskContinueOnFailure && !await confirmContinue(task)) stop = true;
+                continue;
+            }
+
             if (task.IsReport) sink.BeginCapture();
 
             bool failed = false;

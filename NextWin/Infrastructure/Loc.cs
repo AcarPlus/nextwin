@@ -10,6 +10,8 @@ public sealed class Loc : INotifyPropertyChanged
     public static Loc Instance { get; } = new();
 
     private readonly ResourceManager _rm = new("NextWin.Resources.Strings", typeof(Loc).Assembly);
+    /// <summary>Texts of the later feature pages (startup apps, drivers, profile, updates, cleanup, restore points).</summary>
+    private readonly ResourceManager _features = new("NextWin.Resources.Features", typeof(Loc).Assembly);
     private CultureInfo _culture = CultureInfo.GetCultureInfo("en");
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -17,7 +19,7 @@ public sealed class Loc : INotifyPropertyChanged
 
     public string CurrentCode => _culture.TwoLetterISOLanguageName;
 
-    public string this[string key] => _rm.GetString(key, _culture) ?? key;
+    public string this[string key] => _rm.GetString(key, _culture) ?? _features.GetString(key, _culture) ?? key;
 
     public string Format(string key, params object[] args) => string.Format(_culture, this[key], args);
 

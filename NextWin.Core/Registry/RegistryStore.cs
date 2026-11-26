@@ -54,6 +54,8 @@ public interface IRegistryStore
     bool KeyExists(RegHive hive, string path);
     RegValue? Get(RegHive hive, string path, string name);
     IReadOnlyList<string> SubKeyNames(RegHive hive, string path);
+    /// <summary>Names of the values in a key (empty when the key does not exist).</summary>
+    IReadOnlyList<string> ValueNames(RegHive hive, string path);
     /// <summary>Writes a value, creating missing keys.</summary>
     void Set(RegHive hive, string path, string name, RegValue value);
     void DeleteValue(RegHive hive, string path, string name);
@@ -98,6 +100,13 @@ public sealed class WindowsRegistryStore : IRegistryStore
         using var b = Base(hive);
         using var k = b.OpenSubKey(path);
         return k?.GetSubKeyNames() ?? Array.Empty<string>();
+    }
+
+    public IReadOnlyList<string> ValueNames(RegHive hive, string path)
+    {
+        using var b = Base(hive);
+        using var k = b.OpenSubKey(path);
+        return k?.GetValueNames() ?? Array.Empty<string>();
     }
 
     public void Set(RegHive hive, string path, string name, RegValue value)
@@ -164,6 +173,9 @@ public sealed class MemoryRegistryStore : IRegistryStore
             .Select(k => k[prefix.Length..].Split('\\')[0])
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
+
+    public IReadOnlyList<string> ValueNames(RegHive hive, string path) =>
+        _keys.TryGetValue(K(hive, path), out var vals) ? vals.Keys.ToList() : new List<string>();
 
     public void Set(RegHive hive, string path, string name, RegValue value)
     {
