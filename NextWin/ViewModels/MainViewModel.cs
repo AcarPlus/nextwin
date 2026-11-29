@@ -121,6 +121,10 @@ public sealed class MainViewModel : ObservableObject
             () => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a));
         Apps.SetupTempDir = Path.Combine(AppPaths.Root, "tmp", "setups");
+        Apps.Setups.WingetApps = Apps.WingetAppsAsync;
+        Apps.Setups.Runner = new ProcessRunner();
+        Apps.Setups.WingetAvailable = SystemProbe.WingetExists;
+        Apps.Setups.ProfileJson = Apps.ProfileJson;
         Apps.Bloat = new BloatViewModel(new BloatRemover(new ProcessRunner()), IsElevated, Dialogs,
             () => RestorePoints.EnsureProceedAsync("nextwin: Uygulama kaldirma"),
             url => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }),

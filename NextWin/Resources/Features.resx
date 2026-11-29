@@ -365,4 +365,9 @@ A restore point is made first. You can install them again from the Microsoft Sto
   <data name="SuRun" xml:space="preserve"><value>Install</value></data>
   <data name="SuStarted" xml:space="preserve"><value>{0}: setup started; finish it in its own window.</value></data>
   <data name="SuRunFailed" xml:space="preserve"><value>Could not start the setup: {0}</value></data>
+  <data name="SuIncludeWinget" xml:space="preserve"><value>Also download the setup files of winget apps ({0})</value></data>
+  <data name="SuIncludeWingetTip" xml:space="preserve"><value>winget downloads each ticked winget app's installer into the folder, so the new PC can install them without internet. Microsoft Store apps cannot be downloaded this way.</value></data>
+  <data name="SuIncludeProfile" xml:space="preserve"><value>Add the profile file (apps + settings)</value></data>
+  <data name="SuIncludeProfileTip" xml:space="preserve"><value>Adds nextwin-profil.json: the app list and the Settings that are on now, to open in “Restore from a list”.</value></data>
+  <data name="SuRunOffline" xml:space="preserve"><value>Install from file</value></data>
 </root>

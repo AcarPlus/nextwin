@@ -210,6 +210,9 @@ public class XamlSmokeTests
             grouped.Setups = new SetupsViewModel(grouped.ManualAppsAsync,
                 new SetupFinder(new RealFileSystem(), new StaticDetails()), () => new[] { new SetupRoot(dl, SetupOrigin.Downloads) },
                 new[] { mine }, _ => { }, new DriversViewModelTests.FakeDialogs(), _ => null, grouped.AppListJson, () => sdir.File("Docs"));
+            grouped.Setups.WingetApps = grouped.WingetAppsAsync;
+            grouped.Setups.Runner = new FakeProcessRunner((_, _, _) => 1);
+            grouped.Setups.ProfileJson = grouped.ProfileJson;
             grouped.Setups.ScanAsync().GetAwaiter().GetResult();
             grouped.ShowSetups = true;
             Shows(gp, "idman642build25.exe");

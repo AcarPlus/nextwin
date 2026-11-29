@@ -56,7 +56,8 @@ public sealed class SetupFinder
     public SetupFinder(IFileSystem fs, IFileDetails details) { _fs = fs; _details = details; }
 
     public static bool IsSetupFile(string path) =>
-        path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase);
+        path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) ||
+        path.EndsWith(".msix", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".msixbundle", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The default places: Downloads and the Package Cache.</summary>
     public static List<SetupRoot> DefaultRoots()
@@ -233,6 +234,9 @@ public sealed class SetupManifest
 }
 
 public sealed record SetupPick(AppEntry App, string SourcePath, long Size);
+
+/// <summary>Optional extras for a collection: winget apps whose installers winget downloads, and a profile file.</summary>
+public sealed record CollectExtras(IReadOnlyList<AppEntry> WingetApps, IProcessRunner? Runner, string? ProfileJson);
 public sealed record CollectResult(string Output, int Copied, int Failed, long Bytes, bool Zipped);
 
 /// <summary>Copies the chosen installers into one dated folder with a manifest (and the app list), optionally zips it.</summary>
@@ -242,10 +246,22 @@ public static class SetupCollector
 
     public static string FolderName(DateTime local) => $"nextwin-kurulumlar-{local:yyyy-MM-dd}";
 
+    public const string ProfileName = "nextwin-profil.json";
+
+    /// <summary>"winget download" arguments for one package (exact id, winget source, no prompts).</summary>
+    public static string WingetDownloadArgs(string id, string dir) =>
+        $"download --id \"{id}\" --exact --source winget --download-directory \"{dir.TrimEnd('\\')}\" " +
+        "--accept-source-agreements --accept-package-agreements --disable-interactivity";
+
     public static async Task<CollectResult> CollectAsync(IReadOnlyList<SetupPick> picks, string folder, bool zip, string? appListJson,
-        Action<int, int, string> progress, Action<string> log, CancellationToken ct)
+        Action<int, int, string> progress, Action<string> log, CancellationToken ct, CollectExtras? extras = null)
     {
         Directory.CreateDirectory(folder);
+        var wingetApps = extras?.Runner == null ? new List<AppEntry>()
+            : extras.WingetApps.Where(a => a.Source == AppSource.Winget && a.PackageId != null && AppRules.IsSafePackageId(a.PackageId)).ToList();
+        int grand = picks.Count + wingetApps.Count;
+        var outerProgress = progress;
+        progress = (d, _, n) => outerProgress(d, grand, n);
         var manifest = new SetupManifest();
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var f in Directory.EnumerateFiles(folder)) used.Add(Path.GetFileName(f));
@@ -277,9 +293,39 @@ public static class SetupCollector
                 log("✗ " + p.App.Name + ": " + ex.Message);
             }
         }
-        progress(picks.Count, picks.Count, "");
+        // winget apps: let winget download the installer into a scratch folder, keep the installer only.
+        for (int i = 0; i < wingetApps.Count; i++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var app = wingetApps[i];
+            progress(picks.Count + i, grand, app.Name);
+            var tmp = Path.Combine(folder, ".winget-" + i);
+            try
+            {
+                if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
+                int code = await extras!.Runner!.RunAsync("winget", WingetDownloadArgs(app.PackageId!, tmp), _ => { }, ct);
+                var file = Directory.Exists(tmp)
+                    ? Directory.EnumerateFiles(tmp, "*", SearchOption.AllDirectories).Where(SetupFinder.IsSetupFile)
+                        .OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault()
+                    : null;
+                if (file == null) { failed++; log($"✗ {app.Name}: winget {code}"); continue; }
+                var name = UniqueName(Path.GetFileName(file), used);
+                File.Move(file, Path.Combine(folder, name));
+                var size = new FileInfo(Path.Combine(folder, name)).Length;
+                manifest.Items.Add(new SetupManifestItem { Name = app.Name, Publisher = app.Publisher, Version = app.Version, File = name, Size = size });
+                copied++;
+                bytes += size;
+                log("✓ " + app.Name + " (winget) → " + name);
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex) { failed++; log("✗ " + app.Name + ": " + ex.Message); }
+            finally { try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { } }
+        }
+
+        progress(grand, grand, "");
         await File.WriteAllTextAsync(Path.Combine(folder, SetupManifest.FileName), manifest.ToJson(), ct);
         if (appListJson != null) await File.WriteAllTextAsync(Path.Combine(folder, AppListName), appListJson, ct);
+        if (extras?.ProfileJson != null) await File.WriteAllTextAsync(Path.Combine(folder, ProfileName), extras.ProfileJson, ct);
 
         if (!zip) return new CollectResult(folder, copied, failed, bytes, false);
         var zipPath = folder.TrimEnd('\\') + ".zip";

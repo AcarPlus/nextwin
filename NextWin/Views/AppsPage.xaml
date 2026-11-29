@@ -82,6 +82,13 @@
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="{Binding StatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
                                    Visibility="{Binding HasStatus, Converter={StaticResource BoolVis}}" />
+                        <Button Style="{StaticResource LinkButton}" Command="{Binding RunSetupCommand}" Margin="10,0,0,0" Padding="10,3"
+                                ToolTip="{Binding SetupText}" Visibility="{Binding HasSetup, Converter={StaticResource BoolVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE896;" Style="{StaticResource Glyph}" FontSize="10" Margin="0,0,5,0" Foreground="{DynamicResource AccentBrush}" />
+                                <TextBlock Text="{Binding [SuRunOffline], Source={x:Static inf:Loc.Instance}}" FontSize="11.5" />
+                            </StackPanel>
+                        </Button>
                         <Border Style="{StaticResource Chip}">
                             <TextBlock Text="{Binding KindText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource DimBrush}" />
                         </Border>
@@ -647,7 +654,23 @@
                     </Grid>
                     <!-- target, progress, collect -->
                     <StackPanel Grid.Row="3" Margin="4,12,6,0">
-                        <Grid Margin="0,0,0,8" Visibility="{Binding HasItems, Converter={StaticResource BoolVis}}">
+                        <WrapPanel Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,24,4" Visibility="{Binding CanIncludeWinget, Converter={StaticResource BoolVis}}">
+                                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IncludeWinget}" IsEnabled="{Binding IsIdle}"
+                                          VerticalAlignment="Center" Margin="0,0,10,0" AutomationProperties.AutomationId="setupsIncludeWinget"
+                                          AutomationProperties.Name="{Binding IncludeWingetText}" />
+                                <TextBlock Text="{Binding IncludeWingetText}" FontSize="12" VerticalAlignment="Center"
+                                           ToolTip="{Binding [SuIncludeWingetTip], Source={x:Static inf:Loc.Instance}}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4" Visibility="{Binding CanIncludeProfile, Converter={StaticResource BoolVis}}">
+                                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IncludeProfile}" IsEnabled="{Binding IsIdle}"
+                                          VerticalAlignment="Center" Margin="0,0,10,0" AutomationProperties.AutomationId="setupsIncludeProfile"
+                                          AutomationProperties.Name="{Binding [SuIncludeProfile], Source={x:Static inf:Loc.Instance}}" />
+                                <TextBlock Text="{Binding [SuIncludeProfile], Source={x:Static inf:Loc.Instance}}" FontSize="12" VerticalAlignment="Center"
+                                           ToolTip="{Binding [SuIncludeProfileTip], Source={x:Static inf:Loc.Instance}}" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />

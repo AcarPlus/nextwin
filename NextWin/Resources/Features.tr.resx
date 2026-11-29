@@ -365,4 +365,9 @@ Devam edilsin mi?</value></data>
   <data name="SuRun" xml:space="preserve"><value>Kur</value></data>
   <data name="SuStarted" xml:space="preserve"><value>{0}: kurulum başladı; kendi penceresinde tamamla.</value></data>
   <data name="SuRunFailed" xml:space="preserve"><value>Kurulum başlatılamadı: {0}</value></data>
+  <data name="SuIncludeWinget" xml:space="preserve"><value>winget uygulamalarının kurulum dosyalarını da indir ({0})</value></data>
+  <data name="SuIncludeWingetTip" xml:space="preserve"><value>winget, seçili her winget uygulamasının kurulum dosyasını klasöre indirir; yeni bilgisayar internetsiz kurabilir. Microsoft Store uygulamaları bu yolla indirilemez.</value></data>
+  <data name="SuIncludeProfile" xml:space="preserve"><value>Profil dosyasını ekle (uygulamalar + ayarlar)</value></data>
+  <data name="SuIncludeProfileTip" xml:space="preserve"><value>nextwin-profil.json ekler: uygulama listesi ve şu an açık ayarlar; “Kayıttan geri kur”da açılır.</value></data>
+  <data name="SuRunOffline" xml:space="preserve"><value>Dosyadan kur</value></data>
 </root>

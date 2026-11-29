@@ -179,6 +179,20 @@ public sealed class AppsViewModel : ObservableObject
         return SaveItems.Where(r => !r.OneClick).Select(r => r.Entry).ToList();
     }
 
+    /// <summary>The ticked winget apps (their installers can be downloaded with "winget download").</summary>
+    public async Task<IReadOnlyList<AppEntry>> WingetAppsAsync()
+    {
+        await EnsureScannedAsync();
+        return SaveItems.Where(r => r.Selected && r.OneClick && r.Entry.Source == AppSource.Winget).Select(r => r.Entry).ToList();
+    }
+
+    /// <summary>A profile file (ticked apps + settings that are on), or null when there is nothing to put in it.</summary>
+    public string? ProfileJson()
+    {
+        var ids = ProfileTweaks?.AppliedIds() ?? Array.Empty<string>();
+        return NextWin.Core.Profile.ProfileFile.ToJson(NextWin.Core.Profile.ProfileFile.Create(SaveItems.Select(i => i.Entry), ids, _windowsInfo()));
+    }
+
     /// <summary>The ticked apps as an app list file (stored next to collected installers).</summary>
     public string AppListJson() => SnapshotBuilder.Create(SaveItems.Select(i => i.Entry), _windowsInfo()).ToJson();
 

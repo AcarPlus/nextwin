@@ -164,6 +164,68 @@ public class SetupsTests
     }
 
     [Fact]
+    public async Task Winget_installers_and_profile_go_into_the_folder_too()
+    {
+        using var t = new TempDir();
+        var calls = new List<string>();
+        var runner = new FakeProcessRunner((file, args, _) =>
+        {
+            calls.Add(file + " " + args);
+            var dir = args.Split("--download-directory \"")[1].Split('"')[0];
+            if (args.Contains("Bad.App")) return 1;
+            MakeFile(dir, "Discord_1.0.9_Machine_X64_exe_en-US.exe", 3000);
+            File.WriteAllText(Path.Combine(dir, "Discord_1.0.9.yaml"), "manifest");
+            return 0;
+        });
+        var winget = new List<AppEntry>
+        {
+            new() { Name = "Discord", Source = AppSource.Winget, PackageId = "Discord.Discord" },
+            new() { Name = "Bad", Source = AppSource.Winget, PackageId = "Bad.App" },
+            new() { Name = "Evil", Source = AppSource.Winget, PackageId = "x\" & calc" },
+            new() { Name = "WhatsApp", Source = AppSource.Store, PackageId = "9NKSQGP7F2NH" },
+        };
+        var folder = t.File("out");
+        var r = await SetupCollector.CollectAsync(Array.Empty<SetupPick>(), folder, false, null, (_, _, _) => { }, _ => { },
+            CancellationToken.None, new CollectExtras(winget, runner, "{\"Format\":\"nextwin-profile\"}"));
+
+        Assert.Equal(2, calls.Count); // the unsafe id and the Store app never reach winget
+        Assert.Contains("--id \"Discord.Discord\" --exact --source winget", calls[0]);
+        Assert.Equal(1, r.Copied);
+        Assert.Equal(1, r.Failed);
+        Assert.True(File.Exists(Path.Combine(folder, "Discord_1.0.9_Machine_X64_exe_en-US.exe")));
+        Assert.False(Directory.EnumerateDirectories(folder).Any()); // scratch folders removed
+        Assert.True(File.Exists(Path.Combine(folder, SetupCollector.ProfileName)));
+        var lib = SetupLibrary.TryOpen(folder)!;
+        Assert.NotNull(lib.Find(winget[0]));
+    }
+
+    [Fact]
+    public async Task Tab_can_collect_only_winget_installers_and_the_profile()
+    {
+        using var r = new Rig();
+        await r.Vm.ScanAsync();
+        foreach (var i in r.Vm.Items) i.Selected = false;
+        Assert.False(r.Vm.CollectCommand.CanExecute(null));
+        var runner = new FakeProcessRunner((_, args, _) =>
+        {
+            MakeFile(args.Split("--download-directory \"")[1].Split('"')[0], "app.msi");
+            return 0;
+        });
+        r.Vm.WingetApps = () => Task.FromResult<IReadOnlyList<AppEntry>>(new[] { new AppEntry { Name = "Git", Source = AppSource.Winget, PackageId = "Git.Git" } });
+        r.Vm.Runner = runner;
+        r.Vm.ProfileJson = () => "{}";
+        Assert.True(r.Vm.CanIncludeWinget && r.Vm.CanIncludeProfile);
+        r.Vm.IncludeWinget = true;
+        r.Vm.IncludeProfile = true;
+        await r.Vm.CollectAsync();
+        Assert.False(r.Vm.MessageIsError, r.Vm.Message);
+        Assert.Contains("1", r.Vm.IncludeWingetText);
+        Assert.True(File.Exists(Path.Combine(r.Vm.TargetFolder, "app.msi")));
+        Assert.True(File.Exists(Path.Combine(r.Vm.TargetFolder, SetupCollector.ProfileName)));
+        Assert.Single(runner.Calls);
+    }
+
+    [Fact]
     public void Manifest_never_carries_a_path()
     {
         var m = SetupManifest.Parse("""
