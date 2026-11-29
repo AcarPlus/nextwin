@@ -316,4 +316,53 @@ A restore point is made first. You can install them again from the Microsoft Sto
   <data name="Bl_onenote_D" xml:space="preserve"><value>Old OneNote; notes stay in OneDrive.</value></data>
   <data name="Bl_spotify" xml:space="preserve"><value>Spotify</value></data>
   <data name="Bl_spotify_D" xml:space="preserve"><value>Music app (often installed as an ad).</value></data>
+  <data name="AppsGroupWinget" xml:space="preserve"><value>winget</value></data>
+  <data name="AppsGroupStore" xml:space="preserve"><value>Microsoft Store</value></data>
+  <data name="AppsGroupManual" xml:space="preserve"><value>Installed by hand</value></data>
+  <data name="AppsGroupCount" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="AppsChipAll" xml:space="preserve"><value>All · {0}</value></data>
+  <data name="AppsChipWinget" xml:space="preserve"><value>winget · {0}</value></data>
+  <data name="AppsChipStore" xml:space="preserve"><value>Store · {0}</value></data>
+  <data name="AppsChipManual" xml:space="preserve"><value>By hand · {0}</value></data>
+  <data name="AppsSearchHint" xml:space="preserve"><value>Search apps</value></data>
+  <data name="AppsSearchClear" xml:space="preserve"><value>Clear search</value></data>
+  <data name="AppsNoMatches" xml:space="preserve"><value>No app matches the search.</value></data>
+  <data name="SuMode" xml:space="preserve"><value>Setup files</value></data>
+  <data name="SuScanning" xml:space="preserve"><value>Looking for setup files…</value></data>
+  <data name="SuCount" xml:space="preserve"><value>{0} ticked · {1}</value></data>
+  <data name="SuChipFound" xml:space="preserve"><value>Found · {0}</value></data>
+  <data name="SuChipMissing" xml:space="preserve"><value>Not found · {0}</value></data>
+  <data name="SuWhere" xml:space="preserve"><value>Searched: Downloads, Package Cache, install sources</value></data>
+  <data name="SuAddFolder" xml:space="preserve"><value>Add folder</value></data>
+  <data name="SuRemoveFolder" xml:space="preserve"><value>Remove folder</value></data>
+  <data name="SuNotFound" xml:space="preserve"><value>No setup file found: pick it by hand</value></data>
+  <data name="SuPick" xml:space="preserve"><value>Pick by hand</value></data>
+  <data name="SuChange" xml:space="preserve"><value>Change</value></data>
+  <data name="SuClear" xml:space="preserve"><value>Remove this file</value></data>
+  <data name="SuOrigin_Downloads" xml:space="preserve"><value>Downloads</value></data>
+  <data name="SuOrigin_PackageCache" xml:space="preserve"><value>Package Cache</value></data>
+  <data name="SuOrigin_Registry" xml:space="preserve"><value>install source</value></data>
+  <data name="SuOrigin_UserFolder" xml:space="preserve"><value>your folder</value></data>
+  <data name="SuOrigin_Picked" xml:space="preserve"><value>picked by hand</value></data>
+  <data name="SuEmpty" xml:space="preserve"><value>No app installed by hand</value></data>
+  <data name="SuEmptySub" xml:space="preserve"><value>Every app on the list can be installed again with winget or the Store.</value></data>
+  <data name="SuTarget" xml:space="preserve"><value>Copy to</value></data>
+  <data name="SuZip" xml:space="preserve"><value>Single zip</value></data>
+  <data name="SuZipTip" xml:space="preserve"><value>Puts everything in one .zip file. Setup files barely shrink; it only makes one file to carry.</value></data>
+  <data name="SuCollect" xml:space="preserve"><value>Collect setup files</value></data>
+  <data name="SuFootnote" xml:space="preserve"><value>The app list is saved next to the files. On the new PC open it in “Restore from a list”: apps with a saved file get an Install button.</value></data>
+  <data name="SuCopying" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="SuCopyingNow" xml:space="preserve"><value>{0} / {1} · copying {2}</value></data>
+  <data name="SuDone" xml:space="preserve"><value>Done: {0} setup files ({1}) in {2}</value></data>
+  <data name="SuDoneZip" xml:space="preserve"><value>Done: {0} setup files in one zip ({1}): {2}</value></data>
+  <data name="SuCancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="SuFailed" xml:space="preserve"><value>Could not copy: {0}</value></data>
+  <data name="SuScanFailed" xml:space="preserve"><value>Could not search: {0}</value></data>
+  <data name="SuTargetInside" xml:space="preserve"><value>Choose a folder that is not inside one of the searched folders.</value></data>
+  <data name="SuPickLibrary" xml:space="preserve"><value>Setup files…</value></data>
+  <data name="SuLibrary" xml:space="preserve"><value>{0} setup files ready ({1})</value></data>
+  <data name="SuLibraryInvalid" xml:space="preserve"><value>That is not a setup folder or zip made by nextwin.</value></data>
+  <data name="SuRun" xml:space="preserve"><value>Install</value></data>
+  <data name="SuStarted" xml:space="preserve"><value>{0}: setup started; finish it in its own window.</value></data>
+  <data name="SuRunFailed" xml:space="preserve"><value>Could not start the setup: {0}</value></data>
 </root>

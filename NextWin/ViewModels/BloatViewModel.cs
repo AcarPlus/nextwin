@@ -35,6 +35,10 @@ public sealed class BloatRowViewModel : ObservableObject
 
     public bool Selected { get => _selected; set => Set(ref _selected, value); }
 
+    private bool _isVisible = true;
+    /// <summary>False while the search hides this row.</summary>
+    public bool IsVisible { get => _isVisible; internal set => Set(ref _isVisible, value); }
+
     public BloatStatus Status
     {
         get => _status;
@@ -88,8 +92,9 @@ public sealed class BloatViewModel : ObservableObject
         _post = post ?? (a => a());
 
         RefreshCommand = new RelayCommand(async _ => await ScanAsync(), _ => !IsBusy);
-        SelectSafeCommand = new RelayCommand(_ => { foreach (var i in SafeItems) if (!i.IsRemoved) i.Selected = true; }, _ => !IsBusy && SafeItems.Count > 0);
-        SelectNoneCommand = new RelayCommand(_ => { foreach (var i in AllItems) i.Selected = false; }, _ => !IsBusy);
+        SelectSafeCommand = new RelayCommand(_ => { foreach (var i in SafeItems) if (!i.IsRemoved && i.IsVisible) i.Selected = true; }, _ => !IsBusy && SafeItems.Count > 0);
+        SelectNoneCommand = new RelayCommand(_ => { foreach (var i in AllItems.Where(i => i.IsVisible)) i.Selected = false; }, _ => !IsBusy);
+        ClearSearchCommand = new RelayCommand(_ => SearchText = "");
         RemoveCommand = new RelayCommand(async _ => await RemoveSelectedAsync(), _ => !IsBusy && IsElevated && SelectedCount > 0);
         CancelCommand = new RelayCommand(_ => _cts?.Cancel(), _ => IsBusy);
 
@@ -106,9 +111,29 @@ public sealed class BloatViewModel : ObservableObject
     public ObservableCollection<BloatRowViewModel> SafeItems { get; } = new();
     public ObservableCollection<BloatRowViewModel> CarefulItems { get; } = new();
     public IEnumerable<BloatRowViewModel> AllItems => SafeItems.Concat(CarefulItems);
-    public bool HasSafe => SafeItems.Count > 0;
-    public bool HasCareful => CarefulItems.Count > 0;
-    public bool HasItems => HasSafe || HasCareful;
+    public bool HasSafe => SafeItems.Any(i => i.IsVisible);
+    public bool HasCareful => CarefulItems.Any(i => i.IsVisible);
+    public bool HasItems => SafeItems.Count + CarefulItems.Count > 0;
+    public bool ShowNoMatches => HasItems && !HasSafe && !HasCareful;
+
+    private string _search = "";
+    public ICommand ClearSearchCommand { get; }
+    public string SearchText
+    {
+        get => _search;
+        set
+        {
+            if (!Set(ref _search, value ?? "")) return;
+            Raise(nameof(HasSearch));
+            ApplySearch();
+            RaiseCounts();
+        }
+    }
+    public bool HasSearch => _search.Length > 0;
+    private void ApplySearch()
+    {
+        foreach (var i in AllItems) i.IsVisible = AppSearch.Matches(_search, i.Name, i.Description, i.PackageName);
+    }
     /// <summary>Scanned and nothing from the list is on this PC.</summary>
     public bool ShowEmpty => _scanned && !IsBusy && !HasItems;
     public int SelectedCount => AllItems.Count(i => i.Selected && !i.IsRemoved);
@@ -171,6 +196,7 @@ public sealed class BloatViewModel : ObservableObject
                 (row.IsSafe ? SafeItems : CarefulItems).Add(row);
             }
             _scanned = true;
+            ApplySearch();
             Done = 0; Total = 0;
         }
         catch (OperationCanceledException) { }
@@ -194,7 +220,7 @@ public sealed class BloatViewModel : ObservableObject
 
     private void RaiseCounts()
     {
-        foreach (var n in new[] { nameof(HasSafe), nameof(HasCareful), nameof(HasItems), nameof(ShowEmpty), nameof(SelectedCount),
+        foreach (var n in new[] { nameof(HasSafe), nameof(HasCareful), nameof(HasItems), nameof(ShowEmpty), nameof(SelectedCount), nameof(ShowNoMatches),
                      nameof(CountText), nameof(RemoveButtonText) })
             Raise(n);
         CommandManager.InvalidateRequerySuggested();

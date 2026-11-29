@@ -316,4 +316,53 @@ Devam edilsin mi?</value></data>
   <data name="Bl_onenote_D" xml:space="preserve"><value>Eski OneNote; notlar OneDrive'da kalır.</value></data>
   <data name="Bl_spotify" xml:space="preserve"><value>Spotify</value></data>
   <data name="Bl_spotify_D" xml:space="preserve"><value>Müzik uygulaması (çoğu zaman reklam olarak kurulur).</value></data>
+  <data name="AppsGroupWinget" xml:space="preserve"><value>winget</value></data>
+  <data name="AppsGroupStore" xml:space="preserve"><value>Microsoft Store</value></data>
+  <data name="AppsGroupManual" xml:space="preserve"><value>Elle kurulanlar</value></data>
+  <data name="AppsGroupCount" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="AppsChipAll" xml:space="preserve"><value>Tümü · {0}</value></data>
+  <data name="AppsChipWinget" xml:space="preserve"><value>winget · {0}</value></data>
+  <data name="AppsChipStore" xml:space="preserve"><value>Store · {0}</value></data>
+  <data name="AppsChipManual" xml:space="preserve"><value>Elle · {0}</value></data>
+  <data name="AppsSearchHint" xml:space="preserve"><value>Uygulama ara</value></data>
+  <data name="AppsSearchClear" xml:space="preserve"><value>Aramayı temizle</value></data>
+  <data name="AppsNoMatches" xml:space="preserve"><value>Aramaya uyan uygulama yok.</value></data>
+  <data name="SuMode" xml:space="preserve"><value>Kurulum dosyaları</value></data>
+  <data name="SuScanning" xml:space="preserve"><value>Kurulum dosyaları aranıyor…</value></data>
+  <data name="SuCount" xml:space="preserve"><value>{0} seçili · {1}</value></data>
+  <data name="SuChipFound" xml:space="preserve"><value>Bulunan · {0}</value></data>
+  <data name="SuChipMissing" xml:space="preserve"><value>Bulunamayan · {0}</value></data>
+  <data name="SuWhere" xml:space="preserve"><value>Aranan yerler: İndirilenler, Package Cache, kurulum kaynakları</value></data>
+  <data name="SuAddFolder" xml:space="preserve"><value>Klasör ekle</value></data>
+  <data name="SuRemoveFolder" xml:space="preserve"><value>Klasörü çıkar</value></data>
+  <data name="SuNotFound" xml:space="preserve"><value>Kurulum dosyası bulunamadı: elle seçebilirsin</value></data>
+  <data name="SuPick" xml:space="preserve"><value>Elle seç</value></data>
+  <data name="SuChange" xml:space="preserve"><value>Değiştir</value></data>
+  <data name="SuClear" xml:space="preserve"><value>Bu dosyayı çıkar</value></data>
+  <data name="SuOrigin_Downloads" xml:space="preserve"><value>İndirilenler</value></data>
+  <data name="SuOrigin_PackageCache" xml:space="preserve"><value>Package Cache</value></data>
+  <data name="SuOrigin_Registry" xml:space="preserve"><value>kurulum kaynağı</value></data>
+  <data name="SuOrigin_UserFolder" xml:space="preserve"><value>senin klasörün</value></data>
+  <data name="SuOrigin_Picked" xml:space="preserve"><value>elle seçildi</value></data>
+  <data name="SuEmpty" xml:space="preserve"><value>Elle kurulan uygulama yok</value></data>
+  <data name="SuEmptySub" xml:space="preserve"><value>Listedeki her uygulama winget ya da Store ile yeniden kurulabiliyor.</value></data>
+  <data name="SuTarget" xml:space="preserve"><value>Kopyalanacak yer</value></data>
+  <data name="SuZip" xml:space="preserve"><value>Tek zip</value></data>
+  <data name="SuZipTip" xml:space="preserve"><value>Hepsini tek .zip dosyası yapar. Kurulum dosyaları pek küçülmez; yalnız taşıması kolay tek dosya olur.</value></data>
+  <data name="SuCollect" xml:space="preserve"><value>Kurulum dosyalarını topla</value></data>
+  <data name="SuFootnote" xml:space="preserve"><value>Uygulama listesi de dosyaların yanına kaydedilir. Yeni bilgisayarda onu “Kayıttan geri kur”da aç: dosyası olan uygulamalarda “Kur” düğmesi çıkar.</value></data>
+  <data name="SuCopying" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="SuCopyingNow" xml:space="preserve"><value>{0} / {1} · kopyalanıyor: {2}</value></data>
+  <data name="SuDone" xml:space="preserve"><value>Bitti: {0} kurulum dosyası ({1}) → {2}</value></data>
+  <data name="SuDoneZip" xml:space="preserve"><value>Bitti: {0} kurulum dosyası tek zip'te ({1}): {2}</value></data>
+  <data name="SuCancelled" xml:space="preserve"><value>İptal edildi.</value></data>
+  <data name="SuFailed" xml:space="preserve"><value>Kopyalanamadı: {0}</value></data>
+  <data name="SuScanFailed" xml:space="preserve"><value>Aranamadı: {0}</value></data>
+  <data name="SuTargetInside" xml:space="preserve"><value>Aranan klasörlerden birinin içinde olmayan bir klasör seç.</value></data>
+  <data name="SuPickLibrary" xml:space="preserve"><value>Kurulum dosyaları…</value></data>
+  <data name="SuLibrary" xml:space="preserve"><value>{0} kurulum dosyası hazır ({1})</value></data>
+  <data name="SuLibraryInvalid" xml:space="preserve"><value>Bu, nextwin'in hazırladığı bir kurulum klasörü ya da zip'i değil.</value></data>
+  <data name="SuRun" xml:space="preserve"><value>Kur</value></data>
+  <data name="SuStarted" xml:space="preserve"><value>{0}: kurulum başladı; kendi penceresinde tamamla.</value></data>
+  <data name="SuRunFailed" xml:space="preserve"><value>Kurulum başlatılamadı: {0}</value></data>
 </root>

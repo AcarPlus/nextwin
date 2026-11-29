@@ -26,6 +26,10 @@ public sealed class UpgradeRowViewModel : ObservableObject
     public string Available => Row.Available;
     public bool CanUpgrade => Row.CanUpgrade;
 
+    private bool _isVisible = true;
+    /// <summary>False while the search hides this row.</summary>
+    public bool IsVisible { get => _isVisible; internal set => Set(ref _isVisible, value); }
+
     public bool Selected
     {
         get => _selected;
@@ -79,8 +83,9 @@ public sealed class UpdatesViewModel : ObservableObject
         _dialogs = dialogs;
         _post = post ?? (a => a());
         RefreshCommand = new RelayCommand(async _ => await ScanAsync(), _ => !IsBusy);
-        SelectAllCommand = new RelayCommand(_ => { foreach (var i in Items) i.Selected = true; }, _ => !IsBusy);
-        SelectNoneCommand = new RelayCommand(_ => { foreach (var i in Items) i.Selected = false; }, _ => !IsBusy);
+        SelectAllCommand = new RelayCommand(_ => { foreach (var i in Items.Where(i => i.IsVisible)) i.Selected = true; }, _ => !IsBusy);
+        SelectNoneCommand = new RelayCommand(_ => { foreach (var i in Items.Where(i => i.IsVisible)) i.Selected = false; }, _ => !IsBusy);
+        ClearSearchCommand = new RelayCommand(_ => SearchText = "");
         UpgradeSelectedCommand = new RelayCommand(async _ => await UpgradeAsync(Items.Where(i => i.Selected).ToList()),
             _ => !IsBusy && SelectedCount > 0);
         UpgradeAllCommand = new RelayCommand(async _ => await UpgradeAsync(Items.Where(i => i.CanUpgrade).ToList()),
@@ -94,6 +99,21 @@ public sealed class UpdatesViewModel : ObservableObject
     }
 
     public ObservableCollection<UpgradeRowViewModel> Items { get; } = new();
+
+    private string _search = "";
+    public ICommand ClearSearchCommand { get; }
+    public string SearchText
+    {
+        get => _search;
+        set { if (Set(ref _search, value ?? "")) { Raise(nameof(HasSearch)); ApplySearch(); } }
+    }
+    public bool HasSearch => _search.Length > 0;
+    public bool ShowNoMatches => Items.Count > 0 && !Items.Any(i => i.IsVisible);
+    private void ApplySearch()
+    {
+        foreach (var i in Items) i.IsVisible = AppSearch.Matches(_search, i.Name, i.Id);
+        Raise(nameof(ShowNoMatches));
+    }
     public bool IsScanning { get => _isScanning; private set { if (Set(ref _isScanning, value)) RaiseBusy(); } }
     public bool IsUpgrading { get => _isUpgrading; private set { if (Set(ref _isUpgrading, value)) RaiseBusy(); } }
     public bool IsBusy => _isScanning || _isUpgrading;
@@ -160,6 +180,7 @@ public sealed class UpdatesViewModel : ObservableObject
                 Items.Add(vm);
             }
             _scanned = true;
+            ApplySearch();
             Done = 0; Total = 0;
         }
         catch (OperationCanceledException) { }

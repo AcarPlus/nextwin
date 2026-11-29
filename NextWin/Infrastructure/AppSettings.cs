@@ -18,6 +18,8 @@ public sealed class AppSettings
     public string? ReportDir { get; set; }
     /// <summary>Create a System Restore point before nextwin changes the system (tweaks, maintenance, profile). On by default.</summary>
     public bool AutoRestorePoint { get; set; } = true;
+    /// <summary>The user's own folders searched for installers (My apps › Setup files).</summary>
+    public List<string> SetupFolders { get; set; } = new();
 
     public static AppSettings Load()
     {

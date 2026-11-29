@@ -112,6 +112,15 @@ public sealed class MainViewModel : ObservableObject
             Dialogs, IsElevated, () => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             () => RestorePoints.EnsureProceedAsync("nextwin: Suruculer"),
             a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a));
+        Apps.Setups = new SetupsViewModel(Apps.ManualAppsAsync,
+            new SetupFinder(new RealFileSystem(), new WindowsFileDetails()),
+            () => SetupFinder.DefaultRoots().Concat(SetupFinder.RegistryRoots(new WindowsRegistryStore())).ToList(),
+            App.Settings.SetupFolders ?? new List<string>(),
+            folders => { App.Settings.SetupFolders = folders.ToList(); App.Settings.Save(); },
+            Dialogs, WpfAppsDialogs.PickSetupFile, Apps.AppListJson,
+            () => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a));
+        Apps.SetupTempDir = Path.Combine(AppPaths.Root, "tmp", "setups");
         Apps.Bloat = new BloatViewModel(new BloatRemover(new ProcessRunner()), IsElevated, Dialogs,
             () => RestorePoints.EnsureProceedAsync("nextwin: Uygulama kaldirma"),
             url => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }),

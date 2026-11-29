@@ -15,9 +15,11 @@ public interface IAppsDialogs
     /// <summary>Returns the chosen file to open, or null when the user cancelled.</summary>
     string? PickOpenPath(string initialDir);
     void OpenUrl(string url);
+    /// <summary>Asks for a collected setups folder's manifest or zip; null when cancelled.</summary>
+    string? PickSetupLibrary(string initialDir) => null;
 }
 
-public enum AppsMode { Save, Restore, Updates, Drivers, Bloat }
+public enum AppsMode { Save, Restore, Updates, Drivers, Bloat, Setups }
 
 /// <summary>One app row on the "My apps" page (either list).</summary>
 public sealed class AppRowViewModel : ObservableObject
@@ -25,11 +27,23 @@ public sealed class AppRowViewModel : ObservableObject
     private static Loc L => Loc.Instance;
     private RestoreStatus _status = RestoreStatus.Skipped;
 
-    internal AppRowViewModel(AppEntry entry, Action<AppEntry> openLink)
+    internal AppRowViewModel(AppEntry entry, Action<AppEntry> openLink, Action<AppRowViewModel>? runSetup = null)
     {
         Entry = entry;
         OpenLinkCommand = new RelayCommand(_ => openLink(Entry));
+        RunSetupCommand = new RelayCommand(_ => runSetup?.Invoke(this), _ => _setup != null);
     }
+
+    private SetupManifestItem? _setup;
+    /// <summary>The installer saved for this app in the opened setups folder / zip (restore list only).</summary>
+    public SetupManifestItem? Setup
+    {
+        get => _setup;
+        internal set { if (Set(ref _setup, value)) { Raise(nameof(HasSetup)); Raise(nameof(SetupText)); } }
+    }
+    public bool HasSetup => _setup != null;
+    public string SetupText => _setup?.File ?? "";
+    public ICommand RunSetupCommand { get; }
 
     public AppEntry Entry { get; }
     public string Name => Entry.Name;
@@ -47,6 +61,10 @@ public sealed class AppRowViewModel : ObservableObject
         get => Entry.Selected;
         set { if (Entry.Selected == value) return; Entry.Selected = value; Raise(); }
     }
+
+    private bool _isVisible = true;
+    /// <summary>False while the search hides this row.</summary>
+    public bool IsVisible { get => _isVisible; internal set => Set(ref _isVisible, value); }
 
     /// <summary>Install progress; <see cref="RestoreStatus.Skipped"/> means "not part of a run yet".</summary>
     public RestoreStatus Status
@@ -99,18 +117,28 @@ public sealed class AppsViewModel : ObservableObject
         ShowSaveCommand = new RelayCommand(_ => Mode = AppsMode.Save);
         ShowRestoreCommand = new RelayCommand(_ => Mode = AppsMode.Restore);
         ScanCommand = new RelayCommand(async _ => await ScanAsync(), _ => !IsBusy);
-        SelectAllCommand = new RelayCommand(_ => SetAll(SaveItems, true), _ => !IsBusy);
-        SelectNoneCommand = new RelayCommand(_ => SetAll(SaveItems, false), _ => !IsBusy);
+        SelectAllCommand = new RelayCommand(_ => SetAll(VisibleSaveRows, true), _ => !IsBusy);
+        SelectNoneCommand = new RelayCommand(_ => SetAll(VisibleSaveRows, false), _ => !IsBusy);
         SaveCommand = new RelayCommand(_ => Save(), _ => !IsBusy && SelectedSaveCount > 0);
         SaveProfileCommand = new RelayCommand(_ => SaveProfile(), _ => !IsBusy && _scanned && (SelectedSaveCount > 0 || ProfileTweaks != null));
         LoadCommand = new RelayCommand(_ => Load(), _ => !IsBusy);
-        RestoreSelectAllCommand = new RelayCommand(_ => { SetAll(OneClickItems, true); foreach (var t in TweakItems) t.Selected = true; }, _ => !IsInstalling);
-        RestoreSelectNoneCommand = new RelayCommand(_ => { SetAll(OneClickItems, false); foreach (var t in TweakItems) t.Selected = false; }, _ => !IsInstalling);
+        RestoreSelectAllCommand = new RelayCommand(_ => { SetAll(VisibleOneClickRows, true); foreach (var t in TweakItems) t.Selected = true; }, _ => !IsInstalling);
+        RestoreSelectNoneCommand = new RelayCommand(_ => { SetAll(VisibleOneClickRows, false); foreach (var t in TweakItems) t.Selected = false; }, _ => !IsInstalling);
         InstallCommand = new RelayCommand(async _ => await InstallAsync(), _ => !IsBusy && (SelectedInstallCount > 0 || SelectedTweakCount > 0));
         CancelCommand = new RelayCommand(_ => Cancel(), _ => IsInstalling);
+        ClearSearchCommand = new RelayCommand(_ => SearchText = "");
+        PickLibraryCommand = new RelayCommand(_ =>
+        {
+            var start = _loadedFile != null ? Path.GetDirectoryName(_loadedFile) ?? _documentsDir() : _documentsDir();
+            if (_dialogs.PickSetupLibrary(start) is { Length: > 0 } p) OpenLibrary(p);
+        }, _ => !IsInstalling);
+
+        SaveGroups = new() { new(AppSource.Winget), new(AppSource.Store), new(AppSource.Manual) };
+        RestoreGroups = new() { new(AppSource.Winget), new(AppSource.Store), new(AppSource.Manual, manualRows: true) };
 
         L.CultureChanged += () =>
         {
+            foreach (var g in SaveGroups.Concat(RestoreGroups)) g.RaiseTexts();
             foreach (var r in SaveItems.Concat(OneClickItems).Concat(ManualItems)) r.RaiseTexts();
             foreach (var t in TweakItems) t.RaiseTexts();
             Raise(string.Empty);
@@ -124,9 +152,11 @@ public sealed class AppsViewModel : ObservableObject
         set
         {
             if (!Set(ref _mode, value)) return;
-            Raise(nameof(ShowSave)); Raise(nameof(ShowRestore)); Raise(nameof(ShowUpdates)); Raise(nameof(ShowDrivers)); Raise(nameof(ShowBloat));
+            Raise(nameof(ShowSave)); Raise(nameof(ShowRestore)); Raise(nameof(ShowUpdates)); Raise(nameof(ShowDrivers)); Raise(nameof(ShowBloat)); Raise(nameof(ShowSetups));
+            RaiseFilter();
             if (value == AppsMode.Updates && Updates != null) _ = Updates.EnsureScannedAsync();
             if (value == AppsMode.Bloat && Bloat != null) _ = Bloat.EnsureScannedAsync();
+            if (value == AppsMode.Setups && Setups != null) _ = Setups.EnsureScannedAsync();
         }
     }
     // Two pills, one mode: switching either off selects the other.
@@ -135,6 +165,65 @@ public sealed class AppsViewModel : ObservableObject
     public bool ShowDrivers { get => _mode == AppsMode.Drivers; set => Toggle(AppsMode.Drivers, value); }
     public bool ShowUpdates { get => _mode == AppsMode.Updates; set => Toggle(AppsMode.Updates, value); }
     public bool ShowBloat { get => _mode == AppsMode.Bloat; set => Toggle(AppsMode.Bloat, value); }
+    public bool ShowSetups { get => _mode == AppsMode.Setups; set => Toggle(AppsMode.Setups, value); }
+
+    private SetupsViewModel? _setups;
+    /// <summary>Setup files tab; null hides its pill.</summary>
+    public SetupsViewModel? Setups { get => _setups; set { if (Set(ref _setups, value)) Raise(nameof(HasSetups)); } }
+    public bool HasSetups => _setups != null;
+
+    /// <summary>The apps winget cannot install (scans first if the list was never made). For the setup files tab.</summary>
+    public async Task<IReadOnlyList<AppEntry>> ManualAppsAsync()
+    {
+        await EnsureScannedAsync();
+        return SaveItems.Where(r => !r.OneClick).Select(r => r.Entry).ToList();
+    }
+
+    /// <summary>The ticked apps as an app list file (stored next to collected installers).</summary>
+    public string AppListJson() => SnapshotBuilder.Create(SaveItems.Select(i => i.Entry), _windowsInfo()).ToJson();
+
+    // ---- installers saved with the list (restore) ----
+    private SetupLibrary? _library;
+    /// <summary>Starts an installer (shell execute). Tests record the path instead.</summary>
+    public Action<string>? SetupLauncher { get; set; }
+    /// <summary>Where installers from a zip are extracted before they run.</summary>
+    public string SetupTempDir { get; set; } = Path.Combine(Path.GetTempPath(), "nextwin-setups");
+    public ICommand PickLibraryCommand { get; private set; } = null!;
+    public bool HasLibrary => _library != null;
+    public string LibraryText => _library == null ? "" : L.Format("SuLibrary", _library.Manifest.Items.Count, _library.DisplayName);
+
+    public void OpenLibrary(string path)
+    {
+        var lib = SetupLibrary.TryOpen(path);
+        if (lib == null) { SetRestoreMessage(() => L["SuLibraryInvalid"], true); return; }
+        AttachLibrary(lib);
+        SetRestoreMessage(null);
+    }
+
+    private void AttachLibrary(SetupLibrary? lib)
+    {
+        _library = lib;
+        foreach (var r in ManualItems.Concat(OneClickItems)) r.Setup = lib?.Find(r.Entry);
+        Raise(nameof(HasLibrary)); Raise(nameof(LibraryText));
+    }
+
+    private void RunSetup(AppRowViewModel row)
+    {
+        if (_library == null || row.Setup == null) return;
+        try
+        {
+            var path = _library.Prepare(row.Setup, SetupTempDir);
+            (SetupLauncher ?? (p => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(p) { UseShellExecute = true })))(path);
+            row.Status = RestoreStatus.Running;
+            var name = row.Name;
+            SetRestoreMessage(() => L.Format("SuStarted", name));
+        }
+        catch (Exception ex)
+        {
+            var m = ex.Message;
+            SetRestoreMessage(() => L.Format("SuRunFailed", m), true);
+        }
+    }
 
     private BloatViewModel? _bloat;
     /// <summary>Unneeded Store apps tab; null hides its pill.</summary>
@@ -163,6 +252,69 @@ public sealed class AppsViewModel : ObservableObject
     public bool IsBusy => _isScanning || _isInstalling;
     public bool IsIdle => !IsBusy;
     private void RaiseBusy() { Raise(nameof(IsBusy)); Raise(nameof(IsIdle)); Raise(nameof(ProgressText)); CommandManager.InvalidateRequerySuggested(); }
+
+    // ---- search + source pills (Save and Restore lists) ----
+    private string _search = "";
+    private AppSourceFilter _filter = AppSourceFilter.All;
+
+    public ObservableCollection<AppGroupViewModel> SaveGroups { get; }
+    public ObservableCollection<AppGroupViewModel> RestoreGroups { get; }
+    public ICommand ClearSearchCommand { get; }
+
+    public string SearchText
+    {
+        get => _search;
+        set { if (Set(ref _search, value ?? "")) { Raise(nameof(HasSearch)); ApplyFilter(); } }
+    }
+    public bool HasSearch => _search.Length > 0;
+
+    public AppSourceFilter SourceFilter
+    {
+        get => _filter;
+        set { if (Set(ref _filter, value)) ApplyFilter(); }
+    }
+    public bool FilterAll { get => _filter == AppSourceFilter.All; set { if (value) SourceFilter = AppSourceFilter.All; else Raise(); } }
+    public bool FilterWinget { get => _filter == AppSourceFilter.Winget; set => PickFilter(AppSourceFilter.Winget, value); }
+    public bool FilterStore { get => _filter == AppSourceFilter.Store; set => PickFilter(AppSourceFilter.Store, value); }
+    public bool FilterManual { get => _filter == AppSourceFilter.Manual; set => PickFilter(AppSourceFilter.Manual, value); }
+    private void PickFilter(AppSourceFilter f, bool on) => SourceFilter = on ? f : AppSourceFilter.All;
+
+    private IReadOnlyList<AppGroupViewModel> CurrentGroups => _mode == AppsMode.Restore ? RestoreGroups : SaveGroups;
+    private int SearchCount(AppSource? source) => CurrentGroups.Where(g => source == null || g.Source == source)
+        .Sum(g => g.Items.Count(r => AppSearch.Matches(_search, r.Name, r.Publisher, r.Entry.PackageId)));
+    public string ChipAllText => L.Format("AppsChipAll", SearchCount(null));
+    public string ChipWingetText => L.Format("AppsChipWinget", SearchCount(AppSource.Winget));
+    public string ChipStoreText => L.Format("AppsChipStore", SearchCount(AppSource.Store));
+    public string ChipManualText => L.Format("AppsChipManual", SearchCount(AppSource.Manual));
+    /// <summary>There are apps, but the search / pill hides all of them.</summary>
+    public bool ShowNoMatches => CurrentGroups.Any(g => g.Items.Count > 0) && !CurrentGroups.Any(g => g.IsVisible);
+    public bool HasListItems => CurrentGroups.Any(g => g.Items.Count > 0);
+
+    private IEnumerable<AppRowViewModel> VisibleSaveRows => SaveGroups.SelectMany(g => g.VisibleItems);
+    private IEnumerable<AppRowViewModel> VisibleOneClickRows => RestoreGroups.Where(g => !g.UsesManualRows).SelectMany(g => g.VisibleItems);
+
+    private void ApplyFilter()
+    {
+        foreach (var g in SaveGroups.Concat(RestoreGroups)) g.Apply(_search, _filter);
+        RaiseFilter();
+    }
+
+    private void RaiseFilter()
+    {
+        foreach (var n in new[] { nameof(FilterAll), nameof(FilterWinget), nameof(FilterStore), nameof(FilterManual), nameof(ChipAllText),
+                     nameof(ChipWingetText), nameof(ChipStoreText), nameof(ChipManualText), nameof(ShowNoMatches), nameof(HasListItems) })
+            Raise(n);
+    }
+
+    private static void Fill(IList<AppGroupViewModel> groups, IEnumerable<AppRowViewModel> rows)
+    {
+        foreach (var g in groups) g.Items.Clear();
+        foreach (var r in rows)
+        {
+            var source = r.OneClick ? r.Entry.Source : AppSource.Manual;
+            groups.First(x => x.Source == source).Items.Add(r);
+        }
+    }
 
     // ---- save side ----
     public ObservableCollection<AppRowViewModel> SaveItems { get; } = new();
@@ -282,6 +434,8 @@ public sealed class AppsViewModel : ObservableObject
                 SaveItems.Add(row);
             }
             _scanned = true;
+            Fill(SaveGroups, SaveItems);
+            ApplyFilter();
             if (result.Warning != null)
             {
                 var w = result.Warning;
@@ -358,10 +512,13 @@ public sealed class AppsViewModel : ObservableObject
         foreach (var a in snap.Apps)
         {
             a.Selected = true;
-            var row = new AppRowViewModel(a, OpenLink);
+            var row = new AppRowViewModel(a, OpenLink, RunSetup);
             if (a.OneClick) { row.PropertyChanged += OnRestoreRowChanged; OneClickItems.Add(row); }
             else ManualItems.Add(row);
         }
+        Fill(RestoreGroups, OneClickItems.Concat(ManualItems));
+        AttachLibrary(SetupLibrary.FindNear(path));
+        ApplyFilter();
         foreach (var t in TweakItems) t.PropertyChanged -= OnTweakRowChanged;
         TweakItems.Clear();
         _isProfile = !snap.IsAppListOnly;

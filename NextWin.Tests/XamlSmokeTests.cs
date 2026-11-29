@@ -4,6 +4,7 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using NextWin.Core.Apps;
 using NextWin.Core.Drivers;
+using NextWin.Core.IO;
 using NextWin.Core.Registry;
 using NextWin.Core.Startup;
 using NextWin.Core.Tweaks;
@@ -180,6 +181,48 @@ public class XamlSmokeTests
         Shows(ap, Loc("BlSt_Removed"));
         Shot(ap, "nextwin-gereksiz-kaldirildi.png");
 
+        // ---- My apps: grouped list with search + pills, setup files tab, restore with "Install" ----
+        var grouped = new AppsViewModel(_ => Task.FromResult(new ScanResult(new List<AppEntry>
+            {
+                new() { Name = "Visual Studio Code", Publisher = "Microsoft", Version = "1.96", Source = AppSource.Winget, PackageId = "Microsoft.VisualStudioCode" },
+                new() { Name = "Discord", Publisher = "Discord Inc.", Version = "1.0.9", Source = AppSource.Winget, PackageId = "Discord.Discord" },
+                new() { Name = "WhatsApp", Publisher = "WhatsApp Inc.", Source = AppSource.Store, PackageId = "9NKSQGP7F2NH" },
+                new() { Name = "Internet Download Manager", Publisher = "Tonec Inc.", Version = "6.42", Source = AppSource.Manual },
+                new() { Name = "Revo Uninstaller Pro", Publisher = "VS Revo Group", Version = "5.3", Source = AppSource.Manual },
+            }, true, null)), runner, new NoDialogs(), () => true, () => @"D:\Docs");
+        grouped.ScanAsync().GetAwaiter().GetResult();
+        grouped.Updates = apps.Updates; grouped.Drivers = apps.Drivers; grouped.Bloat = apps.Bloat;
+        var gp = new AppsPage { DataContext = grouped };
+        Shows(gp, "Internet Download Manager");
+        Shot(gp, "nextwin-gruplu-liste.png");
+        grouped.SearchText = "revo";
+        Shows(gp, "Revo Uninstaller Pro");
+        Shot(gp, "nextwin-arama.png");
+        grouped.SearchText = "";
+
+        using (var sdir = new TempDir())
+        {
+            var dl = sdir.File("Downloads");
+            Directory.CreateDirectory(dl);
+            File.WriteAllBytes(Path.Combine(dl, "idman642build25.exe"), new byte[180_000]);
+            var mine = sdir.File("Kurulumlar");
+            Directory.CreateDirectory(mine);
+            grouped.Setups = new SetupsViewModel(grouped.ManualAppsAsync,
+                new SetupFinder(new RealFileSystem(), new StaticDetails()), () => new[] { new SetupRoot(dl, SetupOrigin.Downloads) },
+                new[] { mine }, _ => { }, new DriversViewModelTests.FakeDialogs(), _ => null, grouped.AppListJson, () => sdir.File("Docs"));
+            grouped.Setups.ScanAsync().GetAwaiter().GetResult();
+            grouped.ShowSetups = true;
+            Shows(gp, "idman642build25.exe");
+            Shows(gp, Loc("SuNotFound"));
+            Shot(gp, "nextwin-kurulum-dosyalari.png");
+
+            grouped.Setups.CollectAsync().GetAwaiter().GetResult();
+            grouped.LoadFrom(Path.Combine(grouped.Setups.TargetFolder, SetupCollector.AppListName));
+            grouped.ShowRestore = true;
+            Shows(gp, Loc("SuRun"));
+            Shot(gp, "nextwin-kayittan-kur.png");
+        }
+
         // ---- Maintenance: disk cleanup card with its "what will be deleted" list open ----
         var rig = new DiskCleanerTests.Rig();
         rig.Fs.AddFile(DiskCleanerTests.UserTemp + @"\setup\installer-cache.msi", 812_000_000, DiskCleanerTests.Old);
@@ -224,6 +267,13 @@ public class XamlSmokeTests
         Directory.CreateDirectory(dir);
         using var f = File.Create(Path.Combine(dir, name));
         enc.Save(f);
+    }
+
+    private sealed class StaticDetails : IFileDetails
+    {
+        public (string? Product, string? Company, string? Description, string? Version) Read(string path) =>
+            Path.GetFileName(path).StartsWith("idman", StringComparison.OrdinalIgnoreCase)
+                ? ("Internet Download Manager", "Tonec Inc.", "Internet Download Manager Setup", "6.42.25") : default;
     }
 
     /// <summary>The parts of the main view model the maintenance plan panel binds to.</summary>

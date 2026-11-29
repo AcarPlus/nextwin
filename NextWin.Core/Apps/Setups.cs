@@ -1,0 +1,389 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using NextWin.Core.IO;
+using NextWin.Core.Registry;
+
+namespace NextWin.Core.Apps;
+
+/// <summary>Where a setup file was found.</summary>
+public enum SetupOrigin { Downloads, PackageCache, Registry, UserFolder, Picked }
+
+/// <summary>A folder to look for setup files in.</summary>
+public sealed record SetupRoot(string Path, SetupOrigin Origin, bool Recurse = true);
+
+/// <summary>An installer on disk (.exe / .msi) with what its version resource says about it.</summary>
+public sealed record SetupFile(string Path, long Length, DateTime LastWriteUtc, SetupOrigin Origin,
+    string? Product = null, string? Company = null, string? Description = null, string? Version = null)
+{
+    public string FileName => System.IO.Path.GetFileName(Path);
+}
+
+/// <summary>Reads the version resource of a file (product, company, description, version). Faked in tests.</summary>
+public interface IFileDetails
+{
+    (string? Product, string? Company, string? Description, string? Version) Read(string path);
+}
+
+public sealed class WindowsFileDetails : IFileDetails
+{
+    public (string? Product, string? Company, string? Description, string? Version) Read(string path)
+    {
+        try
+        {
+            if (!path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return default;
+            var v = FileVersionInfo.GetVersionInfo(path);
+            return (Clean(v.ProductName), Clean(v.CompanyName), Clean(v.FileDescription), Clean(v.ProductVersion ?? v.FileVersion));
+        }
+        catch { return default; }
+    }
+
+    private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+}
+
+/// <summary>
+/// Finds the installers of apps that were installed by hand: in Downloads, in "ProgramData\Package Cache" (where many
+/// installers keep a full copy), in the folders installers registered as InstallSource and in folders the user adds.
+/// A file belongs to an app when the app's name is in its product name, description or file name.
+/// </summary>
+public sealed class SetupFinder
+{
+    public const int MaxFiles = 20000;
+    private readonly IFileSystem _fs;
+    private readonly IFileDetails _details;
+
+    public SetupFinder(IFileSystem fs, IFileDetails details) { _fs = fs; _details = details; }
+
+    public static bool IsSetupFile(string path) =>
+        path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The default places: Downloads and the Package Cache.</summary>
+    public static List<SetupRoot> DefaultRoots()
+    {
+        var list = new List<SetupRoot>();
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (profile.Length > 0) list.Add(new SetupRoot(System.IO.Path.Combine(profile, "Downloads"), SetupOrigin.Downloads));
+        var data = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+        if (data.Length > 0) list.Add(new SetupRoot(System.IO.Path.Combine(data, "Package Cache"), SetupOrigin.PackageCache));
+        return list;
+    }
+
+    private static readonly (RegHive Hive, string Path)[] UninstallRoots =
+    {
+        (RegHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
+        (RegHive.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
+        (RegHive.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Uninstall"),
+    };
+
+    /// <summary>Folders installers registered as "InstallSource" (not searched below; never a drive root or Windows itself).</summary>
+    public static List<SetupRoot> RegistryRoots(IRegistryStore reg)
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (hive, root) in UninstallRoots)
+        {
+            IReadOnlyList<string> subs;
+            try { subs = reg.SubKeyNames(hive, root); } catch { continue; }
+            foreach (var sub in subs)
+            {
+                try
+                {
+                    var src = reg.Get(hive, root + "\\" + sub, "InstallSource")?.Text?.Trim().Trim('"');
+                    if (string.IsNullOrEmpty(src) || !System.IO.Path.IsPathFullyQualified(src) || src.StartsWith(@"\\")) continue;
+                    var full = src.TrimEnd('\\');
+                    if (System.IO.Path.GetPathRoot(full)?.TrimEnd('\\').Equals(full, StringComparison.OrdinalIgnoreCase) == true) continue;
+                    var win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+                    if (win.Length > 0 && full.StartsWith(win, StringComparison.OrdinalIgnoreCase)) continue;
+                    set.Add(full);
+                }
+                catch { /* one unreadable entry must not stop the scan */ }
+            }
+        }
+        return set.Select(p => new SetupRoot(p, SetupOrigin.Registry, Recurse: false)).ToList();
+    }
+
+    /// <summary>Every .exe / .msi under the roots (each file once), with its version details.</summary>
+    public List<SetupFile> Collect(IEnumerable<SetupRoot> roots, CancellationToken ct)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var list = new List<SetupFile>();
+        foreach (var root in roots)
+        {
+            if (string.IsNullOrWhiteSpace(root.Path) || !_fs.DirectoryExists(root.Path)) continue;
+            foreach (var f in _fs.EnumerateFiles(root.Path))
+            {
+                ct.ThrowIfCancellationRequested();
+                if (!IsSetupFile(f.Path)) continue;
+                if (!root.Recurse && !string.Equals(System.IO.Path.GetDirectoryName(f.Path)?.TrimEnd('\\'), root.Path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) continue;
+                if (!seen.Add(f.Path)) continue;
+                var d = _details.Read(f.Path);
+                list.Add(new SetupFile(f.Path, f.Length, f.LastWriteUtc, root.Origin, d.Product, d.Company, d.Description, d.Version));
+                if (list.Count >= MaxFiles) return list;
+            }
+        }
+        return list;
+    }
+
+    /// <summary>A file the user picked by hand.</summary>
+    public SetupFile Describe(string path, long length, DateTime lastWriteUtc)
+    {
+        var d = _details.Read(path);
+        return new SetupFile(path, length, lastWriteUtc, SetupOrigin.Picked, d.Product, d.Company, d.Description, d.Version);
+    }
+
+    private static readonly HashSet<string> GenericWords = new(StringComparer.Ordinal)
+    {
+        "setup", "installer", "install", "installation", "x64", "x86", "64", "32", "bit", "win", "win64", "win32", "windows",
+        "en", "us", "tr", "full", "the", "for", "and", "app", "application", "inc", "llc", "ltd", "corporation", "corp", "msi", "exe",
+        "nsis", "inno", "kurulum", "user", "system", "amd64", "arm64", "online", "offline", "web", "latest", "release", "portable",
+    };
+
+    private static HashSet<string> Words(string? s) =>
+        AppRules.Normalize(AppSearch.Fold(s ?? "")).Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
+
+    private static HashSet<string> KeyWords(string? s)
+    {
+        var w = Words(s);
+        w.RemoveWhere(x => GenericWords.Contains(x) || x.All(char.IsDigit));
+        return w;
+    }
+
+    /// <summary>How well a file fits an app: 0 = not this app's installer; higher is better.</summary>
+    public static int Score(AppEntry app, SetupFile f)
+    {
+        var name = KeyWords(app.Name);
+        if (name.Count == 0) return 0;
+        var product = KeyWords(f.Product);
+        var desc = KeyWords(f.Description);
+        var file = KeyWords(System.IO.Path.GetFileNameWithoutExtension(f.Path).Replace('_', ' ').Replace('-', ' ').Replace('.', ' '));
+
+        int score;
+        if (product.Count > 0 && product.SetEquals(name)) score = 100;
+        else if (product.Count > 0 && name.IsSubsetOf(product)) score = 90;
+        // "Mozilla Firefox (x64)" vs product "Firefox": fine. "NVIDIA HD Audio Driver" vs "NVIDIA App": not the same program.
+        else if (product.Count > 0 && product.IsSubsetOf(name) && product.Sum(w => w.Length) >= 4 && name.Count(w => !product.Contains(w)) <= 1) score = 80;
+        else if (desc.Count > 0 && name.IsSubsetOf(desc)) score = 75;
+        else if (name.IsSubsetOf(file)) score = 65;
+        else return 0;
+
+        var company = Words(f.Company);
+        var publisher = KeyWords(app.Publisher);
+        if (publisher.Count > 0 && company.Overlaps(publisher)) score += 10;
+        if (!string.IsNullOrEmpty(app.Version) && !string.IsNullOrEmpty(f.Version) &&
+            AppRules.CleanVersion(f.Version)?.StartsWith(app.Version, StringComparison.OrdinalIgnoreCase) == true) score += 15;
+        var plain = AppSearch.Fold(f.FileName + " " + f.Description);
+        if (f.Path.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) || plain.Contains("setup") || plain.Contains("install")) score += 5;
+        return score;
+    }
+
+    /// <summary>The best installer for the app, or null.</summary>
+    public static SetupFile? Best(AppEntry app, IEnumerable<SetupFile> files) =>
+        files.Select(f => (f, s: Score(app, f))).Where(x => x.s > 0)
+            .OrderByDescending(x => x.s).ThenByDescending(x => x.f.LastWriteUtc).Select(x => x.f).FirstOrDefault();
+}
+
+/// <summary>One installer in a collected setups folder or zip.</summary>
+public sealed class SetupManifestItem
+{
+    public string Name { get; set; } = "";
+    public string? Publisher { get; set; }
+    public string? Version { get; set; }
+    /// <summary>File name inside the folder / zip (no path).</summary>
+    public string File { get; set; } = "";
+    public long Size { get; set; }
+}
+
+/// <summary>"nextwin-setups.json": which installer belongs to which app. Holds no paths of the PC it was made on.</summary>
+public sealed class SetupManifest
+{
+    public const string FileName = "nextwin-setups.json";
+    public const string FormatName = "nextwin-setups";
+    public const int CurrentVersion = 1;
+
+    public string Format { get; set; } = FormatName;
+    public int Version { get; set; } = CurrentVersion;
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+    public List<SetupManifestItem> Items { get; set; } = new();
+
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        WriteIndented = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        AllowTrailingCommas = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+    };
+
+    public string ToJson() => JsonSerializer.Serialize(this, Json);
+
+    /// <summary>Parses a manifest and drops entries whose file name is not a plain installer name (never a path).</summary>
+    public static SetupManifest Parse(string json)
+    {
+        SetupManifest? m;
+        try { m = JsonSerializer.Deserialize<SetupManifest>(json, Json); }
+        catch (JsonException ex) { throw new InvalidDataException("Not a nextwin setups file.", ex); }
+        if (m == null || m.Format != FormatName) throw new InvalidDataException("Not a nextwin setups file.");
+        if (m.Version > CurrentVersion) throw new InvalidDataException("Saved by a newer nextwin.");
+        m.Items = (m.Items ?? new()).Where(i => i != null && !string.IsNullOrWhiteSpace(i.Name) && IsPlainSetupName(i.File)).ToList();
+        return m;
+    }
+
+    public static bool IsPlainSetupName(string? file) =>
+        !string.IsNullOrWhiteSpace(file) && file == System.IO.Path.GetFileName(file) && file != ".." && file.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) < 0
+        && SetupFinder.IsSetupFile(file);
+}
+
+public sealed record SetupPick(AppEntry App, string SourcePath, long Size);
+public sealed record CollectResult(string Output, int Copied, int Failed, long Bytes, bool Zipped);
+
+/// <summary>Copies the chosen installers into one dated folder with a manifest (and the app list), optionally zips it.</summary>
+public static class SetupCollector
+{
+    public const string AppListName = "nextwin-uygulamalar.json";
+
+    public static string FolderName(DateTime local) => $"nextwin-kurulumlar-{local:yyyy-MM-dd}";
+
+    public static async Task<CollectResult> CollectAsync(IReadOnlyList<SetupPick> picks, string folder, bool zip, string? appListJson,
+        Action<int, int, string> progress, Action<string> log, CancellationToken ct)
+    {
+        Directory.CreateDirectory(folder);
+        var manifest = new SetupManifest();
+        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in Directory.EnumerateFiles(folder)) used.Add(Path.GetFileName(f));
+        int copied = 0, failed = 0;
+        long bytes = 0;
+        for (int i = 0; i < picks.Count; i++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var p = picks[i];
+            progress(i, picks.Count, p.App.Name);
+            var name = UniqueName(Path.GetFileName(p.SourcePath), used);
+            try
+            {
+                var dest = Path.Combine(folder, name);
+                await using (var src = new FileStream(p.SourcePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 20, true))
+                await using (var dst = new FileStream(dest, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 20, true))
+                    await src.CopyToAsync(dst, 1 << 20, ct);
+                var size = new FileInfo(dest).Length;
+                manifest.Items.Add(new SetupManifestItem { Name = p.App.Name, Publisher = p.App.Publisher, Version = p.App.Version, File = name, Size = size });
+                copied++;
+                bytes += size;
+                log("✓ " + p.App.Name + " → " + name);
+            }
+            catch (OperationCanceledException) { TryDelete(Path.Combine(folder, name)); throw; }
+            catch (Exception ex)
+            {
+                used.Remove(name);
+                failed++;
+                log("✗ " + p.App.Name + ": " + ex.Message);
+            }
+        }
+        progress(picks.Count, picks.Count, "");
+        await File.WriteAllTextAsync(Path.Combine(folder, SetupManifest.FileName), manifest.ToJson(), ct);
+        if (appListJson != null) await File.WriteAllTextAsync(Path.Combine(folder, AppListName), appListJson, ct);
+
+        if (!zip) return new CollectResult(folder, copied, failed, bytes, false);
+        var zipPath = folder.TrimEnd('\\') + ".zip";
+        log("zip: " + zipPath);
+        TryDelete(zipPath);
+        await Task.Run(() => ZipFile.CreateFromDirectory(folder, zipPath, CompressionLevel.Fastest, includeBaseDirectory: false), ct);
+        try { Directory.Delete(folder, recursive: true); } catch { /* the zip is complete; a leftover folder is harmless */ }
+        return new CollectResult(zipPath, copied, failed, new FileInfo(zipPath).Length, true);
+    }
+
+    internal static string UniqueName(string name, HashSet<string> used)
+    {
+        var baseName = Path.GetFileNameWithoutExtension(name);
+        var ext = Path.GetExtension(name);
+        var candidate = name;
+        for (int n = 2; used.Contains(candidate); n++) candidate = $"{baseName} ({n}){ext}";
+        used.Add(candidate);
+        return candidate;
+    }
+
+    private static void TryDelete(string path) { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+}
+
+/// <summary>A collected setups folder or zip opened on the new PC: finds an app's installer and gets it ready to run.</summary>
+public sealed class SetupLibrary
+{
+    private SetupLibrary(string source, bool isZip, SetupManifest manifest)
+    {
+        Source = source; IsZip = isZip; Manifest = manifest;
+    }
+
+    public string Source { get; }
+    public bool IsZip { get; }
+    public SetupManifest Manifest { get; }
+    public string DisplayName => Path.GetFileName(Source.TrimEnd('\\'));
+
+    /// <summary>Opens a setups folder, its manifest file, or a zip made by nextwin. Null when it is none of these.</summary>
+    public static SetupLibrary? TryOpen(string? path)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(path)) return null;
+            if (Directory.Exists(path))
+            {
+                var m = Path.Combine(path, SetupManifest.FileName);
+                return File.Exists(m) ? new SetupLibrary(path, false, SetupManifest.Parse(File.ReadAllText(m))) : null;
+            }
+            if (!File.Exists(path)) return null;
+            if (Path.GetFileName(path).Equals(SetupManifest.FileName, StringComparison.OrdinalIgnoreCase))
+                return new SetupLibrary(Path.GetDirectoryName(path)!, false, SetupManifest.Parse(File.ReadAllText(path)));
+            if (path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+            {
+                using var z = ZipFile.OpenRead(path);
+                var e = z.GetEntry(SetupManifest.FileName);
+                if (e == null) return null;
+                using var r = new StreamReader(e.Open());
+                return new SetupLibrary(path, true, SetupManifest.Parse(r.ReadToEnd()));
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { }
+        return null;
+    }
+
+    /// <summary>Looks next to an app list: the list's own folder, then "nextwin-kurulumlar-*" folders / zips there (newest first).</summary>
+    public static SetupLibrary? FindNear(string listFile)
+    {
+        var dir = Path.GetDirectoryName(listFile);
+        if (string.IsNullOrEmpty(dir)) return null;
+        var own = TryOpen(dir);
+        if (own != null) return own;
+        try
+        {
+            var candidates = Directory.EnumerateFileSystemEntries(dir, "nextwin-kurulumlar-*")
+                .OrderByDescending(p => p, StringComparer.OrdinalIgnoreCase);
+            foreach (var c in candidates)
+                if (TryOpen(c) is { } lib) return lib;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        return null;
+    }
+
+    /// <summary>The installer saved for this app (same name; publisher breaks ties).</summary>
+    public SetupManifestItem? Find(AppEntry app)
+    {
+        var key = AppRules.Normalize(app.Name);
+        var same = Manifest.Items.Where(i => AppRules.Normalize(i.Name) == key).ToList();
+        return same.FirstOrDefault(i => string.Equals(i.Publisher, app.Publisher, StringComparison.OrdinalIgnoreCase)) ?? same.FirstOrDefault();
+    }
+
+    /// <summary>Full path of the installer ready to run: inside the folder, or extracted from the zip into <paramref name="tempDir"/>.</summary>
+    public string Prepare(SetupManifestItem item, string tempDir)
+    {
+        if (!SetupManifest.IsPlainSetupName(item.File)) throw new InvalidDataException("Invalid setup file name.");
+        if (!IsZip)
+        {
+            var p = Path.Combine(Source, item.File);
+            if (!File.Exists(p)) throw new FileNotFoundException("Setup file not found.", p);
+            return p;
+        }
+        using var z = ZipFile.OpenRead(Source);
+        var e = z.GetEntry(item.File) ?? throw new FileNotFoundException("Setup file not in the zip.", item.File);
+        Directory.CreateDirectory(tempDir);
+        var dest = Path.Combine(tempDir, item.File);
+        e.ExtractToFile(dest, overwrite: true);
+        return dest;
+    }
+}

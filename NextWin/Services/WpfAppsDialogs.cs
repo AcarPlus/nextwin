@@ -30,6 +30,27 @@ public sealed class WpfAppsDialogs : IAppsDialogs
         return dlg.ShowDialog() == true ? dlg.FileName : null;
     }
 
+    public string? PickSetupLibrary(string initialDir)
+    {
+        var dlg = new OpenFileDialog
+        {
+            Filter = "nextwin (nextwin-setups.json, *.zip)|nextwin-setups.json;*.zip|All files (*.*)|*.*", CheckFileExists = true,
+            InitialDirectory = Directory.Exists(initialDir) ? initialDir : ""
+        };
+        return dlg.ShowDialog() == true ? dlg.FileName : null;
+    }
+
+    /// <summary>Picks one installer (.exe / .msi) for the setup files tab.</summary>
+    public static string? PickSetupFile(string initialDir)
+    {
+        var dlg = new OpenFileDialog
+        {
+            Filter = "Setup (*.exe;*.msi)|*.exe;*.msi", CheckFileExists = true,
+            InitialDirectory = Directory.Exists(initialDir) ? initialDir : ""
+        };
+        return dlg.ShowDialog() == true ? dlg.FileName : null;
+    }
+
     public void OpenUrl(string url)
     {
         // Only ever open web pages, never a path or a program.
