@@ -18,7 +18,8 @@ UI languages: Turkish and English (switchable at runtime).
   an automatic restore point before changes; startup apps manager.
 - **My apps:** scans installed apps, saves the list and reinstalls it on a new PC with winget
   (manual download links for the rest); winget bulk updates; driver backup and restore (pnputil);
-  a single profile file with apps and settings for a fresh install.
+  a single profile file with apps and settings for a fresh install; remove unneeded Store apps you pick
+  from a curated list (nothing ticked for you, system parts never listed, reinstall from the Store).
 
 ## Build
 
