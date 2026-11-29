@@ -189,4 +189,131 @@ Continue?</value></data>
   <data name="ClPreviewOpenFolder" xml:space="preserve"><value>Open folder</value></data>
   <data name="ClPreviewFootnote" xml:space="preserve"><value>This list only shows; nothing has been deleted.</value></data>
   <data name="ClPreviewMore" xml:space="preserve"><value>and {0} more files</value></data>
+  <data name="BlMode" xml:space="preserve"><value>Unneeded apps</value></data>
+  <data name="BlNeedsAdmin" xml:space="preserve"><value>Removing apps needs administrator rights. Start nextwin as administrator.</value></data>
+  <data name="BlSelectSafe" xml:space="preserve"><value>Tick the safe ones</value></data>
+  <data name="BlScanning" xml:space="preserve"><value>Looking for apps…</value></data>
+  <data name="BlAlsoNewUsers" xml:space="preserve"><value>Also for new users</value></data>
+  <data name="BlAlsoNewUsersTip" xml:space="preserve"><value>Also removes the copy Windows keeps for new accounts, so the app does not come back for them.</value></data>
+  <data name="BlGroupSafe" xml:space="preserve"><value>Safe to remove</value></data>
+  <data name="BlGroupSafeSub" xml:space="preserve"><value>ads, trials and apps almost nobody opens</value></data>
+  <data name="BlGroupCareful" xml:space="preserve"><value>Keep if you use it</value></data>
+  <data name="BlGroupCarefulSub" xml:space="preserve"><value>they work fine; remove only what you never open</value></data>
+  <data name="BlEmpty" xml:space="preserve"><value>Nothing unneeded</value></data>
+  <data name="BlEmptySub" xml:space="preserve"><value>None of the apps on the list are on this PC.</value></data>
+  <data name="BlFootnote" xml:space="preserve"><value>Nothing is ticked for you. A restore point is made first; removed apps can be installed again from the Microsoft Store.</value></data>
+  <data name="BlStore" xml:space="preserve"><value>Find in Store</value></data>
+  <data name="BlLevelSafe" xml:space="preserve"><value>Safe</value></data>
+  <data name="BlLevelCareful" xml:space="preserve"><value>Careful</value></data>
+  <data name="BlOnlyProvisioned" xml:space="preserve"><value>Not installed for you; Windows keeps it for new accounts.</value></data>
+  <data name="BlCount" xml:space="preserve"><value>{0} apps found · {1} ticked</value></data>
+  <data name="BlRemove" xml:space="preserve"><value>Remove ticked</value></data>
+  <data name="BlRemoveN" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="BlProgress" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="BlProgressNow" xml:space="preserve"><value>{0} / {1} · removing {2}</value></data>
+  <data name="BlConfirm" xml:space="preserve"><value>Remove {0} apps?
+
+{1}
+
+A restore point is made first. You can install them again from the Microsoft Store.</value></data>
+  <data name="BlDone" xml:space="preserve"><value>Done: {0} removed, {1} failed.</value></data>
+  <data name="BlCancelled" xml:space="preserve"><value>Cancelled: {0} removed, {1} failed, {2} skipped.</value></data>
+  <data name="BlScanFailed" xml:space="preserve"><value>Could not list the apps: {0}</value></data>
+  <data name="BlSt_Pending" xml:space="preserve"><value>Waiting</value></data>
+  <data name="BlSt_Running" xml:space="preserve"><value>Removing…</value></data>
+  <data name="BlSt_Removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="BlSt_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="BlSt_Cancelled" xml:space="preserve"><value>Skipped</value></data>
+  <data name="Bl_clipchamp" xml:space="preserve"><value>Clipchamp</value></data>
+  <data name="Bl_clipchamp_D" xml:space="preserve"><value>Video editor Windows installs; the free plan is limited.</value></data>
+  <data name="Bl_news" xml:space="preserve"><value>Microsoft News</value></data>
+  <data name="Bl_news_D" xml:space="preserve"><value>News feed with ads.</value></data>
+  <data name="Bl_weather" xml:space="preserve"><value>MSN Weather</value></data>
+  <data name="Bl_weather_D" xml:space="preserve"><value>Weather app; the taskbar and widgets show the weather anyway.</value></data>
+  <data name="Bl_bingsearch" xml:space="preserve"><value>Microsoft Bing</value></data>
+  <data name="Bl_bingsearch_D" xml:space="preserve"><value>Bing search app; Start menu search works without it.</value></data>
+  <data name="Bl_solitaire" xml:space="preserve"><value>Solitaire Collection</value></data>
+  <data name="Bl_solitaire_D" xml:space="preserve"><value>Card games with ads.</value></data>
+  <data name="Bl_gethelp" xml:space="preserve"><value>Get Help</value></data>
+  <data name="Bl_gethelp_D" xml:space="preserve"><value>Microsoft support chat; the website does the same.</value></data>
+  <data name="Bl_tips" xml:space="preserve"><value>Tips</value></data>
+  <data name="Bl_tips_D" xml:space="preserve"><value>Windows tips and offers.</value></data>
+  <data name="Bl_feedback" xml:space="preserve"><value>Feedback Hub</value></data>
+  <data name="Bl_feedback_D" xml:space="preserve"><value>Sends feedback to Microsoft.</value></data>
+  <data name="Bl_officehub" xml:space="preserve"><value>Microsoft 365 (Office)</value></data>
+  <data name="Bl_officehub_D" xml:space="preserve"><value>Office launcher and ads; installed Office keeps working.</value></data>
+  <data name="Bl_maps" xml:space="preserve"><value>Maps</value></data>
+  <data name="Bl_maps_D" xml:space="preserve"><value>Offline maps app (Microsoft ended it).</value></data>
+  <data name="Bl_people" xml:space="preserve"><value>People</value></data>
+  <data name="Bl_people_D" xml:space="preserve"><value>Old contacts app.</value></data>
+  <data name="Bl_mail" xml:space="preserve"><value>Mail and Calendar</value></data>
+  <data name="Bl_mail_D" xml:space="preserve"><value>Old mail app Microsoft retired.</value></data>
+  <data name="Bl_cortana" xml:space="preserve"><value>Cortana</value></data>
+  <data name="Bl_cortana_D" xml:space="preserve"><value>Voice assistant Microsoft retired.</value></data>
+  <data name="Bl_devhome" xml:space="preserve"><value>Dev Home</value></data>
+  <data name="Bl_devhome_D" xml:space="preserve"><value>Developer dashboard Microsoft retired.</value></data>
+  <data name="Bl_family" xml:space="preserve"><value>Microsoft Family</value></data>
+  <data name="Bl_family_D" xml:space="preserve"><value>Family safety app.</value></data>
+  <data name="Bl_mixedreality" xml:space="preserve"><value>Mixed Reality Portal</value></data>
+  <data name="Bl_mixedreality_D" xml:space="preserve"><value>For Windows VR headsets only.</value></data>
+  <data name="Bl_viewer3d" xml:space="preserve"><value>3D Viewer</value></data>
+  <data name="Bl_viewer3d_D" xml:space="preserve"><value>Opens 3D models.</value></data>
+  <data name="Bl_paint3d" xml:space="preserve"><value>Paint 3D</value></data>
+  <data name="Bl_paint3d_D" xml:space="preserve"><value>3D drawing app Microsoft retired (classic Paint stays).</value></data>
+  <data name="Bl_skype" xml:space="preserve"><value>Skype</value></data>
+  <data name="Bl_skype_D" xml:space="preserve"><value>Microsoft shut Skype down.</value></data>
+  <data name="Bl_movies" xml:space="preserve"><value>Movies &amp; TV</value></data>
+  <data name="Bl_movies_D" xml:space="preserve"><value>Old video store app; Media Player plays videos.</value></data>
+  <data name="Bl_xboxold" xml:space="preserve"><value>Xbox Console Companion</value></data>
+  <data name="Bl_xboxold_D" xml:space="preserve"><value>Old Xbox app, replaced by the new Xbox app.</value></data>
+  <data name="Bl_powerautomate" xml:space="preserve"><value>Power Automate</value></data>
+  <data name="Bl_powerautomate_D" xml:space="preserve"><value>Office automation tool.</value></data>
+  <data name="Bl_teamsold" xml:space="preserve"><value>Teams (classic)</value></data>
+  <data name="Bl_teamsold_D" xml:space="preserve"><value>Old Teams chat built into Windows.</value></data>
+  <data name="Bl_candycrush" xml:space="preserve"><value>Candy Crush</value></data>
+  <data name="Bl_candycrush_D" xml:space="preserve"><value>Game Windows installs as an ad.</value></data>
+  <data name="Bl_disney" xml:space="preserve"><value>Disney+</value></data>
+  <data name="Bl_disney_D" xml:space="preserve"><value>Shortcut Windows installs as an ad.</value></data>
+  <data name="Bl_tiktok" xml:space="preserve"><value>TikTok</value></data>
+  <data name="Bl_tiktok_D" xml:space="preserve"><value>Installed as an ad.</value></data>
+  <data name="Bl_facebook" xml:space="preserve"><value>Facebook</value></data>
+  <data name="Bl_facebook_D" xml:space="preserve"><value>Installed as an ad.</value></data>
+  <data name="Bl_instagram" xml:space="preserve"><value>Instagram</value></data>
+  <data name="Bl_instagram_D" xml:space="preserve"><value>Installed as an ad.</value></data>
+  <data name="Bl_primevideo" xml:space="preserve"><value>Prime Video</value></data>
+  <data name="Bl_primevideo_D" xml:space="preserve"><value>Installed as an ad.</value></data>
+  <data name="Bl_linkedin" xml:space="preserve"><value>LinkedIn</value></data>
+  <data name="Bl_linkedin_D" xml:space="preserve"><value>Installed as an ad.</value></data>
+  <data name="Bl_todo" xml:space="preserve"><value>Microsoft To Do</value></data>
+  <data name="Bl_todo_D" xml:space="preserve"><value>To-do lists synced with your Microsoft account.</value></data>
+  <data name="Bl_stickynotes" xml:space="preserve"><value>Sticky Notes</value></data>
+  <data name="Bl_stickynotes_D" xml:space="preserve"><value>Desktop notes; your notes stay in your account.</value></data>
+  <data name="Bl_alarms" xml:space="preserve"><value>Clock</value></data>
+  <data name="Bl_alarms_D" xml:space="preserve"><value>Alarms, timer and focus sessions.</value></data>
+  <data name="Bl_recorder" xml:space="preserve"><value>Sound Recorder</value></data>
+  <data name="Bl_recorder_D" xml:space="preserve"><value>Records audio from the microphone.</value></data>
+  <data name="Bl_camera" xml:space="preserve"><value>Camera</value></data>
+  <data name="Bl_camera_D" xml:space="preserve"><value>Webcam app; other apps keep using the camera.</value></data>
+  <data name="Bl_phonelink" xml:space="preserve"><value>Phone Link</value></data>
+  <data name="Bl_phonelink_D" xml:space="preserve"><value>Connects your phone (messages, photos, calls).</value></data>
+  <data name="Bl_quickassist" xml:space="preserve"><value>Quick Assist</value></data>
+  <data name="Bl_quickassist_D" xml:space="preserve"><value>Lets someone help you remotely.</value></data>
+  <data name="Bl_mediaplayer" xml:space="preserve"><value>Media Player</value></data>
+  <data name="Bl_mediaplayer_D" xml:space="preserve"><value>Default music and video player.</value></data>
+  <data name="Bl_xbox" xml:space="preserve"><value>Xbox</value></data>
+  <data name="Bl_xbox_D" xml:space="preserve"><value>Game Pass and Xbox PC games need it.</value></data>
+  <data name="Bl_gamebar" xml:space="preserve"><value>Xbox Game Bar</value></data>
+  <data name="Bl_gamebar_D" xml:space="preserve"><value>Win+G overlay: game recording, FPS, screenshots.</value></data>
+  <data name="Bl_xboxspeech" xml:space="preserve"><value>Xbox speech-to-text</value></data>
+  <data name="Bl_xboxspeech_D" xml:space="preserve"><value>Game Bar's speech-to-text for game chat.</value></data>
+  <data name="Bl_outlook" xml:space="preserve"><value>Outlook (new)</value></data>
+  <data name="Bl_outlook_D" xml:space="preserve"><value>Microsoft's new mail app.</value></data>
+  <data name="Bl_copilot" xml:space="preserve"><value>Copilot</value></data>
+  <data name="Bl_copilot_D" xml:space="preserve"><value>Microsoft's AI assistant app.</value></data>
+  <data name="Bl_teams" xml:space="preserve"><value>Microsoft Teams</value></data>
+  <data name="Bl_teams_D" xml:space="preserve"><value>Chat and meetings; keep it if school or work uses Teams.</value></data>
+  <data name="Bl_onenote" xml:space="preserve"><value>OneNote for Windows 10</value></data>
+  <data name="Bl_onenote_D" xml:space="preserve"><value>Old OneNote; notes stay in OneDrive.</value></data>
+  <data name="Bl_spotify" xml:space="preserve"><value>Spotify</value></data>
+  <data name="Bl_spotify_D" xml:space="preserve"><value>Music app (often installed as an ad).</value></data>
 </root>

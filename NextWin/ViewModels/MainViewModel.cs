@@ -112,6 +112,10 @@ public sealed class MainViewModel : ObservableObject
             Dialogs, IsElevated, () => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             () => RestorePoints.EnsureProceedAsync("nextwin: Suruculer"),
             a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a));
+        Apps.Bloat = new BloatViewModel(new BloatRemover(new ProcessRunner()), IsElevated, Dialogs,
+            () => RestorePoints.EnsureProceedAsync("nextwin: Uygulama kaldirma"),
+            url => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }),
+            a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a));
         Nav.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(PageNavigation.ShowSettings) && Nav.ShowSettings) Tweaks.Refresh();

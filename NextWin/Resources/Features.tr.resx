@@ -189,4 +189,131 @@ Devam edilsin mi?</value></data>
   <data name="ClPreviewOpenFolder" xml:space="preserve"><value>Klasörü aç</value></data>
   <data name="ClPreviewFootnote" xml:space="preserve"><value>Bu liste yalnız gösterir; hiçbir şey silinmedi.</value></data>
   <data name="ClPreviewMore" xml:space="preserve"><value>ve {0} dosya daha</value></data>
+  <data name="BlMode" xml:space="preserve"><value>Gereksiz uygulamalar</value></data>
+  <data name="BlNeedsAdmin" xml:space="preserve"><value>Uygulama kaldırmak yönetici yetkisi ister. nextwin'i yönetici olarak başlat.</value></data>
+  <data name="BlSelectSafe" xml:space="preserve"><value>Güvenli olanları seç</value></data>
+  <data name="BlScanning" xml:space="preserve"><value>Uygulamalar aranıyor…</value></data>
+  <data name="BlAlsoNewUsers" xml:space="preserve"><value>Yeni kullanıcılar için de</value></data>
+  <data name="BlAlsoNewUsersTip" xml:space="preserve"><value>Windows'un yeni hesaplar için sakladığı kopyayı da kaldırır; uygulama onlara geri gelmez.</value></data>
+  <data name="BlGroupSafe" xml:space="preserve"><value>Güvenle kaldırılabilir</value></data>
+  <data name="BlGroupSafeSub" xml:space="preserve"><value>reklamlar, denemeler, neredeyse kimsenin açmadığı uygulamalar</value></data>
+  <data name="BlGroupCareful" xml:space="preserve"><value>Kullanıyorsan bırak</value></data>
+  <data name="BlGroupCarefulSub" xml:space="preserve"><value>sorunsuz çalışırlar; yalnız hiç açmadıklarını kaldır</value></data>
+  <data name="BlEmpty" xml:space="preserve"><value>Gereksiz uygulama yok</value></data>
+  <data name="BlEmptySub" xml:space="preserve"><value>Listedeki uygulamaların hiçbiri bu bilgisayarda yok.</value></data>
+  <data name="BlFootnote" xml:space="preserve"><value>Senin yerine hiçbir şey seçilmez. Önce geri yükleme noktası alınır; kaldırılan uygulamalar Microsoft Store'dan yeniden kurulabilir.</value></data>
+  <data name="BlStore" xml:space="preserve"><value>Store'da bul</value></data>
+  <data name="BlLevelSafe" xml:space="preserve"><value>Güvenli</value></data>
+  <data name="BlLevelCareful" xml:space="preserve"><value>Dikkat</value></data>
+  <data name="BlOnlyProvisioned" xml:space="preserve"><value>Sende kurulu değil; Windows yeni hesaplar için saklıyor.</value></data>
+  <data name="BlCount" xml:space="preserve"><value>{0} uygulama bulundu · {1} seçili</value></data>
+  <data name="BlRemove" xml:space="preserve"><value>Seçilenleri kaldır</value></data>
+  <data name="BlRemoveN" xml:space="preserve"><value>{0} uygulamayı kaldır</value></data>
+  <data name="BlProgress" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="BlProgressNow" xml:space="preserve"><value>{0} / {1} · kaldırılıyor: {2}</value></data>
+  <data name="BlConfirm" xml:space="preserve"><value>{0} uygulama kaldırılsın mı?
+
+{1}
+
+Önce geri yükleme noktası alınır. İstersen Microsoft Store'dan yeniden kurabilirsin.</value></data>
+  <data name="BlDone" xml:space="preserve"><value>Bitti: {0} kaldırıldı, {1} başarısız.</value></data>
+  <data name="BlCancelled" xml:space="preserve"><value>İptal edildi: {0} kaldırıldı, {1} başarısız, {2} atlandı.</value></data>
+  <data name="BlScanFailed" xml:space="preserve"><value>Uygulamalar listelenemedi: {0}</value></data>
+  <data name="BlSt_Pending" xml:space="preserve"><value>Sırada</value></data>
+  <data name="BlSt_Running" xml:space="preserve"><value>Kaldırılıyor…</value></data>
+  <data name="BlSt_Removed" xml:space="preserve"><value>Kaldırıldı</value></data>
+  <data name="BlSt_Failed" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="BlSt_Cancelled" xml:space="preserve"><value>Atlandı</value></data>
+  <data name="Bl_clipchamp" xml:space="preserve"><value>Clipchamp</value></data>
+  <data name="Bl_clipchamp_D" xml:space="preserve"><value>Windows'un kurduğu video düzenleyici; ücretsiz sürümü kısıtlı.</value></data>
+  <data name="Bl_news" xml:space="preserve"><value>Microsoft Haberler</value></data>
+  <data name="Bl_news_D" xml:space="preserve"><value>Reklamlı haber akışı.</value></data>
+  <data name="Bl_weather" xml:space="preserve"><value>MSN Hava Durumu</value></data>
+  <data name="Bl_weather_D" xml:space="preserve"><value>Hava durumu uygulaması; görev çubuğu ve pencere öğeleri zaten gösteriyor.</value></data>
+  <data name="Bl_bingsearch" xml:space="preserve"><value>Microsoft Bing</value></data>
+  <data name="Bl_bingsearch_D" xml:space="preserve"><value>Bing arama uygulaması; Başlat aramasının buna ihtiyacı yok.</value></data>
+  <data name="Bl_solitaire" xml:space="preserve"><value>Solitaire Koleksiyonu</value></data>
+  <data name="Bl_solitaire_D" xml:space="preserve"><value>Reklamlı kart oyunları.</value></data>
+  <data name="Bl_gethelp" xml:space="preserve"><value>Yardım Al</value></data>
+  <data name="Bl_gethelp_D" xml:space="preserve"><value>Microsoft destek sohbeti; web sitesi aynı işi görür.</value></data>
+  <data name="Bl_tips" xml:space="preserve"><value>İpuçları</value></data>
+  <data name="Bl_tips_D" xml:space="preserve"><value>Windows ipuçları ve teklifleri.</value></data>
+  <data name="Bl_feedback" xml:space="preserve"><value>Geri Bildirim Merkezi</value></data>
+  <data name="Bl_feedback_D" xml:space="preserve"><value>Microsoft'a geri bildirim gönderir.</value></data>
+  <data name="Bl_officehub" xml:space="preserve"><value>Microsoft 365 (Office)</value></data>
+  <data name="Bl_officehub_D" xml:space="preserve"><value>Office başlatıcısı ve reklamı; kurulu Office çalışmaya devam eder.</value></data>
+  <data name="Bl_maps" xml:space="preserve"><value>Haritalar</value></data>
+  <data name="Bl_maps_D" xml:space="preserve"><value>Çevrimdışı harita uygulaması (Microsoft bıraktı).</value></data>
+  <data name="Bl_people" xml:space="preserve"><value>Kişiler</value></data>
+  <data name="Bl_people_D" xml:space="preserve"><value>Eski kişiler uygulaması.</value></data>
+  <data name="Bl_mail" xml:space="preserve"><value>Posta ve Takvim</value></data>
+  <data name="Bl_mail_D" xml:space="preserve"><value>Microsoft'un emekliye ayırdığı eski posta uygulaması.</value></data>
+  <data name="Bl_cortana" xml:space="preserve"><value>Cortana</value></data>
+  <data name="Bl_cortana_D" xml:space="preserve"><value>Microsoft'un kapattığı sesli asistan.</value></data>
+  <data name="Bl_devhome" xml:space="preserve"><value>Dev Home</value></data>
+  <data name="Bl_devhome_D" xml:space="preserve"><value>Microsoft'un kapattığı geliştirici paneli.</value></data>
+  <data name="Bl_family" xml:space="preserve"><value>Microsoft Aile</value></data>
+  <data name="Bl_family_D" xml:space="preserve"><value>Aile güvenliği uygulaması.</value></data>
+  <data name="Bl_mixedreality" xml:space="preserve"><value>Karma Gerçeklik Portalı</value></data>
+  <data name="Bl_mixedreality_D" xml:space="preserve"><value>Yalnız Windows VR gözlükleri için.</value></data>
+  <data name="Bl_viewer3d" xml:space="preserve"><value>3B Görüntüleyici</value></data>
+  <data name="Bl_viewer3d_D" xml:space="preserve"><value>3B modelleri açar.</value></data>
+  <data name="Bl_paint3d" xml:space="preserve"><value>Paint 3D</value></data>
+  <data name="Bl_paint3d_D" xml:space="preserve"><value>Microsoft'un bıraktığı 3B çizim uygulaması (klasik Paint kalır).</value></data>
+  <data name="Bl_skype" xml:space="preserve"><value>Skype</value></data>
+  <data name="Bl_skype_D" xml:space="preserve"><value>Microsoft Skype'ı kapattı.</value></data>
+  <data name="Bl_movies" xml:space="preserve"><value>Filmler ve TV</value></data>
+  <data name="Bl_movies_D" xml:space="preserve"><value>Eski video mağazası uygulaması; videoları Medya Oynatıcı açar.</value></data>
+  <data name="Bl_xboxold" xml:space="preserve"><value>Xbox Konsol Yardımcısı</value></data>
+  <data name="Bl_xboxold_D" xml:space="preserve"><value>Eski Xbox uygulaması; yerini yeni Xbox uygulaması aldı.</value></data>
+  <data name="Bl_powerautomate" xml:space="preserve"><value>Power Automate</value></data>
+  <data name="Bl_powerautomate_D" xml:space="preserve"><value>Ofis otomasyon aracı.</value></data>
+  <data name="Bl_teamsold" xml:space="preserve"><value>Teams (klasik)</value></data>
+  <data name="Bl_teamsold_D" xml:space="preserve"><value>Windows'a gömülü eski Teams sohbeti.</value></data>
+  <data name="Bl_candycrush" xml:space="preserve"><value>Candy Crush</value></data>
+  <data name="Bl_candycrush_D" xml:space="preserve"><value>Windows'un reklam olarak kurduğu oyun.</value></data>
+  <data name="Bl_disney" xml:space="preserve"><value>Disney+</value></data>
+  <data name="Bl_disney_D" xml:space="preserve"><value>Windows'un reklam olarak kurduğu kısayol.</value></data>
+  <data name="Bl_tiktok" xml:space="preserve"><value>TikTok</value></data>
+  <data name="Bl_tiktok_D" xml:space="preserve"><value>Reklam olarak kurulmuş.</value></data>
+  <data name="Bl_facebook" xml:space="preserve"><value>Facebook</value></data>
+  <data name="Bl_facebook_D" xml:space="preserve"><value>Reklam olarak kurulmuş.</value></data>
+  <data name="Bl_instagram" xml:space="preserve"><value>Instagram</value></data>
+  <data name="Bl_instagram_D" xml:space="preserve"><value>Reklam olarak kurulmuş.</value></data>
+  <data name="Bl_primevideo" xml:space="preserve"><value>Prime Video</value></data>
+  <data name="Bl_primevideo_D" xml:space="preserve"><value>Reklam olarak kurulmuş.</value></data>
+  <data name="Bl_linkedin" xml:space="preserve"><value>LinkedIn</value></data>
+  <data name="Bl_linkedin_D" xml:space="preserve"><value>Reklam olarak kurulmuş.</value></data>
+  <data name="Bl_todo" xml:space="preserve"><value>Microsoft To Do</value></data>
+  <data name="Bl_todo_D" xml:space="preserve"><value>Microsoft hesabınla eşitlenen yapılacaklar listesi.</value></data>
+  <data name="Bl_stickynotes" xml:space="preserve"><value>Yapışkan Notlar</value></data>
+  <data name="Bl_stickynotes_D" xml:space="preserve"><value>Masaüstü notları; notların hesabında kalır.</value></data>
+  <data name="Bl_alarms" xml:space="preserve"><value>Saat</value></data>
+  <data name="Bl_alarms_D" xml:space="preserve"><value>Alarm, zamanlayıcı ve odaklanma oturumları.</value></data>
+  <data name="Bl_recorder" xml:space="preserve"><value>Ses Kaydedici</value></data>
+  <data name="Bl_recorder_D" xml:space="preserve"><value>Mikrofondan ses kaydeder.</value></data>
+  <data name="Bl_camera" xml:space="preserve"><value>Kamera</value></data>
+  <data name="Bl_camera_D" xml:space="preserve"><value>Web kamerası uygulaması; diğer uygulamalar kamerayı kullanmaya devam eder.</value></data>
+  <data name="Bl_phonelink" xml:space="preserve"><value>Telefon Bağlantısı</value></data>
+  <data name="Bl_phonelink_D" xml:space="preserve"><value>Telefonunu bağlar (mesaj, fotoğraf, arama).</value></data>
+  <data name="Bl_quickassist" xml:space="preserve"><value>Hızlı Yardım</value></data>
+  <data name="Bl_quickassist_D" xml:space="preserve"><value>Birinin sana uzaktan yardım etmesini sağlar.</value></data>
+  <data name="Bl_mediaplayer" xml:space="preserve"><value>Medya Oynatıcı</value></data>
+  <data name="Bl_mediaplayer_D" xml:space="preserve"><value>Varsayılan müzik ve video oynatıcı.</value></data>
+  <data name="Bl_xbox" xml:space="preserve"><value>Xbox</value></data>
+  <data name="Bl_xbox_D" xml:space="preserve"><value>Game Pass ve Xbox PC oyunları buna ihtiyaç duyar.</value></data>
+  <data name="Bl_gamebar" xml:space="preserve"><value>Xbox Game Bar</value></data>
+  <data name="Bl_gamebar_D" xml:space="preserve"><value>Win+G katmanı: oyun kaydı, FPS, ekran görüntüsü.</value></data>
+  <data name="Bl_xboxspeech" xml:space="preserve"><value>Xbox konuşmadan metne</value></data>
+  <data name="Bl_xboxspeech_D" xml:space="preserve"><value>Oyun sohbeti için Game Bar'ın konuşmadan metne özelliği.</value></data>
+  <data name="Bl_outlook" xml:space="preserve"><value>Outlook (yeni)</value></data>
+  <data name="Bl_outlook_D" xml:space="preserve"><value>Microsoft'un yeni posta uygulaması.</value></data>
+  <data name="Bl_copilot" xml:space="preserve"><value>Copilot</value></data>
+  <data name="Bl_copilot_D" xml:space="preserve"><value>Microsoft'un yapay zekâ asistanı uygulaması.</value></data>
+  <data name="Bl_teams" xml:space="preserve"><value>Microsoft Teams</value></data>
+  <data name="Bl_teams_D" xml:space="preserve"><value>Sohbet ve toplantı; okul ya da iş Teams kullanıyorsa bırak.</value></data>
+  <data name="Bl_onenote" xml:space="preserve"><value>Windows 10 için OneNote</value></data>
+  <data name="Bl_onenote_D" xml:space="preserve"><value>Eski OneNote; notlar OneDrive'da kalır.</value></data>
+  <data name="Bl_spotify" xml:space="preserve"><value>Spotify</value></data>
+  <data name="Bl_spotify_D" xml:space="preserve"><value>Müzik uygulaması (çoğu zaman reklam olarak kurulur).</value></data>
 </root>

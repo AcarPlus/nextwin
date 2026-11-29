@@ -17,7 +17,7 @@ public interface IAppsDialogs
     void OpenUrl(string url);
 }
 
-public enum AppsMode { Save, Restore, Updates, Drivers }
+public enum AppsMode { Save, Restore, Updates, Drivers, Bloat }
 
 /// <summary>One app row on the "My apps" page (either list).</summary>
 public sealed class AppRowViewModel : ObservableObject
@@ -124,8 +124,9 @@ public sealed class AppsViewModel : ObservableObject
         set
         {
             if (!Set(ref _mode, value)) return;
-            Raise(nameof(ShowSave)); Raise(nameof(ShowRestore)); Raise(nameof(ShowUpdates)); Raise(nameof(ShowDrivers));
+            Raise(nameof(ShowSave)); Raise(nameof(ShowRestore)); Raise(nameof(ShowUpdates)); Raise(nameof(ShowDrivers)); Raise(nameof(ShowBloat));
             if (value == AppsMode.Updates && Updates != null) _ = Updates.EnsureScannedAsync();
+            if (value == AppsMode.Bloat && Bloat != null) _ = Bloat.EnsureScannedAsync();
         }
     }
     // Two pills, one mode: switching either off selects the other.
@@ -133,6 +134,12 @@ public sealed class AppsViewModel : ObservableObject
     public bool ShowRestore { get => _mode == AppsMode.Restore; set => Mode = value ? AppsMode.Restore : AppsMode.Save; }
     public bool ShowDrivers { get => _mode == AppsMode.Drivers; set => Toggle(AppsMode.Drivers, value); }
     public bool ShowUpdates { get => _mode == AppsMode.Updates; set => Toggle(AppsMode.Updates, value); }
+    public bool ShowBloat { get => _mode == AppsMode.Bloat; set => Toggle(AppsMode.Bloat, value); }
+
+    private BloatViewModel? _bloat;
+    /// <summary>Unneeded Store apps tab; null hides its pill.</summary>
+    public BloatViewModel? Bloat { get => _bloat; set { if (Set(ref _bloat, value)) Raise(nameof(HasBloat)); } }
+    public bool HasBloat => _bloat != null;
 
     private UpdatesViewModel? _updates;
     /// <summary>winget upgrades tab; null hides its pill.</summary>

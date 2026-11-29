@@ -159,6 +159,26 @@ public class XamlSmokeTests
         Shows(ap, "Gamma.App");
         apps.ShowDrivers = true;
         Shows(ap, Loc("DrBackupTitle"));
+        var appx = new FakeProcessRunner((_, args, on) =>
+        {
+            if (!BloatAppsTests.Decode(args).Contains("'P|'")) { on("removed"); return 0; }
+            foreach (var n in new[] { "Clipchamp.Clipchamp", "Microsoft.BingNews", "Microsoft.BingWeather", "Microsoft.WindowsFeedbackHub",
+                         "Microsoft.Todos", "Microsoft.GamingApp", "Microsoft.YourPhone" })
+                on($"P|{n}|1.0|False");
+            on("V|Microsoft.MicrosoftSolitaireCollection|4.0|");
+            return 0;
+        });
+        apps.Bloat = new BloatViewModel(new BloatRemover(appx), true);
+        apps.Bloat.ScanAsync().GetAwaiter().GetResult();
+        apps.Bloat.SafeItems[0].Selected = true;
+        apps.Bloat.SafeItems[2].Selected = true;
+        apps.ShowBloat = true;
+        Shows(ap, Loc("BlGroupCareful"));
+        Shows(ap, Loc("Bl_clipchamp_D"));
+        Shot(ap, "nextwin-gereksiz-uygulamalar.png");
+        apps.Bloat.RemoveSelectedAsync().GetAwaiter().GetResult();
+        Shows(ap, Loc("BlSt_Removed"));
+        Shot(ap, "nextwin-gereksiz-kaldirildi.png");
 
         // ---- Maintenance: disk cleanup card with its "what will be deleted" list open ----
         var rig = new DiskCleanerTests.Rig();
