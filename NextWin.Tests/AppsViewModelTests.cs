@@ -49,16 +49,16 @@ public class AppsViewModelTests
         return path;
     }
 
-    // ---- save ----
+    // ---- scan (feeds the setup package tab) ----
 
     [Fact]
-    public async Task Scan_lists_every_app_ticked()
+    public async Task Scan_lists_every_app_and_splits_one_click_from_manual()
     {
         var env = New();
         await env.Vm.ScanAsync();
-        Assert.Equal(4, env.Vm.SaveItems.Count);
-        Assert.All(env.Vm.SaveItems, i => Assert.True(i.Selected));
-        Assert.Equal(4, env.Vm.SelectedSaveCount);
+        Assert.Equal(4, env.Vm.InstalledApps.Count);
+        Assert.Equal(env.Vm.InstalledApps.Count(a => a.OneClick), (await env.Vm.WingetAppsAsync()).Count);
+        Assert.Equal(env.Vm.InstalledApps.Count(a => !a.OneClick), (await env.Vm.ManualAppsAsync()).Count);
         Assert.False(env.Vm.IsScanning);
         Assert.Empty(env.Runner.Calls);
         env.Dir.Dispose();
@@ -77,85 +77,42 @@ public class AppsViewModelTests
     }
 
     [Fact]
-    public async Task Scan_failure_is_reported_not_thrown()
+    public async Task EnsureScanned_waits_for_a_running_scan()
+    {
+        using var env = New().Dir;
+        var gate = new TaskCompletionSource<ScanResult>();
+        var vm = new AppsViewModel(_ => gate.Task, new FakeProcessRunner((_, _, _) => 0), new FakeDialogs(), () => true, () => env.Path);
+        var first = vm.ScanAsync();
+        var manual = vm.ManualAppsAsync();
+        Assert.False(manual.IsCompleted);
+        gate.SetResult(new ScanResult(SampleApps(), true, null));
+        await first;
+        Assert.NotEmpty(await manual);
+    }
+
+    [Fact]
+    public async Task Scan_failure_is_kept_not_thrown()
     {
         using var dir = new TempDir();
         var vm = new AppsViewModel(_ => throw new InvalidOperationException("boom"), new FakeProcessRunner((_, _, _) => 0),
             new FakeDialogs(), () => true, () => dir.Path);
         await vm.ScanAsync();
-        Assert.True(vm.HasSaveMessage);
-        Assert.True(vm.SaveMessageIsError);
-        Assert.Contains("boom", vm.SaveMessage);
+        Assert.Contains("boom", vm.ScanWarning);
         Assert.False(vm.IsBusy);
     }
 
     [Fact]
-    public async Task Scan_warning_is_shown()
-    {
-        var env = New(winget: false, warning: "winget-missing");
-        await env.Vm.ScanAsync();
-        Assert.True(env.Vm.HasSaveMessage);
-        Assert.True(env.Vm.SaveMessageIsError);
-        env.Dir.Dispose();
-    }
-
-    [Fact]
-    public async Task Unticking_changes_the_count_and_the_saved_file()
+    public async Task List_and_profile_files_hold_exactly_the_given_apps()
     {
         var env = New();
         await env.Vm.ScanAsync();
-        env.Vm.SaveItems.Single(i => i.Name == "Delta Suite").Selected = false;
-        env.Vm.SaveItems.Single(i => i.Name == "Beta Player").Selected = false;
-        Assert.Equal(2, env.Vm.SelectedSaveCount);
-
-        env.Dialogs.SavePath = env.Dir.File("out.json");
-        env.Vm.Save();
-
-        var saved = AppSnapshot.FromJson(File.ReadAllText(env.Dialogs.SavePath));
+        var some = env.Vm.InstalledApps.Where(a => a.Name is "Alpha Editor" or "Gamma Tool").ToList();
+        var saved = AppSnapshot.FromJson(env.Vm.AppListJson(some));
         Assert.Equal(new[] { "Alpha Editor", "Gamma Tool" }, saved.Apps.Select(a => a.Name).Order());
         Assert.Equal("Windows test", saved.Windows);
-        Assert.False(env.Vm.SaveMessageIsError);
+        var profile = NextWin.Core.Profile.ProfileFile.Parse(env.Vm.ProfileJson(some)!);
+        Assert.Equal(2, profile.Apps.Count);
         Assert.Empty(env.Runner.Calls);
-        env.Dir.Dispose();
-    }
-
-    [Fact]
-    public async Task Select_none_and_all()
-    {
-        var env = New();
-        await env.Vm.ScanAsync();
-        env.Vm.SelectNoneCommand.Execute(null);
-        Assert.Equal(0, env.Vm.SelectedSaveCount);
-        Assert.False(env.Vm.SaveCommand.CanExecute(null));
-        env.Vm.SelectAllCommand.Execute(null);
-        Assert.Equal(4, env.Vm.SelectedSaveCount);
-        Assert.True(env.Vm.SaveCommand.CanExecute(null));
-        env.Dir.Dispose();
-    }
-
-    [Fact]
-    public async Task Save_asks_for_a_json_file_name_in_documents_by_default()
-    {
-        var env = New();
-        await env.Vm.ScanAsync();
-        env.Vm.Save(); // dialog answers "cancelled"
-        Assert.Equal(env.Dir.Path, env.Dialogs.LastInitialDir);
-        Assert.EndsWith(".json", env.Dialogs.LastSuggestedName);
-        Assert.False(env.Vm.HasSaveMessage);
-        Assert.Empty(Directory.GetFiles(env.Dir.Path));
-        env.Dir.Dispose();
-    }
-
-    [Fact]
-    public async Task Save_to_an_unwritable_path_reports_an_error()
-    {
-        var env = New();
-        await env.Vm.ScanAsync();
-        // A file used as a directory: cannot be created.
-        File.WriteAllText(env.Dir.File("blocker"), "x");
-        env.Dialogs.SavePath = Path.Combine(env.Dir.File("blocker"), "out.json");
-        env.Vm.Save();
-        Assert.True(env.Vm.SaveMessageIsError);
         env.Dir.Dispose();
     }
 
@@ -373,22 +330,25 @@ public class AppsViewModelTests
     // ---- misc ----
 
     [Fact]
-    public void Mode_pills_are_exclusive()
+    public void Mode_pills_are_exclusive_and_start_on_the_setup_package()
     {
         var env = New();
-        Assert.True(env.Vm.ShowSave);
+        Assert.True(env.Vm.ShowSetups);
         env.Vm.ShowRestore = true;
-        Assert.False(env.Vm.ShowSave);
-        env.Vm.ShowRestore = false; // unticking one selects the other
-        Assert.True(env.Vm.ShowSave);
+        Assert.False(env.Vm.ShowSetups);
+        env.Vm.ShowRestore = false; // unticking the active one returns to the setup package
+        Assert.True(env.Vm.ShowSetups);
+        env.Vm.ShowSetups = false; // the first tab cannot be switched off
+        Assert.True(env.Vm.ShowSetups);
         env.Dir.Dispose();
     }
 
     [Fact]
     public void Every_apps_string_exists_in_both_languages()
     {
-        var keys = new[] { "NavApps", "AppsPageTitle", "AppsPageSub", "AppsModeSave", "AppsModeRestore", "AppsSaveButton", "AppsInstall",
-            "AppsCancel", "AppsOpenDownload", "AppsSearchWeb", "AppsSt_Installed", "AppsSt_Failed", "AppsRestoreDone", "AppsSaved" };
+        var keys = new[] { "NavApps", "AppsPageTitle", "AppsPageSub", "SuMode", "AppsModeRestore", "AppsInstall",
+            "AppsCancel", "AppsOpenDownload", "AppsSearchWeb", "AppsSt_Installed", "AppsSt_Failed", "AppsRestoreDone",
+            "SuKindList", "SuKindProfile", "SuGroupWinget", "SuGroupFound", "SuGroupMissing", "SuIncludeSelfSub" };
         var l = Loc.Instance;
         string before = l.CurrentCode;
         try
@@ -399,9 +359,9 @@ public class AppsViewModelTests
                 foreach (var k in keys) Assert.NotEqual(k, l[k]);
             }
             l.SetCulture("en");
-            var en = l["AppsModeSave"];
+            var en = l["SuMode"];
             l.SetCulture("tr");
-            Assert.NotEqual(en, l["AppsModeSave"]);
+            Assert.NotEqual(en, l["SuMode"]);
         }
         finally { l.SetCulture(before); }
     }

@@ -2,24 +2,27 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Input;
 using NextWin.Core.Apps;
+using NextWin.Core.IO;
 using NextWin.Infrastructure;
 
 namespace NextWin.ViewModels;
 
-public enum SetupFilter { All, Found, Missing }
+public enum SetupFilter { All, Winget, Found, Missing }
 
-/// <summary>An app installed by hand and the installer found (or picked) for it.</summary>
+/// <summary>Which list file goes into the package: the app list, or the profile (apps + the settings that are on).</summary>
+public enum SetupListKind { AppList, Profile }
+
+/// <summary>An app installed by hand and the installer found (or picked) for it. Ticked = goes into the package.</summary>
 public sealed class SetupRowViewModel : ObservableObject
 {
     private static Loc L => Loc.Instance;
     private SetupFile? _file;
-    private bool _selected, _isVisible = true;
+    private bool _selected = true, _isVisible = true;
 
     internal SetupRowViewModel(AppEntry app, SetupFile? file, Action<SetupRowViewModel> pick)
     {
         App = app;
         _file = file;
-        _selected = file != null;
         PickCommand = new RelayCommand(_ => pick(this));
         ClearCommand = new RelayCommand(_ => File = null, _ => _file != null);
     }
@@ -36,7 +39,7 @@ public sealed class SetupRowViewModel : ObservableObject
         internal set
         {
             if (!Set(ref _file, value)) return;
-            Selected = value != null;
+            if (value != null) Selected = true;
             foreach (var n in new[] { nameof(HasFile), nameof(IsMissing), nameof(FileName), nameof(Detail), nameof(PickText) }) Raise(n);
             CommandManager.InvalidateRequerySuggested();
         }
@@ -50,11 +53,8 @@ public sealed class SetupRowViewModel : ObservableObject
     }.Where(s => !string.IsNullOrEmpty(s)));
     public string PickText => L[_file == null ? "SuPick" : "SuChange"];
 
-    public bool Selected
-    {
-        get => _selected;
-        set { var v = value && _file != null; if (!Set(ref _selected, v) && v != value) Raise(); }
-    }
+    /// <summary>Ticked: the app goes into the list (and its installer, when there is one, into the folder).</summary>
+    public bool Selected { get => _selected; set => Set(ref _selected, value); }
     public bool IsVisible { get => _isVisible; internal set => Set(ref _isVisible, value); }
 
     internal static string SizeText(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):0.0} GB"
@@ -63,18 +63,22 @@ public sealed class SetupRowViewModel : ObservableObject
     internal void RaiseTexts() { Raise(nameof(FileName)); Raise(nameof(Detail)); Raise(nameof(PickText)); }
 }
 
-/// <summary>A winget app whose installer "winget download" can fetch; the user ticks which ones go into the folder.</summary>
+/// <summary>An app winget (or the Microsoft Store) installs with one click. Ticked = goes into the package.</summary>
 public sealed class WingetSetupRowViewModel : ObservableObject
 {
+    private static Loc L => Loc.Instance;
     private bool _selected = true, _isVisible = true;
     internal WingetSetupRowViewModel(AppEntry app) { App = app; }
     public AppEntry App { get; }
     public string Name => App.Name;
     public string Publisher => App.Publisher ?? "";
     public string PackageId => App.PackageId ?? "";
-    public string Detail => string.Join("  ·  ", new[] { App.PackageId, App.Version }.Where(s => !string.IsNullOrEmpty(s)));
+    public bool IsStore => App.Source == AppSource.Store;
+    public string Detail => string.Join("  ·  ", new[] { IsStore ? L["AppsKindStore"] : App.PackageId, App.Version }
+        .Where(s => !string.IsNullOrEmpty(s)));
     public bool Selected { get => _selected; set => Set(ref _selected, value); }
     public bool IsVisible { get => _isVisible; internal set => Set(ref _isVisible, value); }
+    internal void RaiseTexts() => Raise(nameof(Detail));
 }
 
 /// <summary>A folder the user added to the setup search.</summary>
@@ -91,10 +95,10 @@ public sealed class SetupFolderViewModel
 }
 
 /// <summary>
-/// My apps › Setup files: for every app installed by hand, finds its installer (Downloads, Package Cache, registered
-/// install sources and the user's own folders, which are remembered), lets the user pick or change one by hand, then
-/// copies the ticked installers into one dated folder (optionally a zip) with a manifest and the app list, so a fresh
-/// Windows can install them without downloading again.
+/// My apps › Create setup package: lists every app in three groups (winget / Store apps first, then apps installed by hand
+/// whose installer was found, then the ones without one). The ticked apps go into one dated folder or zip (on the Desktop
+/// by default) with their installers, the app list or the profile, optionally the winget installers and nextwin itself,
+/// so a fresh Windows only has to start NextWin.exe from it.
 /// </summary>
 public sealed class SetupsViewModel : ObservableObject
 {
@@ -107,12 +111,12 @@ public sealed class SetupsViewModel : ObservableObject
     private readonly Action<IReadOnlyList<string>> _saveFolders;
     private readonly IUiDialogs _dialogs;
     private readonly Func<string, string?> _pickFile;
-    private readonly Func<string?> _appListJson;
-    private readonly Func<string> _documentsDir;
+    private readonly Func<IReadOnlyList<AppEntry>, string?> _appListJson;
+    private readonly Func<string> _baseDir;
     private readonly Action<Action> _post;
     private readonly List<string> _log = new();
 
-    private bool _scanned, _isScanning, _isCollecting, _zip;
+    private bool _scanned, _isScanning, _isCollecting, _zip = true;
     private string _target, _search = "";
     private SetupFilter _filter = SetupFilter.All;
     private int _done, _total;
@@ -125,24 +129,23 @@ public sealed class SetupsViewModel : ObservableObject
     /// <param name="defaultRoots">Downloads, Package Cache and registered install sources.</param>
     /// <param name="savedFolders">The user's own search folders remembered from last time.</param>
     /// <param name="pickFile">Shows a file picker for one installer; null = cancelled.</param>
-    /// <param name="appListJson">The app list to store next to the installers (null = none).</param>
+    /// <param name="appListJson">The app list file for the given apps.</param>
+    /// <param name="baseDir">Where the dated package folder goes by default (the Desktop in the app).</param>
     public SetupsViewModel(Func<Task<IReadOnlyList<AppEntry>>> manualApps, SetupFinder finder, Func<IReadOnlyList<SetupRoot>> defaultRoots,
         IEnumerable<string> savedFolders, Action<IReadOnlyList<string>> saveFolders, IUiDialogs dialogs, Func<string, string?> pickFile,
-        Func<string?> appListJson, Func<string> documentsDir, Action<Action>? post = null, Func<DateTime>? now = null)
+        Func<IReadOnlyList<AppEntry>, string?> appListJson, Func<string> baseDir, Action<Action>? post = null, Func<DateTime>? now = null)
     {
         _manualApps = manualApps; _finder = finder; _defaultRoots = defaultRoots; _saveFolders = saveFolders;
-        _dialogs = dialogs; _pickFile = pickFile; _appListJson = appListJson; _documentsDir = documentsDir;
+        _dialogs = dialogs; _pickFile = pickFile; _appListJson = appListJson; _baseDir = baseDir;
         _post = post ?? (a => a());
-        _target = Path.Combine(documentsDir(), SetupCollector.FolderName(now?.Invoke() ?? DateTime.Now));
+        _target = Path.Combine(baseDir(), SetupCollector.FolderName(now?.Invoke() ?? DateTime.Now));
         foreach (var f in savedFolders.Where(f => !string.IsNullOrWhiteSpace(f)).Distinct(StringComparer.OrdinalIgnoreCase))
             Folders.Add(new SetupFolderViewModel(f, RemoveFolder));
 
         RefreshCommand = new RelayCommand(async _ => await ScanAsync(), _ => !IsBusy);
         AddFolderCommand = new RelayCommand(async _ => await AddFolderAsync(), _ => !IsBusy);
-        SelectAllCommand = new RelayCommand(_ => { foreach (var r in Items.Where(r => r.IsVisible)) r.Selected = true; }, _ => !IsBusy);
-        SelectNoneCommand = new RelayCommand(_ => { foreach (var r in Items.Where(r => r.IsVisible)) r.Selected = false; }, _ => !IsBusy);
-        WingetSelectAllCommand = new RelayCommand(_ => { foreach (var r in WingetItems.Where(r => r.IsVisible)) r.Selected = true; }, _ => !IsBusy);
-        WingetSelectNoneCommand = new RelayCommand(_ => { foreach (var r in WingetItems.Where(r => r.IsVisible)) r.Selected = false; }, _ => !IsBusy);
+        SelectAllCommand = new RelayCommand(_ => SetVisible(true), _ => !IsBusy);
+        SelectNoneCommand = new RelayCommand(_ => SetVisible(false), _ => !IsBusy);
         ChooseTargetCommand = new RelayCommand(_ => ChooseTarget(), _ => !IsBusy);
         CollectCommand = new RelayCommand(async _ => await CollectAsync(), _ => !IsBusy && HasWork);
         CancelCommand = new RelayCommand(_ => _cts?.Cancel(), _ => IsBusy);
@@ -151,18 +154,17 @@ public sealed class SetupsViewModel : ObservableObject
         L.CultureChanged += () =>
         {
             foreach (var r in Items) r.RaiseTexts();
+            foreach (var w in WingetItems) w.RaiseTexts();
             RaiseCounts(); Raise(nameof(ProgressText)); Raise(nameof(Message));
         };
     }
 
+    /// <summary>Every app installed by hand (found and missing); <see cref="FoundItems"/> / <see cref="MissingItems"/> show them split.</summary>
     public ObservableCollection<SetupRowViewModel> Items { get; } = new();
-    /// <summary>The winget apps shown while "download winget installers" is on; only the ticked ones are downloaded.</summary>
+    public ObservableCollection<SetupRowViewModel> FoundItems { get; } = new();
+    public ObservableCollection<SetupRowViewModel> MissingItems { get; } = new();
+    /// <summary>The winget and Store apps (shown first).</summary>
     public ObservableCollection<WingetSetupRowViewModel> WingetItems { get; } = new();
-    public ICommand WingetSelectAllCommand { get; }
-    public ICommand WingetSelectNoneCommand { get; }
-    public bool ShowWingetList => _includeWinget && WingetItems.Count > 0;
-    public int WingetSelectedCount => WingetItems.Count(i => i.Selected);
-    public string WingetHeaderText => L.Format("SuWingetHeader", WingetSelectedCount, WingetItems.Count);
     public ObservableCollection<SetupFolderViewModel> Folders { get; } = new();
     public bool HasFolders => Folders.Count > 0;
 
@@ -176,14 +178,21 @@ public sealed class SetupsViewModel : ObservableObject
         CommandManager.InvalidateRequerySuggested();
     }
 
-    // ---- list, search, filter ----
-    public bool HasItems => Items.Count > 0;
-    public bool ShowEmpty => _scanned && !IsBusy && Items.Count == 0 && !ShowWingetList;
-    public bool ShowNoMatches => (Items.Count > 0 || ShowWingetList) && !Items.Any(i => i.IsVisible) && !(ShowWingetList && WingetItems.Any(i => i.IsVisible));
+    // ---- list, groups, search, filter ----
+    public bool HasItems => Items.Count > 0 || WingetItems.Count > 0;
+    public bool ShowEmpty => _scanned && !IsBusy && !HasItems;
+    public bool ShowNoMatches => HasItems && !ShowWingetGroup && !ShowFoundGroup && !ShowMissingGroup;
+    public bool ShowWingetGroup => WingetItems.Any(i => i.IsVisible);
+    public bool ShowFoundGroup => FoundItems.Any(i => i.IsVisible);
+    public bool ShowMissingGroup => MissingItems.Any(i => i.IsVisible);
     public int FoundCount => Items.Count(i => i.HasFile);
-    public int SelectedCount => Items.Count(i => i.Selected);
+    public int SelectedCount => Items.Count(i => i.Selected) + WingetItems.Count(i => i.Selected);
     public long SelectedBytes => Items.Where(i => i.Selected && i.File != null).Sum(i => i.File!.Length);
     public string CountText => L.Format("SuCount", SelectedCount, SetupRowViewModel.SizeText(SelectedBytes));
+    public int WingetSelectedCount => WingetItems.Count(i => i.Selected);
+    public string WingetHeaderText => L.Format("SuGroupWinget", WingetSelectedCount, WingetItems.Count);
+    public string FoundHeaderText => L.Format("SuGroupFound", FoundItems.Count(i => i.Selected), FoundItems.Count);
+    public string MissingHeaderText => L.Format("SuGroupMissing", MissingItems.Count(i => i.Selected), MissingItems.Count);
 
     public string SearchText
     {
@@ -195,68 +204,95 @@ public sealed class SetupsViewModel : ObservableObject
 
     public SetupFilter Filter { get => _filter; set { if (Set(ref _filter, value)) ApplyFilter(); } }
     public bool FilterAll { get => _filter == SetupFilter.All; set { if (value) Filter = SetupFilter.All; else Raise(); } }
+    public bool FilterWinget { get => _filter == SetupFilter.Winget; set => Filter = value ? SetupFilter.Winget : SetupFilter.All; }
     public bool FilterFound { get => _filter == SetupFilter.Found; set => Filter = value ? SetupFilter.Found : SetupFilter.All; }
     public bool FilterMissing { get => _filter == SetupFilter.Missing; set => Filter = value ? SetupFilter.Missing : SetupFilter.All; }
-    private int Matching(Func<SetupRowViewModel, bool> f) => Items.Count(i => f(i) && AppSearch.Matches(_search, i.Name, i.Publisher, i.File?.FileName));
-    public string ChipAllText => L.Format("AppsChipAll", Matching(_ => true));
-    public string ChipFoundText => L.Format("SuChipFound", Matching(i => i.HasFile));
-    public string ChipMissingText => L.Format("SuChipMissing", Matching(i => !i.HasFile));
+    private bool Hit(SetupRowViewModel i) => AppSearch.Matches(_search, i.Name, i.Publisher, i.File?.FileName);
+    private bool Hit(WingetSetupRowViewModel w) => AppSearch.Matches(_search, w.Name, w.Publisher, w.PackageId);
+    public string ChipAllText => L.Format("AppsChipAll", Items.Count(Hit) + WingetItems.Count(Hit));
+    public string ChipWingetText => L.Format("AppsChipWinget", WingetItems.Count(Hit));
+    public string ChipFoundText => L.Format("SuChipFound", Items.Count(i => i.HasFile && Hit(i)));
+    public string ChipMissingText => L.Format("SuChipMissing", Items.Count(i => !i.HasFile && Hit(i)));
 
     private void ApplyFilter()
     {
         foreach (var r in Items)
-            r.IsVisible = AppSearch.Matches(_search, r.Name, r.Publisher, r.File?.FileName) &&
-                          (_filter == SetupFilter.All || (_filter == SetupFilter.Found) == r.HasFile);
-        // winget rows have a file to come (winget downloads it): shown under All and Found.
+            r.IsVisible = Hit(r) && (_filter == SetupFilter.All || (_filter == SetupFilter.Found && r.HasFile) || (_filter == SetupFilter.Missing && !r.HasFile));
         foreach (var w in WingetItems)
-            w.IsVisible = _filter != SetupFilter.Missing && AppSearch.Matches(_search, w.Name, w.Publisher, w.PackageId);
+            w.IsVisible = Hit(w) && _filter is SetupFilter.All or SetupFilter.Winget;
         RaiseCounts();
+    }
+
+    /// <summary>Puts every manual row under its heading (found first, then missing), in name order.</summary>
+    private void Regroup()
+    {
+        static void Fill(ObservableCollection<SetupRowViewModel> target, IEnumerable<SetupRowViewModel> rows)
+        {
+            var list = rows.OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            if (target.SequenceEqual(list)) return;
+            target.Clear();
+            foreach (var r in list) target.Add(r);
+        }
+        Fill(FoundItems, Items.Where(i => i.HasFile));
+        Fill(MissingItems, Items.Where(i => !i.HasFile));
+    }
+
+    private void SetVisible(bool value)
+    {
+        foreach (var r in Items.Where(r => r.IsVisible)) r.Selected = value;
+        foreach (var w in WingetItems.Where(w => w.IsVisible)) w.Selected = value;
     }
 
     private void RaiseCounts()
     {
         foreach (var n in new[] { nameof(HasItems), nameof(ShowEmpty), nameof(ShowNoMatches), nameof(FoundCount), nameof(SelectedCount),
-                     nameof(SelectedBytes), nameof(CountText), nameof(FilterAll), nameof(FilterFound), nameof(FilterMissing),
-                     nameof(ChipAllText), nameof(ChipFoundText), nameof(ChipMissingText), nameof(HasFolders),
-                     nameof(ShowWingetList), nameof(WingetSelectedCount), nameof(WingetHeaderText), nameof(IncludeWingetText) })
+                     nameof(SelectedBytes), nameof(CountText), nameof(FilterAll), nameof(FilterWinget), nameof(FilterFound), nameof(FilterMissing),
+                     nameof(ChipAllText), nameof(ChipWingetText), nameof(ChipFoundText), nameof(ChipMissingText), nameof(HasFolders),
+                     nameof(ShowWingetGroup), nameof(ShowFoundGroup), nameof(ShowMissingGroup), nameof(WingetSelectedCount),
+                     nameof(WingetHeaderText), nameof(FoundHeaderText), nameof(MissingHeaderText), nameof(IncludeWingetText) })
             Raise(n);
         CommandManager.InvalidateRequerySuggested();
     }
 
-    // ---- target ----
+    // ---- what goes into the package ----
     public string TargetFolder { get => _target; set => Set(ref _target, value ?? ""); }
+    /// <summary>One zip instead of a folder (on by default: one file to carry).</summary>
     public bool Zip { get => _zip; set => Set(ref _zip, value); }
 
-    // ---- extras: winget installers, profile, nextwin itself ----
-    private bool _includeWinget, _includeProfile, _includeSelf = true;
-    /// <summary>The winget apps on this PC (null = option hidden).</summary>
+    private bool _includeWinget, _includeSelf = true;
+    private SetupListKind _listKind = SetupListKind.AppList;
+    private Func<IReadOnlyList<AppEntry>, string?>? _profileJson;
+    private Func<string?>? _selfExe;
+
+    /// <summary>The winget and Store apps on this PC (null = none shown).</summary>
     public Func<Task<IReadOnlyList<AppEntry>>>? WingetApps { get; set; }
     /// <summary>Runs "winget download".</summary>
     public IProcessRunner? Runner { get; set; }
     public Func<bool> WingetAvailable { get; set; } = () => true;
-    /// <summary>The profile file (apps + applied settings); null = option hidden.</summary>
-    public Func<string?>? ProfileJson { get; set; }
     public bool CanIncludeWinget => WingetApps != null && Runner != null;
-    public bool CanIncludeProfile => ProfileJson != null;
-    public bool IncludeWinget
-    {
-        get => _includeWinget;
-        set
-        {
-            if (!Set(ref _includeWinget, value)) return;
-            // The scan already read the winget apps; read them here only when it has not run yet.
-            if (value && WingetItems.Count == 0 && !IsBusy) _ = LoadWingetAppsAsync();
-            ApplyFilter();
-        }
-    }
-    public bool IncludeProfile { get => _includeProfile; set { if (Set(ref _includeProfile, value)) CommandManager.InvalidateRequerySuggested(); } }
-    public string IncludeWingetText => WingetItems.Count == 0 ? L.Format("SuIncludeWinget", 0)
-        : L.Format("SuIncludeWingetSel", WingetSelectedCount, WingetItems.Count);
+    /// <summary>Also let winget download the installers of the ticked winget apps (Store apps cannot be downloaded).</summary>
+    public bool IncludeWinget { get => _includeWinget; set { if (Set(ref _includeWinget, value)) CommandManager.InvalidateRequerySuggested(); } }
+    public string IncludeWingetText => L.Format("SuIncludeWingetSel", WingetItems.Count(w => w.Selected && !w.IsStore));
 
-    /// <summary>The running nextwin exe when it can be copied into the folder; null hides the option.</summary>
+    /// <summary>The profile file (apps + the settings that are on) for the given apps; null hides the choice.</summary>
+    public Func<IReadOnlyList<AppEntry>, string?>? ProfileJson
+    {
+        get => _profileJson;
+        set { _profileJson = value; if (value == null && _listKind == SetupListKind.Profile) ListKind = SetupListKind.AppList; Raise(nameof(CanIncludeProfile)); }
+    }
+    public bool CanIncludeProfile => _profileJson != null;
+    /// <summary>The package holds one list: the app list, or the profile (which already lists the apps).</summary>
+    public SetupListKind ListKind
+    {
+        get => _listKind;
+        set { if (Set(ref _listKind, value)) { Raise(nameof(UseAppList)); Raise(nameof(UseProfile)); CommandManager.InvalidateRequerySuggested(); } }
+    }
+    public bool UseAppList { get => _listKind == SetupListKind.AppList; set { if (value) ListKind = SetupListKind.AppList; else Raise(); } }
+    public bool UseProfile { get => _listKind == SetupListKind.Profile; set { if (value && CanIncludeProfile) ListKind = SetupListKind.Profile; else Raise(); } }
+
+    /// <summary>The running nextwin exe when it can be copied into the package; null hides the option.</summary>
     public Func<string?>? SelfExe { get => _selfExe; set { _selfExe = value; Raise(nameof(CanIncludeSelf)); } }
-    private Func<string?>? _selfExe;
-    public bool CanIncludeSelf => SelfExe?.Invoke() != null;
+    public bool CanIncludeSelf => _selfExe?.Invoke() != null;
     public bool IncludeSelf { get => _includeSelf; set => Set(ref _includeSelf, value); }
 
     private async Task LoadWingetAppsAsync()
@@ -265,23 +301,20 @@ public sealed class SetupsViewModel : ObservableObject
         IReadOnlyList<AppEntry> apps;
         try { apps = await WingetApps(); } catch { apps = Array.Empty<AppEntry>(); }
         // Keep the user's ticks when the list is read again (a new app starts ticked).
-        var ticks = WingetItems.ToDictionary(w => w.PackageId, w => w.Selected, StringComparer.OrdinalIgnoreCase);
-        foreach (var w in WingetItems) w.PropertyChanged -= OnWingetRowChanged;
+        var ticks = WingetItems.GroupBy(Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Selected, StringComparer.OrdinalIgnoreCase);
+        foreach (var w in WingetItems) w.PropertyChanged -= OnRowChanged;
         WingetItems.Clear();
-        foreach (var a in apps.Where(a => !string.IsNullOrEmpty(a.PackageId)).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
+        foreach (var a in apps.Where(a => a.OneClick).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
         {
-            var row = new WingetSetupRowViewModel(a) { Selected = ticks.GetValueOrDefault(a.PackageId!, true) };
-            row.PropertyChanged += OnWingetRowChanged;
+            var row = new WingetSetupRowViewModel(a);
+            row.Selected = ticks.GetValueOrDefault(Key(row), true);
+            row.PropertyChanged += OnRowChanged;
             WingetItems.Add(row);
         }
-        ApplyFilter();
     }
+    private static string Key(WingetSetupRowViewModel w) => w.App.PackageId ?? w.App.Name;
 
-    private void OnWingetRowChanged(object? s, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(WingetSetupRowViewModel.Selected)) RaiseCounts();
-    }
-    private bool HasWork => SelectedCount > 0 || (_includeWinget && WingetSelectedCount > 0) || _includeProfile;
+    private bool HasWork => SelectedCount > 0 || UseProfile;
 
     public int Done { get => _done; private set { if (Set(ref _done, value)) { Raise(nameof(ProgressText)); Raise(nameof(Percent)); } } }
     public int Total { get => _total; private set { if (Set(ref _total, value)) { Raise(nameof(ProgressText)); Raise(nameof(Percent)); Raise(nameof(ShowProgress)); } } }
@@ -321,6 +354,7 @@ public sealed class SetupsViewModel : ObservableObject
             var apps = await _manualApps();
             var roots = _defaultRoots().Concat(Folders.Select(f => new SetupRoot(f.Path, SetupOrigin.UserFolder))).ToList();
             var picked = Items.Where(i => i.File?.Origin == SetupOrigin.Picked).ToDictionary(i => i.App.Name, i => i.File!, StringComparer.OrdinalIgnoreCase);
+            var ticks = Items.GroupBy(i => i.App.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Selected, StringComparer.OrdinalIgnoreCase);
             var found = await Task.Run(() =>
             {
                 var files = _finder.Collect(roots, cts.Token);
@@ -331,6 +365,7 @@ public sealed class SetupsViewModel : ObservableObject
             foreach (var (app, file) in found.OrderBy(x => x.File == null).ThenBy(x => x.App.Name, StringComparer.CurrentCultureIgnoreCase))
             {
                 var row = new SetupRowViewModel(app, file, Pick);
+                if (ticks.TryGetValue(app.Name, out var t)) row.Selected = t;
                 row.PropertyChanged += OnRowChanged;
                 Items.Add(row);
             }
@@ -348,18 +383,20 @@ public sealed class SetupsViewModel : ObservableObject
         {
             _cts = null;
             IsScanning = false;
+            Regroup();
             ApplyFilter();
         }
     }
 
     private void OnRowChanged(object? s, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(SetupRowViewModel.Selected) or nameof(SetupRowViewModel.File)) RaiseCounts();
+        if (e.PropertyName == nameof(SetupRowViewModel.File)) { Regroup(); ApplyFilter(); }
+        else if (e.PropertyName == nameof(SetupRowViewModel.Selected)) RaiseCounts();
     }
 
     private void Pick(SetupRowViewModel row)
     {
-        var start = row.File != null ? Path.GetDirectoryName(row.File.Path) ?? _documentsDir()
+        var start = row.File != null ? Path.GetDirectoryName(row.File.Path) ?? _baseDir()
             : Folders.FirstOrDefault()?.Path ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
         var path = _pickFile(start);
         if (string.IsNullOrEmpty(path) || !SetupFinder.IsSetupFile(path)) return;
@@ -367,7 +404,6 @@ public sealed class SetupsViewModel : ObservableObject
         {
             var fi = new FileInfo(path);
             row.File = _finder.Describe(path, fi.Length, fi.LastWriteTimeUtc);
-            ApplyFilter();
         }
         catch (Exception ex)
         {
@@ -378,7 +414,7 @@ public sealed class SetupsViewModel : ObservableObject
 
     private async Task AddFolderAsync()
     {
-        var picked = _dialogs.PickFolder(Folders.LastOrDefault()?.Path ?? _documentsDir());
+        var picked = _dialogs.PickFolder(Folders.LastOrDefault()?.Path ?? _baseDir());
         if (string.IsNullOrWhiteSpace(picked) || Folders.Any(f => f.Path.Equals(picked, StringComparison.OrdinalIgnoreCase))) return;
         Folders.Add(new SetupFolderViewModel(picked, RemoveFolder));
         _saveFolders(Folders.Select(f => f.Path).ToList());
@@ -396,7 +432,7 @@ public sealed class SetupsViewModel : ObservableObject
 
     private void ChooseTarget()
     {
-        var start = Path.GetDirectoryName(TargetFolder) is { Length: > 0 } p && Directory.Exists(p) ? p : _documentsDir();
+        var start = Path.GetDirectoryName(TargetFolder) is { Length: > 0 } p && Directory.Exists(p) ? p : _baseDir();
         var picked = _dialogs.PickFolder(start);
         if (picked == null) return;
         // A parent folder gets the dated subfolder, so the installers never mix with other files.
@@ -405,14 +441,13 @@ public sealed class SetupsViewModel : ObservableObject
 
     public async Task CollectAsync()
     {
-        if (IsBusy) return;
+        if (IsBusy || !HasWork) return;
         var picks = Items.Where(i => i.Selected && i.File != null).Select(i => new SetupPick(i.App, i.File!.Path, i.File.Length)).ToList();
-        if (_includeWinget && WingetItems.Count == 0) await LoadWingetAppsAsync();
-        IReadOnlyList<AppEntry> winget = _includeWinget && WingetAvailable()
-            ? WingetItems.Where(w => w.Selected).Select(w => w.App).ToList() : Array.Empty<AppEntry>();
-        if (picks.Count == 0 && winget.Count == 0 && !_includeProfile) return;
+        var listed = WingetItems.Where(w => w.Selected).Select(w => w.App).Concat(Items.Where(i => i.Selected).Select(i => i.App)).ToList();
+        IReadOnlyList<AppEntry> winget = _includeWinget && Runner != null && WingetAvailable()
+            ? WingetItems.Where(w => w.Selected && !w.IsStore).Select(w => w.App).ToList() : Array.Empty<AppEntry>();
         var folder = TargetFolder.Trim();
-        if (NextWin.Core.Drivers.DriverBackup.Check(folder) != NextWin.Core.Drivers.FolderProblem.None) { SetMessage(() => L["DrBadFolder"], true); return; }
+        if (FolderCheck.Check(folder) != FolderProblem.None) { SetMessage(() => L["SuBadFolder"], true); return; }
         if (picks.Any(p => p.SourcePath.StartsWith(folder.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)))
         { SetMessage(() => L["SuTargetInside"], true); return; }
 
@@ -424,10 +459,13 @@ public sealed class SetupsViewModel : ObservableObject
         IsCollecting = true;
         try
         {
-            var r = await SetupCollector.CollectAsync(picks, folder, Zip, _appListJson(),
+            // One list only: the profile already holds the apps.
+            var profile = UseProfile ? _profileJson?.Invoke(listed) : null;
+            var list = profile == null ? _appListJson(listed) : null;
+            var r = await SetupCollector.CollectAsync(picks, folder, Zip, list,
                 (d, t, name) => _post(() => { _currentName = name; Total = t; Done = d; Raise(nameof(ProgressText)); }),
                 l => _post(() => AppendLog(l)), cts.Token,
-                new CollectExtras(winget, Runner, _includeProfile ? ProfileJson?.Invoke() : null, _includeSelf ? SelfExe?.Invoke() : null));
+                new CollectExtras(winget, Runner, profile, _includeSelf ? _selfExe?.Invoke() : null));
             SetMessage(() => L.Format(r.Zipped ? "SuDoneZip" : "SuDone", r.Copied, SetupRowViewModel.SizeText(r.Bytes), r.Output), r.Failed > 0);
         }
         catch (OperationCanceledException) { SetMessage(() => L["SuCancelled"], true); }

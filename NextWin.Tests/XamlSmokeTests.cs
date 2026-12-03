@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using NextWin.Core.Apps;
-using NextWin.Core.Drivers;
 using NextWin.Core.IO;
 using NextWin.Core.Registry;
 using NextWin.Core.Startup;
@@ -123,18 +122,15 @@ public class XamlSmokeTests
         tweaks.ShowStartup = true;
         Shows(tp, "chat.exe");
 
-        // ---- My apps: save, restore, drivers ----
-        var fs = new MemoryFileSystem();
+        // ---- My apps: restore a profile, unneeded apps ----
         var runner = new FakeProcessRunner((_, _, _) => 0);
         var apps = new AppsViewModel(_ => Task.FromResult(new ScanResult(new List<AppEntry>
             {
                 new() { Name = "Alpha", Source = AppSource.Winget, PackageId = "Alpha.App" },
                 new() { Name = "Beta", Source = AppSource.Manual }
             }, true, null)), runner, new NoDialogs(), () => true, () => @"D:\Docs");
-        apps.Drivers = new DriversViewModel(new DriverBackup(runner, fs), fs, new DriversViewModelTests.FakeDialogs(), true, () => @"D:\Docs");
         apps.ScanAsync().GetAwaiter().GetResult();
         var ap = new AppsPage { DataContext = apps };
-        Shows(ap, "Alpha");
         apps.ProfileTweaks = new TweaksProfileAdapter(tweaks, () => Task.FromResult(true));
         using (var dir = new TempDir())
         {
@@ -147,19 +143,6 @@ public class XamlSmokeTests
         apps.ShowRestore = true;
         Shows(ap, "unknownTweak");
         Shows(ap, Loc("PrApplyButton"));
-        var listing = new FakeProcessRunner((_, _, on) =>
-        {
-            on("Name          Id              Version  Available  Source");
-            on("--------------------------------------------------------");
-            on("Gamma         Gamma.App       1.0      1.1        winget");
-            return 0;
-        });
-        apps.Updates = new UpdatesViewModel(listing, () => true);
-        apps.Updates.ScanAsync().GetAwaiter().GetResult();
-        apps.ShowUpdates = true;
-        Shows(ap, "Gamma.App");
-        apps.ShowDrivers = true;
-        Shows(ap, Loc("DrBackupTitle"));
         var appx = new FakeProcessRunner((_, args, on) =>
         {
             if (!BloatAppsTests.Decode(args).Contains("'P|'")) { on("removed"); return 0; }
@@ -191,14 +174,8 @@ public class XamlSmokeTests
                 new() { Name = "Revo Uninstaller Pro", Publisher = "VS Revo Group", Version = "5.3", Source = AppSource.Manual },
             }, true, null)), runner, new NoDialogs(), () => true, () => @"D:\Docs");
         grouped.ScanAsync().GetAwaiter().GetResult();
-        grouped.Updates = apps.Updates; grouped.Drivers = apps.Drivers; grouped.Bloat = apps.Bloat;
+        grouped.Bloat = apps.Bloat;
         var gp = new AppsPage { DataContext = grouped };
-        Shows(gp, "Internet Download Manager");
-        Shot(gp, "nextwin-gruplu-liste.png");
-        grouped.SearchText = "revo";
-        Shows(gp, "Revo Uninstaller Pro");
-        Shot(gp, "nextwin-arama.png");
-        grouped.SearchText = "";
 
         using (var sdir = new TempDir())
         {
@@ -209,26 +186,36 @@ public class XamlSmokeTests
             Directory.CreateDirectory(mine);
             grouped.Setups = new SetupsViewModel(grouped.ManualAppsAsync,
                 new SetupFinder(new RealFileSystem(), new StaticDetails()), () => new[] { new SetupRoot(dl, SetupOrigin.Downloads) },
-                new[] { mine }, _ => { }, new DriversViewModelTests.FakeDialogs(), _ => null, grouped.AppListJson, () => sdir.File("Docs"));
+                new[] { mine }, _ => { }, new FakeDialogs(), _ => null, grouped.AppListJson, () => sdir.File("Docs"));
             grouped.Setups.WingetApps = grouped.WingetAppsAsync;
             grouped.Setups.Runner = new FakeProcessRunner((_, _, _) => 1);
             grouped.Setups.ProfileJson = grouped.ProfileJson;
-            grouped.Setups.ScanAsync().GetAwaiter().GetResult();
-            grouped.ShowSetups = true;
-            Shows(gp, "idman642build25.exe");
-            Shows(gp, Loc("SuNotFound"));
-            Shot(gp, "nextwin-kurulum-dosyalari.png");
             grouped.Setups.SelfExe = () => typeof(XamlSmokeTests).Assembly.Location;
-            grouped.Setups.IncludeWinget = true;
-            Assert.True(grouped.Setups.ShowWingetList);
+            grouped.Setups.ScanAsync().GetAwaiter().GetResult();
+            Assert.True(grouped.ShowSetups); // the first tab
+            Assert.True(grouped.Setups.ShowWingetGroup && grouped.Setups.ShowFoundGroup && grouped.Setups.ShowMissingGroup);
             grouped.Setups.WingetItems[0].Selected = false;
             Shows(gp, grouped.Setups.WingetHeaderText);
+            Shows(gp, grouped.Setups.FoundHeaderText);
+            Shows(gp, grouped.Setups.MissingHeaderText);
+            Shows(gp, "idman642build25.exe");
+            Shows(gp, Loc("SuNotFound"));
+            Shows(gp, Loc("SuKindProfile"));
             Shows(gp, Loc("SuIncludeSelf"));
-            Shot(gp, "nextwin-winget-secimi.png");
+            Shot(gp, "nextwin-kurulum-dosyasi.png");
+            grouped.Setups.UseProfile = true;
+            grouped.Setups.IncludeWinget = true;
+            Shot(gp, "nextwin-kurulum-secenekler.png");
             grouped.Setups.IncludeWinget = false;
+            grouped.Setups.SearchText = "revo";
+            Assert.False(grouped.Setups.ShowWingetGroup);
+            Shows(gp, "Revo Uninstaller Pro");
+            grouped.Setups.SearchText = "";
 
+            grouped.Setups.Zip = false;
             grouped.Setups.CollectAsync().GetAwaiter().GetResult();
-            grouped.LoadFrom(Path.Combine(grouped.Setups.TargetFolder, SetupCollector.AppListName));
+            Assert.False(File.Exists(Path.Combine(grouped.Setups.TargetFolder, SetupCollector.AppListName)));
+            grouped.LoadFrom(Path.Combine(grouped.Setups.TargetFolder, SetupCollector.ProfileName));
             grouped.ShowRestore = true;
             Shows(gp, Loc("SuRun"));
             Shot(gp, "nextwin-kayittan-kur.png");

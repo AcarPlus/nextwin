@@ -105,3 +105,13 @@ internal sealed class MemoryFileSystem : NextWin.Core.IO.IFileSystem
 
     public bool HasEntries(string dir) => _files.Keys.Any(f => Under(f, dir)) || _dirs.Any(d => Under(d, dir));
 }
+
+/// <summary>Answers the yes/no and folder questions of a page.</summary>
+internal sealed class FakeDialogs : NextWin.ViewModels.IUiDialogs
+{
+    public bool Answer = true;
+    public string? Folder;
+    public List<string> Asked { get; } = new();
+    public bool Confirm(string message, bool warning = true) { Asked.Add(message); return Answer; }
+    public string? PickFolder(string initialDir) => Folder;
+}

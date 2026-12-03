@@ -8,7 +8,6 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using NextWin.Core.Apps;
 using NextWin.Core.Registry;
-using NextWin.Core.Drivers;
 using NextWin.Core.IO;
 using NextWin.Core.Restore;
 using NextWin.Core.Startup;
@@ -105,20 +104,13 @@ public sealed class MainViewModel : ObservableObject
             () => Environment.OSVersion.VersionString);
         Apps.ProfileTweaks = new TweaksProfileAdapter(Tweaks, () => RestorePoints.EnsureProceedAsync("nextwin: Profil"));
         Apps.Confirmations = Dialogs;
-        Apps.Updates = new UpdatesViewModel(new ProcessRunner(), SystemProbe.WingetExists, Dialogs,
-            a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a));
-        Apps.Drivers = new DriversViewModel(
-            new DriverBackup(new ProcessRunner(TaskRunner.Resolve(OutputEncodingKind.Oem)), new RealFileSystem()), new RealFileSystem(),
-            Dialogs, IsElevated, () => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            () => RestorePoints.EnsureProceedAsync("nextwin: Suruculer"),
-            a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a));
         Apps.Setups = new SetupsViewModel(Apps.ManualAppsAsync,
             new SetupFinder(new RealFileSystem(), new WindowsFileDetails()),
             () => SetupFinder.DefaultRoots().Concat(SetupFinder.RegistryRoots(new WindowsRegistryStore())).ToList(),
             App.Settings.SetupFolders ?? new List<string>(),
             folders => { App.Settings.SetupFolders = folders.ToList(); App.Settings.Save(); },
             Dialogs, WpfAppsDialogs.PickSetupFile, Apps.AppListJson,
-            () => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            () => Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
             a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a));
         Apps.SetupTempDir = Path.Combine(AppPaths.Root, "tmp", "setups");
         Apps.Setups.WingetApps = Apps.WingetAppsAsync;
@@ -133,7 +125,7 @@ public sealed class MainViewModel : ObservableObject
         Nav.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(PageNavigation.ShowSettings) && Nav.ShowSettings) Tweaks.Refresh();
-            if (e.PropertyName == nameof(PageNavigation.ShowApps) && Nav.ShowApps) _ = Apps.EnsureScannedAsync();
+            if (e.PropertyName == nameof(PageNavigation.ShowApps) && Nav.ShowApps) _ = Apps.ShowSetups && Apps.Setups != null ? Apps.Setups.EnsureScannedAsync() : Apps.EnsureScannedAsync();
             if (e.PropertyName != null) Raise(e.PropertyName);
         };
         ShowMaintenanceCommand = new RelayCommand(_ => Nav.Page = AppPage.Maintenance);

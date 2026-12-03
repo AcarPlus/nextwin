@@ -277,21 +277,10 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="Tw.endTask.W" xml:space="preserve"><value>Donan bir uygulama Görev Yöneticisi açmadan doğrudan görev çubuğundan kapatılabilir.</value></data>
   <data name="NavApps" xml:space="preserve"><value>Uygulamalarım</value></data>
   <data name="AppsPageTitle" xml:space="preserve"><value>Uygulamalarım</value></data>
-  <data name="AppsPageSub" xml:space="preserve"><value>Windows'u sıfırlamadan önce kullandığın uygulamaları kaydet, sonra tek tıkla geri kur. Liste yalnız uygulama adı ve kimliği içerir: kullanıcı adı ya da dosya yok.</value></data>
-  <data name="AppsModeSave" xml:space="preserve"><value>Uygulamalarımı kaydet</value></data>
-  <data name="AppsModeRestore" xml:space="preserve"><value>Kayıttan geri kur</value></data>
-  <data name="AppsRescan" xml:space="preserve"><value>Yeniden tara</value></data>
+  <data name="AppsPageSub" xml:space="preserve"><value>Windows'u sıfırlamadan önce uygulamalarını ve kurulum dosyalarını tek zip'e topla. Sıfırladıktan sonra içindeki NextWin.exe'yi aç, hepsini yeniden kur.</value></data>
+  <data name="AppsModeRestore" xml:space="preserve"><value>Kayıttan kur</value></data>
   <data name="AppsSelectAll" xml:space="preserve"><value>Tümünü seç</value></data>
   <data name="AppsSelectNone" xml:space="preserve"><value>Hiçbirini seçme</value></data>
-  <data name="AppsSelectedCount" xml:space="preserve"><value>{0} / {1} seçili</value></data>
-  <data name="AppsScanning" xml:space="preserve"><value>Yüklü uygulamalar taranıyor...</value></data>
-  <data name="AppsScanEmpty" xml:space="preserve"><value>Hiç uygulama bulunamadı.</value></data>
-  <data name="AppsScanFailed" xml:space="preserve"><value>Tarama başarısız: {0}</value></data>
-  <data name="AppsWarnNoWinget" xml:space="preserve"><value>winget bulunamadı; liste yalnız yüklü programlar kaydından geliyor. Sıfırlamadan sonra her uygulama elle indirilmeli.</value></data>
-  <data name="AppsWarnWinget" xml:space="preserve"><value>winget tam okunamadı; bazı uygulamalar elle indirilecekmiş gibi görünebilir.</value></data>
-  <data name="AppsSaveButton" xml:space="preserve"><value>Listeyi kaydet...</value></data>
-  <data name="AppsSaved" xml:space="preserve"><value>{0} uygulama kaydedildi ({1} tanesi elle indirilecek): {2}</value></data>
-  <data name="AppsSaveFailed" xml:space="preserve"><value>Liste kaydedilemedi: {0}</value></data>
   <data name="AppsKindWinget" xml:space="preserve"><value>winget</value></data>
   <data name="AppsKindStore" xml:space="preserve"><value>Microsoft Store</value></data>
   <data name="AppsKindManual" xml:space="preserve"><value>elle indirme</value></data>

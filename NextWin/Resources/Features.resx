@@ -57,48 +57,8 @@ Continue without a restore point?</value></data>
   <data name="StSrc_LogonTask" xml:space="preserve"><value>scheduled task</value></data>
 
   <!-- Driver backup -->
-  <data name="DrMode" xml:space="preserve"><value>Drivers</value></data>
-  <data name="DrNeedsAdmin" xml:space="preserve"><value>Backing up and installing drivers needs administrator rights. Start nextwin as administrator.</value></data>
-  <data name="DrBackupTitle" xml:space="preserve"><value>Back up drivers</value></data>
-  <data name="DrBackupDesc" xml:space="preserve"><value>Before a reset: copies every driver that did not come with Windows (graphics, sound, network, printers...) into a folder. Put the folder on a USB stick or another drive.</value></data>
-  <data name="DrRestoreTitle" xml:space="preserve"><value>Install drivers from a backup</value></data>
-  <data name="DrRestoreDesc" xml:space="preserve"><value>After a reset: installs the drivers of a backup folder for the devices of this PC. Already installed newer drivers are kept.</value></data>
-  <data name="DrExportButton" xml:space="preserve"><value>Back up drivers</value></data>
-  <data name="DrRestoreButton" xml:space="preserve"><value>Install drivers</value></data>
-  <data name="DrTargetFolder" xml:space="preserve"><value>Backup folder</value></data>
-  <data name="DrSourceFolder" xml:space="preserve"><value>Folder to install from</value></data>
-  <data name="DrChange" xml:space="preserve"><value>Change…</value></data>
-  <data name="DrChoose" xml:space="preserve"><value>Choose folder…</value></data>
-  <data name="DrNoFolder" xml:space="preserve"><value>No folder chosen</value></data>
-  <data name="DrInfsFound" xml:space="preserve"><value>{0} driver packages found</value></data>
-  <data name="DrNoInfs" xml:space="preserve"><value>No drivers (.inf files) in this folder.</value></data>
-  <data name="DrBadFolder" xml:space="preserve"><value>Choose a full folder path (not a drive root, no special characters).</value></data>
-  <data name="DrConfirmNotEmpty" xml:space="preserve"><value>The folder is not empty:
-{0}
-
-Write the driver backup into it anyway? Existing files are kept.</value></data>
-  <data name="DrConfirmRestore" xml:space="preserve"><value>{0} driver packages from
-{1}
-will be installed on this PC.
-
-Continue?</value></data>
-  <data name="DrExporting" xml:space="preserve"><value>Backing up: {0} / {1}</value></data>
-  <data name="DrExportingNoCount" xml:space="preserve"><value>Backing up drivers...</value></data>
-  <data name="DrInstalling" xml:space="preserve"><value>Installing: {0} / {1}</value></data>
-  <data name="DrInstallingNoCount" xml:space="preserve"><value>Installing drivers...</value></data>
-  <data name="DrExportDone" xml:space="preserve"><value>Done: {0} drivers backed up to {1}</value></data>
-  <data name="DrExportNone" xml:space="preserve"><value>There are no third-party drivers to back up.</value></data>
-  <data name="DrRestoreDone" xml:space="preserve"><value>Done: {0} driver packages processed.</value></data>
-  <data name="DrRestoreReboot" xml:space="preserve"><value>Done: {0} driver packages processed. Restart the PC to finish.</value></data>
-  <data name="DrRestoreNothing" xml:space="preserve"><value>Nothing new to install: the drivers are already present or no matching device was found.</value></data>
-  <data name="DrFailed" xml:space="preserve"><value>pnputil reported an error (exit code {0}). See the output above.</value></data>
-  <data name="DrCancelled" xml:space="preserve"><value>Cancelled.</value></data>
-  <data name="DrError" xml:space="preserve"><value>Could not run pnputil: {0}</value></data>
 
   <!-- Profile -->
-  <data name="PrSaveButton" xml:space="preserve"><value>Save profile…</value></data>
-  <data name="PrSaveHint" xml:space="preserve"><value>One file with the ticked apps and the settings that are on now (Settings page). Nothing else: no account, no user name.</value></data>
-  <data name="PrSaved" xml:space="preserve"><value>Profile saved: {0} apps and {1} settings in {2}</value></data>
   <data name="PrOpenFile" xml:space="preserve"><value>Open list or profile…</value></data>
   <data name="PrLoadedTitle" xml:space="preserve"><value>Profile</value></data>
   <data name="PrSummary" xml:space="preserve"><value>Saved {0} · {1} apps · {2} settings. Untick what you do not want, then apply.</value></data>
@@ -126,33 +86,7 @@ Everything can be undone: settings on the Settings page, apps in Windows Setting
   <data name="PrSt_Skipped" xml:space="preserve"><value></value></data>
 
   <!-- Updates -->
-  <data name="UpMode" xml:space="preserve"><value>Updates</value></data>
   <data name="UpRefresh" xml:space="preserve"><value>Check again</value></data>
-  <data name="UpScanning" xml:space="preserve"><value>Asking winget for updates...</value></data>
-  <data name="UpCount" xml:space="preserve"><value>{0} updates · {1} selected</value></data>
-  <data name="UpAllCurrent" xml:space="preserve"><value>Everything is up to date</value></data>
-  <data name="UpAllCurrentSub" xml:space="preserve"><value>winget found no newer version of your apps.</value></data>
-  <data name="UpAllButton" xml:space="preserve"><value>Update all</value></data>
-  <data name="UpSelectedButton" xml:space="preserve"><value>Update selected</value></data>
-  <data name="UpConfirm" xml:space="preserve"><value>{0} apps will be updated with winget. Running apps may be closed during their update.
-
-Continue?</value></data>
-  <data name="UpTruncated" xml:space="preserve"><value>id shortened by winget: update it in winget directly</value></data>
-  <data name="UpUnsafe" xml:space="preserve"><value>unusual id: skipped</value></data>
-  <data name="UpExplicit" xml:space="preserve"><value>only updated when chosen</value></data>
-  <data name="UpNoWinget" xml:space="preserve"><value>winget is not installed on this PC, so updates cannot be listed. Install App Installer from the Microsoft Store.</value></data>
-  <data name="UpScanFailed" xml:space="preserve"><value>Could not read the updates: {0}</value></data>
-  <data name="UpProgress" xml:space="preserve"><value>{0} / {1} done</value></data>
-  <data name="UpProgressNow" xml:space="preserve"><value>{0} / {1} done - updating: {2}</value></data>
-  <data name="UpDone" xml:space="preserve"><value>Done: {0} updated, {1} already current, {2} failed.</value></data>
-  <data name="UpCancelled" xml:space="preserve"><value>Cancelled: {0} updated, {1} already current, {2} failed, {3} skipped.</value></data>
-  <data name="UpSt_Pending" xml:space="preserve"><value>waiting</value></data>
-  <data name="UpSt_Running" xml:space="preserve"><value>updating...</value></data>
-  <data name="UpSt_Installed" xml:space="preserve"><value>updated</value></data>
-  <data name="UpSt_AlreadyInstalled" xml:space="preserve"><value>already current</value></data>
-  <data name="UpSt_Failed" xml:space="preserve"><value>failed</value></data>
-  <data name="UpSt_Cancelled" xml:space="preserve"><value>skipped</value></data>
-  <data name="UpSt_Skipped" xml:space="preserve"><value></value></data>
   <!-- Disk cleanup (Maintenance) -->
   <data name="Task_cleantemp_Title" xml:space="preserve"><value>Clean temporary files</value></data>
   <data name="Task_cleantemp_Desc" xml:space="preserve"><value>Deletes files older than a day from your Temp folder and Windows\Temp. Files in use are skipped.</value></data>
@@ -327,11 +261,11 @@ A restore point is made first. You can install them again from the Microsoft Sto
   <data name="AppsSearchHint" xml:space="preserve"><value>Search apps</value></data>
   <data name="AppsSearchClear" xml:space="preserve"><value>Clear search</value></data>
   <data name="AppsNoMatches" xml:space="preserve"><value>No app matches the search.</value></data>
-  <data name="SuMode" xml:space="preserve"><value>Setup files</value></data>
+  <data name="SuMode" xml:space="preserve"><value>Create setup package</value></data>
   <data name="SuScanning" xml:space="preserve"><value>Looking for setup files…</value></data>
-  <data name="SuCount" xml:space="preserve"><value>{0} ticked · {1}</value></data>
+  <data name="SuCount" xml:space="preserve"><value>{0} apps ticked · {1} of setup files</value></data>
   <data name="SuChipFound" xml:space="preserve"><value>Found · {0}</value></data>
-  <data name="SuChipMissing" xml:space="preserve"><value>Not found · {0}</value></data>
+  <data name="SuChipMissing" xml:space="preserve"><value>No file · {0}</value></data>
   <data name="SuWhere" xml:space="preserve"><value>Searched: Downloads, Package Cache, install sources</value></data>
   <data name="SuAddFolder" xml:space="preserve"><value>Add folder</value></data>
   <data name="SuRemoveFolder" xml:space="preserve"><value>Remove folder</value></data>
@@ -344,13 +278,12 @@ A restore point is made first. You can install them again from the Microsoft Sto
   <data name="SuOrigin_Registry" xml:space="preserve"><value>install source</value></data>
   <data name="SuOrigin_UserFolder" xml:space="preserve"><value>your folder</value></data>
   <data name="SuOrigin_Picked" xml:space="preserve"><value>picked by hand</value></data>
-  <data name="SuEmpty" xml:space="preserve"><value>No app installed by hand</value></data>
-  <data name="SuEmptySub" xml:space="preserve"><value>Every app on the list can be installed again with winget or the Store.</value></data>
-  <data name="SuTarget" xml:space="preserve"><value>Copy to</value></data>
+  <data name="SuEmpty" xml:space="preserve"><value>No apps found</value></data>
+  <data name="SuEmptySub" xml:space="preserve"><value>Scan again, or add the folder you keep setup files in.</value></data>
+  <data name="SuTarget" xml:space="preserve"><value>Save to</value></data>
   <data name="SuZip" xml:space="preserve"><value>Single zip</value></data>
-  <data name="SuZipTip" xml:space="preserve"><value>Puts everything in one .zip file. Setup files barely shrink; it only makes one file to carry.</value></data>
-  <data name="SuCollect" xml:space="preserve"><value>Collect setup files</value></data>
-  <data name="SuFootnote" xml:space="preserve"><value>After a Windows reset, unpack the folder and start NextWin.exe in it: the list opens by itself, apps with a saved file get an Install button.</value></data>
+  <data name="SuCollect" xml:space="preserve"><value>Create package</value></data>
+  <data name="SuFootnote" xml:space="preserve"><value>After a Windows reset, open the zip and start NextWin.exe in it: the list opens by itself, apps with a saved file get an Install button.</value></data>
   <data name="SuCopying" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="SuCopyingNow" xml:space="preserve"><value>{0} / {1} · copying {2}</value></data>
   <data name="SuDone" xml:space="preserve"><value>Done: {0} setup files ({1}) in {2}</value></data>
@@ -365,13 +298,25 @@ A restore point is made first. You can install them again from the Microsoft Sto
   <data name="SuRun" xml:space="preserve"><value>Install</value></data>
   <data name="SuStarted" xml:space="preserve"><value>{0}: setup started; finish it in its own window.</value></data>
   <data name="SuRunFailed" xml:space="preserve"><value>Could not start the setup: {0}</value></data>
-  <data name="SuIncludeWinget" xml:space="preserve"><value>Also download the setup files of winget apps ({0})</value></data>
-  <data name="SuIncludeWingetTip" xml:space="preserve"><value>winget downloads each ticked winget app's installer into the folder, so the new PC can install them without internet. Microsoft Store apps cannot be downloaded this way.</value></data>
-  <data name="SuIncludeWingetSel" xml:space="preserve"><value>Also download the setup files of winget apps ({0} of {1} ticked)</value></data>
-  <data name="SuWingetHeader" xml:space="preserve"><value>winget apps · {0} of {1} will be downloaded</value></data>
-  <data name="SuIncludeSelf" xml:space="preserve"><value>Add nextwin itself (NextWin.exe)</value></data>
-  <data name="SuIncludeSelfTip" xml:space="preserve"><value>Copies NextWin.exe into the folder. After a Windows reset, start it from the folder: the list opens by itself in “Restore from a list”, with an Install button next to every saved file.</value></data>
-  <data name="SuIncludeProfile" xml:space="preserve"><value>Add the profile file (apps + settings)</value></data>
-  <data name="SuIncludeProfileTip" xml:space="preserve"><value>Adds nextwin-profil.json: the app list and the Settings that are on now, to open in “Restore from a list”.</value></data>
+  <data name="SuIncludeWingetSel" xml:space="preserve"><value>winget setup files ({0})</value></data>
+  <data name="SuIncludeSelf" xml:space="preserve"><value>NextWin.exe</value></data>
   <data name="SuRunOffline" xml:space="preserve"><value>Install from file</value></data>
+  <data name="SuGroupWinget" xml:space="preserve"><value>winget and Store apps · {0} of {1}</value></data>
+  <data name="SuGroupWingetSub" xml:space="preserve"><value>installed again with one click</value></data>
+  <data name="SuGroupFound" xml:space="preserve"><value>Setup file found · {0} of {1}</value></data>
+  <data name="SuGroupFoundSub" xml:space="preserve"><value>the file is copied into the package</value></data>
+  <data name="SuGroupMissing" xml:space="preserve"><value>No setup file · {0} of {1}</value></data>
+  <data name="SuGroupMissingSub" xml:space="preserve"><value>pick it by hand, or the new PC gets a download link</value></data>
+  <data name="SuListTitle" xml:space="preserve"><value>List in the package</value></data>
+  <data name="SuListSub" xml:space="preserve"><value>one file is enough: the profile already holds the apps</value></data>
+  <data name="SuKindList" xml:space="preserve"><value>App list</value></data>
+  <data name="SuKindListSub" xml:space="preserve"><value>Only the ticked apps</value></data>
+  <data name="SuKindProfile" xml:space="preserve"><value>Profile</value></data>
+  <data name="SuKindProfileSub" xml:space="preserve"><value>The ticked apps + the Settings that are on now</value></data>
+  <data name="SuExtrasTitle" xml:space="preserve"><value>Also add</value></data>
+  <data name="SuIncludeWingetSub" xml:space="preserve"><value>Installs without internet; makes the package bigger</value></data>
+  <data name="SuIncludeSelfSub" xml:space="preserve"><value>Start it from the package: the list opens by itself</value></data>
+  <data name="SuZipSub" xml:space="preserve"><value>One file, easy to carry</value></data>
+  <data name="SuChoose" xml:space="preserve"><value>Choose folder…</value></data>
+  <data name="SuBadFolder" xml:space="preserve"><value>Pick a full folder path (not a drive root).</value></data>
 </root>

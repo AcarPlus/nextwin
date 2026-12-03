@@ -146,7 +146,7 @@ public class BloatAppsTests
         public readonly List<string> Removed = new();
         public readonly List<string> Scripts = new();
         public readonly HashSet<string> Failing = new();
-        public readonly DriversViewModelTests.FakeDialogs Dialogs = new();
+        public readonly FakeDialogs Dialogs = new();
         public readonly List<string> Opened = new();
         public bool BeforeAnswer = true;
         public int BeforeCalls;
@@ -290,7 +290,7 @@ public class BloatAppsTests
         Assert.Equal(AppsMode.Bloat, apps.Mode);
         Assert.Equal(3, r.Vm.SafeItems.Count + r.Vm.CarefulItems.Count);
         apps.ShowBloat = false;
-        Assert.Equal(AppsMode.Save, apps.Mode);
+        Assert.Equal(AppsMode.Setups, apps.Mode);
     }
 
     private sealed class NoAppsDialogs : IAppsDialogs

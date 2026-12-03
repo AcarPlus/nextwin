@@ -57,48 +57,8 @@ Geri yükleme noktası olmadan devam edilsin mi?</value></data>
   <data name="StSrc_LogonTask" xml:space="preserve"><value>zamanlanmış görev</value></data>
 
   <!-- Driver backup -->
-  <data name="DrMode" xml:space="preserve"><value>Sürücüler</value></data>
-  <data name="DrNeedsAdmin" xml:space="preserve"><value>Sürücüleri yedeklemek ve kurmak yönetici yetkisi ister. nextwin'i yönetici olarak başlat.</value></data>
-  <data name="DrBackupTitle" xml:space="preserve"><value>Sürücüleri yedekle</value></data>
-  <data name="DrBackupDesc" xml:space="preserve"><value>Sıfırlamadan önce: Windows ile gelmeyen tüm sürücüleri (ekran kartı, ses, ağ, yazıcı...) bir klasöre kopyalar. Klasörü USB belleğe ya da başka bir diske al.</value></data>
-  <data name="DrRestoreTitle" xml:space="preserve"><value>Yedekten sürücü kur</value></data>
-  <data name="DrRestoreDesc" xml:space="preserve"><value>Sıfırlamadan sonra: yedek klasördeki sürücüleri bu bilgisayarın aygıtlarına kurar. Kurulu daha yeni sürücüler korunur.</value></data>
-  <data name="DrExportButton" xml:space="preserve"><value>Sürücüleri yedekle</value></data>
-  <data name="DrRestoreButton" xml:space="preserve"><value>Sürücüleri kur</value></data>
-  <data name="DrTargetFolder" xml:space="preserve"><value>Yedek klasörü</value></data>
-  <data name="DrSourceFolder" xml:space="preserve"><value>Kurulacak klasör</value></data>
-  <data name="DrChange" xml:space="preserve"><value>Değiştir…</value></data>
-  <data name="DrChoose" xml:space="preserve"><value>Klasör seç…</value></data>
-  <data name="DrNoFolder" xml:space="preserve"><value>Klasör seçilmedi</value></data>
-  <data name="DrInfsFound" xml:space="preserve"><value>{0} sürücü paketi bulundu</value></data>
-  <data name="DrNoInfs" xml:space="preserve"><value>Bu klasörde sürücü (.inf dosyası) yok.</value></data>
-  <data name="DrBadFolder" xml:space="preserve"><value>Tam bir klasör yolu seç (sürücü kökü olmasın, özel karakter içermesin).</value></data>
-  <data name="DrConfirmNotEmpty" xml:space="preserve"><value>Klasör boş değil:
-{0}
-
-Sürücü yedeği yine de bu klasöre yazılsın mı? Var olan dosyalar silinmez.</value></data>
-  <data name="DrConfirmRestore" xml:space="preserve"><value>Şu klasördeki {0} sürücü paketi
-{1}
-bu bilgisayara kurulacak.
-
-Devam edilsin mi?</value></data>
-  <data name="DrExporting" xml:space="preserve"><value>Yedekleniyor: {0} / {1}</value></data>
-  <data name="DrExportingNoCount" xml:space="preserve"><value>Sürücüler yedekleniyor...</value></data>
-  <data name="DrInstalling" xml:space="preserve"><value>Kuruluyor: {0} / {1}</value></data>
-  <data name="DrInstallingNoCount" xml:space="preserve"><value>Sürücüler kuruluyor...</value></data>
-  <data name="DrExportDone" xml:space="preserve"><value>Bitti: {0} sürücü şuraya yedeklendi: {1}</value></data>
-  <data name="DrExportNone" xml:space="preserve"><value>Yedeklenecek üçüncü taraf sürücü yok.</value></data>
-  <data name="DrRestoreDone" xml:space="preserve"><value>Bitti: {0} sürücü paketi işlendi.</value></data>
-  <data name="DrRestoreReboot" xml:space="preserve"><value>Bitti: {0} sürücü paketi işlendi. Tamamlamak için bilgisayarı yeniden başlat.</value></data>
-  <data name="DrRestoreNothing" xml:space="preserve"><value>Kurulacak yeni bir şey yok: sürücüler zaten var ya da eşleşen aygıt bulunamadı.</value></data>
-  <data name="DrFailed" xml:space="preserve"><value>pnputil bir hata bildirdi (çıkış kodu {0}). Yukarıdaki çıktıya bak.</value></data>
-  <data name="DrCancelled" xml:space="preserve"><value>İptal edildi.</value></data>
-  <data name="DrError" xml:space="preserve"><value>pnputil çalıştırılamadı: {0}</value></data>
 
   <!-- Profile -->
-  <data name="PrSaveButton" xml:space="preserve"><value>Profili kaydet…</value></data>
-  <data name="PrSaveHint" xml:space="preserve"><value>Seçili uygulamalar ve şu an açık olan ayarlar (Ayarlar sayfası) tek dosyada. Başka bir şey yok: hesap yok, kullanıcı adı yok.</value></data>
-  <data name="PrSaved" xml:space="preserve"><value>Profil kaydedildi: {0} uygulama ve {1} ayar, {2}</value></data>
   <data name="PrOpenFile" xml:space="preserve"><value>Liste ya da profil aç…</value></data>
   <data name="PrLoadedTitle" xml:space="preserve"><value>Profil</value></data>
   <data name="PrSummary" xml:space="preserve"><value>{0} tarihinde kaydedildi · {1} uygulama · {2} ayar. İstemediklerinin işaretini kaldır, sonra uygula.</value></data>
@@ -126,33 +86,7 @@ Hepsi geri alınabilir: ayarlar Ayarlar sayfasından, uygulamalar Windows Ayarla
   <data name="PrSt_Skipped" xml:space="preserve"><value></value></data>
 
   <!-- Updates -->
-  <data name="UpMode" xml:space="preserve"><value>Güncellemeler</value></data>
   <data name="UpRefresh" xml:space="preserve"><value>Yeniden denetle</value></data>
-  <data name="UpScanning" xml:space="preserve"><value>winget'e güncellemeler soruluyor...</value></data>
-  <data name="UpCount" xml:space="preserve"><value>{0} güncelleme · {1} seçili</value></data>
-  <data name="UpAllCurrent" xml:space="preserve"><value>Her şey güncel</value></data>
-  <data name="UpAllCurrentSub" xml:space="preserve"><value>winget uygulamaların için daha yeni sürüm bulamadı.</value></data>
-  <data name="UpAllButton" xml:space="preserve"><value>Tümünü güncelle</value></data>
-  <data name="UpSelectedButton" xml:space="preserve"><value>Seçilenleri güncelle</value></data>
-  <data name="UpConfirm" xml:space="preserve"><value>{0} uygulama winget ile güncellenecek. Açık uygulamalar güncellenirken kapanabilir.
-
-Devam edilsin mi?</value></data>
-  <data name="UpTruncated" xml:space="preserve"><value>kimliği winget tarafından kısaltıldı: doğrudan winget ile güncelle</value></data>
-  <data name="UpUnsafe" xml:space="preserve"><value>olağandışı kimlik: atlanacak</value></data>
-  <data name="UpExplicit" xml:space="preserve"><value>yalnız seçilince güncellenir</value></data>
-  <data name="UpNoWinget" xml:space="preserve"><value>Bu bilgisayarda winget yok; güncellemeler listelenemiyor. Microsoft Store'dan Uygulama Yükleyici'yi kur.</value></data>
-  <data name="UpScanFailed" xml:space="preserve"><value>Güncellemeler okunamadı: {0}</value></data>
-  <data name="UpProgress" xml:space="preserve"><value>{0} / {1} tamamlandı</value></data>
-  <data name="UpProgressNow" xml:space="preserve"><value>{0} / {1} tamamlandı - güncelleniyor: {2}</value></data>
-  <data name="UpDone" xml:space="preserve"><value>Bitti: {0} güncellendi, {1} zaten günceldi, {2} başarısız.</value></data>
-  <data name="UpCancelled" xml:space="preserve"><value>İptal edildi: {0} güncellendi, {1} zaten günceldi, {2} başarısız, {3} atlandı.</value></data>
-  <data name="UpSt_Pending" xml:space="preserve"><value>sırada</value></data>
-  <data name="UpSt_Running" xml:space="preserve"><value>güncelleniyor...</value></data>
-  <data name="UpSt_Installed" xml:space="preserve"><value>güncellendi</value></data>
-  <data name="UpSt_AlreadyInstalled" xml:space="preserve"><value>zaten güncel</value></data>
-  <data name="UpSt_Failed" xml:space="preserve"><value>başarısız</value></data>
-  <data name="UpSt_Cancelled" xml:space="preserve"><value>atlandı</value></data>
-  <data name="UpSt_Skipped" xml:space="preserve"><value></value></data>
   <!-- Disk cleanup (Maintenance) -->
   <data name="Task_cleantemp_Title" xml:space="preserve"><value>Geçici dosyaları temizle</value></data>
   <data name="Task_cleantemp_Desc" xml:space="preserve"><value>Temp klasöründen ve Windows\Temp'ten bir günden eski dosyaları siler. Kullanımdaki dosyalar atlanır.</value></data>
@@ -327,11 +261,11 @@ Devam edilsin mi?</value></data>
   <data name="AppsSearchHint" xml:space="preserve"><value>Uygulama ara</value></data>
   <data name="AppsSearchClear" xml:space="preserve"><value>Aramayı temizle</value></data>
   <data name="AppsNoMatches" xml:space="preserve"><value>Aramaya uyan uygulama yok.</value></data>
-  <data name="SuMode" xml:space="preserve"><value>Kurulum dosyaları</value></data>
+  <data name="SuMode" xml:space="preserve"><value>Kurulum dosyası oluştur</value></data>
   <data name="SuScanning" xml:space="preserve"><value>Kurulum dosyaları aranıyor…</value></data>
-  <data name="SuCount" xml:space="preserve"><value>{0} seçili · {1}</value></data>
+  <data name="SuCount" xml:space="preserve"><value>{0} uygulama seçili · {1} kurulum dosyası</value></data>
   <data name="SuChipFound" xml:space="preserve"><value>Bulunan · {0}</value></data>
-  <data name="SuChipMissing" xml:space="preserve"><value>Bulunamayan · {0}</value></data>
+  <data name="SuChipMissing" xml:space="preserve"><value>Bulunmayan · {0}</value></data>
   <data name="SuWhere" xml:space="preserve"><value>Aranan yerler: İndirilenler, Package Cache, kurulum kaynakları</value></data>
   <data name="SuAddFolder" xml:space="preserve"><value>Klasör ekle</value></data>
   <data name="SuRemoveFolder" xml:space="preserve"><value>Klasörü çıkar</value></data>
@@ -344,13 +278,12 @@ Devam edilsin mi?</value></data>
   <data name="SuOrigin_Registry" xml:space="preserve"><value>kurulum kaynağı</value></data>
   <data name="SuOrigin_UserFolder" xml:space="preserve"><value>senin klasörün</value></data>
   <data name="SuOrigin_Picked" xml:space="preserve"><value>elle seçildi</value></data>
-  <data name="SuEmpty" xml:space="preserve"><value>Elle kurulan uygulama yok</value></data>
-  <data name="SuEmptySub" xml:space="preserve"><value>Listedeki her uygulama winget ya da Store ile yeniden kurulabiliyor.</value></data>
-  <data name="SuTarget" xml:space="preserve"><value>Kopyalanacak yer</value></data>
+  <data name="SuEmpty" xml:space="preserve"><value>Uygulama bulunamadı</value></data>
+  <data name="SuEmptySub" xml:space="preserve"><value>Yeniden tara ya da kurulum dosyalarını tuttuğun klasörü ekle.</value></data>
+  <data name="SuTarget" xml:space="preserve"><value>Kaydedilecek yer</value></data>
   <data name="SuZip" xml:space="preserve"><value>Tek zip</value></data>
-  <data name="SuZipTip" xml:space="preserve"><value>Hepsini tek .zip dosyası yapar. Kurulum dosyaları pek küçülmez; yalnız taşıması kolay tek dosya olur.</value></data>
-  <data name="SuCollect" xml:space="preserve"><value>Kurulum dosyalarını topla</value></data>
-  <data name="SuFootnote" xml:space="preserve"><value>Windows sıfırlandıktan sonra klasörü (ya da zip/rar’ı) aç ve içindeki NextWin.exe’yi başlat: liste kendiliğinden açılır, dosyası olan uygulamalarda “Kur” düğmesi çıkar.</value></data>
+  <data name="SuCollect" xml:space="preserve"><value>Paketi oluştur</value></data>
+  <data name="SuFootnote" xml:space="preserve"><value>Windows sıfırlandıktan sonra zip'i aç ve içindeki NextWin.exe'yi başlat: liste kendiliğinden açılır, dosyası olan uygulamalarda “Kur” düğmesi çıkar.</value></data>
   <data name="SuCopying" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="SuCopyingNow" xml:space="preserve"><value>{0} / {1} · kopyalanıyor: {2}</value></data>
   <data name="SuDone" xml:space="preserve"><value>Bitti: {0} kurulum dosyası ({1}) → {2}</value></data>
@@ -365,13 +298,25 @@ Devam edilsin mi?</value></data>
   <data name="SuRun" xml:space="preserve"><value>Kur</value></data>
   <data name="SuStarted" xml:space="preserve"><value>{0}: kurulum başladı; kendi penceresinde tamamla.</value></data>
   <data name="SuRunFailed" xml:space="preserve"><value>Kurulum başlatılamadı: {0}</value></data>
-  <data name="SuIncludeWinget" xml:space="preserve"><value>winget uygulamalarının kurulum dosyalarını da indir ({0})</value></data>
-  <data name="SuIncludeWingetTip" xml:space="preserve"><value>winget, seçili her winget uygulamasının kurulum dosyasını klasöre indirir; yeni bilgisayar internetsiz kurabilir. Microsoft Store uygulamaları bu yolla indirilemez.</value></data>
-  <data name="SuIncludeWingetSel" xml:space="preserve"><value>winget uygulamalarının kurulum dosyalarını da indir ({1} uygulamadan {0} seçili)</value></data>
-  <data name="SuWingetHeader" xml:space="preserve"><value>winget uygulamaları · {1} uygulamadan {0} indirilecek</value></data>
-  <data name="SuIncludeSelf" xml:space="preserve"><value>nextwin’i de ekle (NextWin.exe)</value></data>
-  <data name="SuIncludeSelfTip" xml:space="preserve"><value>NextWin.exe klasöre kopyalanır. Windows sıfırlandıktan sonra onu klasörden başlatman yeter: liste kendiliğinden “Kayıttan geri kur”da açılır, kaydedilen her dosyanın yanında “Kur” düğmesi çıkar.</value></data>
-  <data name="SuIncludeProfile" xml:space="preserve"><value>Profil dosyasını ekle (uygulamalar + ayarlar)</value></data>
-  <data name="SuIncludeProfileTip" xml:space="preserve"><value>nextwin-profil.json ekler: uygulama listesi ve şu an açık ayarlar; “Kayıttan geri kur”da açılır.</value></data>
+  <data name="SuIncludeWingetSel" xml:space="preserve"><value>winget kurulum dosyaları ({0})</value></data>
+  <data name="SuIncludeSelf" xml:space="preserve"><value>NextWin.exe</value></data>
   <data name="SuRunOffline" xml:space="preserve"><value>Dosyadan kur</value></data>
+  <data name="SuGroupWinget" xml:space="preserve"><value>winget ve Store uygulamaları · {1} uygulamadan {0} seçili</value></data>
+  <data name="SuGroupWingetSub" xml:space="preserve"><value>tek tıkla yeniden kurulur</value></data>
+  <data name="SuGroupFound" xml:space="preserve"><value>Kurulum dosyası bulunan · {1} uygulamadan {0} seçili</value></data>
+  <data name="SuGroupFoundSub" xml:space="preserve"><value>dosyası pakete kopyalanır</value></data>
+  <data name="SuGroupMissing" xml:space="preserve"><value>Kurulum dosyası bulunmayan · {1} uygulamadan {0} seçili</value></data>
+  <data name="SuGroupMissingSub" xml:space="preserve"><value>elle seç ya da yeni bilgisayarda indirme bağlantısı çıkar</value></data>
+  <data name="SuListTitle" xml:space="preserve"><value>Paketteki liste</value></data>
+  <data name="SuListSub" xml:space="preserve"><value>tek dosya yeter: profil uygulamaları zaten içerir</value></data>
+  <data name="SuKindList" xml:space="preserve"><value>Uygulama listesi</value></data>
+  <data name="SuKindListSub" xml:space="preserve"><value>Yalnız seçili uygulamalar</value></data>
+  <data name="SuKindProfile" xml:space="preserve"><value>Profil</value></data>
+  <data name="SuKindProfileSub" xml:space="preserve"><value>Seçili uygulamalar + şu an açık olan ayarlar</value></data>
+  <data name="SuExtrasTitle" xml:space="preserve"><value>Pakete ayrıca ekle</value></data>
+  <data name="SuIncludeWingetSub" xml:space="preserve"><value>İnternetsiz kurulur; paket büyür</value></data>
+  <data name="SuIncludeSelfSub" xml:space="preserve"><value>Paketten başlatınca liste kendiliğinden açılır</value></data>
+  <data name="SuZipSub" xml:space="preserve"><value>Taşıması kolay tek dosya</value></data>
+  <data name="SuChoose" xml:space="preserve"><value>Klasör seç…</value></data>
+  <data name="SuBadFolder" xml:space="preserve"><value>Tam bir klasör yolu seç (sürücü kökü olmaz).</value></data>
 </root>

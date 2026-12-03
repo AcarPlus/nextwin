@@ -200,28 +200,35 @@ public class SetupsTests
     }
 
     [Fact]
-    public async Task Tab_can_collect_only_winget_installers_and_the_profile()
+    public async Task Profile_replaces_the_app_list_and_winget_installers_are_optional()
     {
         using var r = new Rig();
-        await r.Vm.ScanAsync();
-        foreach (var i in r.Vm.Items) i.Selected = false;
-        Assert.False(r.Vm.CollectCommand.CanExecute(null));
         var runner = new FakeProcessRunner((_, args, _) =>
         {
             MakeFile(args.Split("--download-directory \"")[1].Split('"')[0], "app.msi");
             return 0;
         });
-        r.Vm.WingetApps = () => Task.FromResult<IReadOnlyList<AppEntry>>(new[] { new AppEntry { Name = "Git", Source = AppSource.Winget, PackageId = "Git.Git" } });
+        r.Vm.WingetApps = () => Task.FromResult<IReadOnlyList<AppEntry>>(new[]
+        {
+            new AppEntry { Name = "Git", Source = AppSource.Winget, PackageId = "Git.Git" },
+            new AppEntry { Name = "WhatsApp", Source = AppSource.Store, PackageId = "9NKSQGP7F2NH" },
+        });
         r.Vm.Runner = runner;
-        r.Vm.ProfileJson = () => "{}";
-        Assert.True(r.Vm.CanIncludeWinget && r.Vm.CanIncludeProfile);
+        IReadOnlyList<AppEntry>? inProfile = null;
+        r.Vm.ProfileJson = apps => { inProfile = apps; return "{}"; };
+        await r.Vm.ScanAsync();
+        foreach (var i in r.Vm.Items) i.Selected = false;
+        Assert.True(r.Vm.CanIncludeWinget && r.Vm.CanIncludeProfile && r.Vm.UseAppList);
+        r.Vm.UseProfile = true;
+        Assert.False(r.Vm.UseAppList);
         r.Vm.IncludeWinget = true;
-        r.Vm.IncludeProfile = true;
+        Assert.Contains("1", r.Vm.IncludeWingetText); // the Store app cannot be downloaded
         await r.Vm.CollectAsync();
         Assert.False(r.Vm.MessageIsError, r.Vm.Message);
-        Assert.Contains("1", r.Vm.IncludeWingetText);
         Assert.True(File.Exists(Path.Combine(r.Vm.TargetFolder, "app.msi")));
         Assert.True(File.Exists(Path.Combine(r.Vm.TargetFolder, SetupCollector.ProfileName)));
+        Assert.False(File.Exists(Path.Combine(r.Vm.TargetFolder, SetupCollector.AppListName)));
+        Assert.Equal(new[] { "Git", "WhatsApp" }, inProfile!.Select(a => a.Name));
         Assert.Single(runner.Calls);
     }
 
@@ -255,9 +262,10 @@ public class SetupsTests
     {
         public readonly TempDir T = new();
         public readonly FakeDetails Details = new();
-        public readonly DriversViewModelTests.FakeDialogs Dialogs = new();
+        public readonly FakeDialogs Dialogs = new();
         public readonly List<IReadOnlyList<string>> SavedFolders = new();
         public string? PickAnswer;
+        public IReadOnlyList<AppEntry>? Listed;
         public SetupsViewModel Vm { get; }
         public string Downloads => T.File("Downloads");
 
@@ -269,31 +277,53 @@ public class SetupsTests
             var apps = new[] { App("Alpha", "A Corp", "2.0"), App("Beta Tool"), App("Gamma") };
             Vm = new SetupsViewModel(() => Task.FromResult<IReadOnlyList<AppEntry>>(apps),
                 new SetupFinder(new RealFileSystem(), Details), () => new[] { new SetupRoot(Downloads, SetupOrigin.Downloads) },
-                folders ?? Array.Empty<string>(), f => SavedFolders.Add(f), Dialogs, _ => PickAnswer, () => "{\"Format\":\"nextwin-apps\"}",
-                () => T.File("Docs"), now: () => new DateTime(2026, 11, 29));
+                folders ?? Array.Empty<string>(), f => SavedFolders.Add(f), Dialogs, _ => PickAnswer,
+                list => { Listed = list; return "{\"Format\":\"nextwin-apps\"}"; },
+                () => T.File("Docs"), now: () => new DateTime(2026, 11, 29)) { Zip = false };
         }
 
         public void Dispose() => T.Dispose();
     }
 
     [Fact]
-    public async Task Tab_lists_found_first_ticks_found_and_filters()
+    public async Task Tab_groups_winget_found_missing_ticks_all_and_filters()
     {
         using var r = new Rig();
+        r.Vm.WingetApps = () => Task.FromResult<IReadOnlyList<AppEntry>>(new[] { new AppEntry { Name = "Git", Source = AppSource.Winget, PackageId = "Git.Git" } });
         await r.Vm.ScanAsync();
-        Assert.Equal(new[] { "Alpha", "Beta Tool", "Gamma" }, r.Vm.Items.Select(i => i.Name));
-        Assert.True(r.Vm.Items[0].Selected);
-        Assert.Equal(SetupOrigin.Downloads, r.Vm.Items[0].File!.Origin);
-        Assert.False(r.Vm.Items[1].Selected);
-        Assert.Equal(1, r.Vm.SelectedCount);
+        Assert.Equal(new[] { "Git" }, r.Vm.WingetItems.Select(i => i.Name));
+        Assert.Equal(new[] { "Alpha" }, r.Vm.FoundItems.Select(i => i.Name));
+        Assert.Equal(new[] { "Beta Tool", "Gamma" }, r.Vm.MissingItems.Select(i => i.Name));
+        Assert.True(r.Vm.ShowWingetGroup && r.Vm.ShowFoundGroup && r.Vm.ShowMissingGroup);
+        Assert.All(r.Vm.Items, i => Assert.True(i.Selected));
+        Assert.Equal(4, r.Vm.SelectedCount);
+        Assert.Equal(SetupOrigin.Downloads, r.Vm.FoundItems[0].File!.Origin);
         Assert.Equal(r.T.File(@"Docs\nextwin-kurulumlar-2026-11-29"), r.Vm.TargetFolder);
 
+        r.Vm.FilterWinget = true;
+        Assert.True(r.Vm.ShowWingetGroup);
+        Assert.False(r.Vm.ShowFoundGroup || r.Vm.ShowMissingGroup);
         r.Vm.FilterMissing = true;
+        Assert.False(r.Vm.ShowWingetGroup || r.Vm.ShowFoundGroup);
         Assert.Equal(new[] { "Beta Tool", "Gamma" }, r.Vm.Items.Where(i => i.IsVisible).Select(i => i.Name));
         r.Vm.SearchText = "gam";
         Assert.Equal(new[] { "Gamma" }, r.Vm.Items.Where(i => i.IsVisible).Select(i => i.Name));
+        r.Vm.SelectNoneCommand.Execute(null); // only what is shown
+        Assert.Equal(3, r.Vm.SelectedCount);
         r.Vm.FilterFound = true;
         Assert.True(r.Vm.ShowNoMatches);
+    }
+
+    [Fact]
+    public async Task Ticked_apps_without_a_file_go_into_the_list_only()
+    {
+        using var r = new Rig();
+        await r.Vm.ScanAsync();
+        r.Vm.Items.Single(i => i.Name == "Beta Tool").Selected = false;
+        await r.Vm.CollectAsync();
+        Assert.False(r.Vm.MessageIsError, r.Vm.Message);
+        Assert.Equal(new[] { "Alpha", "Gamma" }, r.Listed!.Select(a => a.Name).Order());
+        Assert.Equal(new[] { "Alpha" }, SetupLibrary.TryOpen(r.Vm.TargetFolder)!.Manifest.Items.Select(i => i.Name));
     }
 
     [Fact]
@@ -325,7 +355,8 @@ public class SetupsTests
         gamma.PickCommand.Execute(null);
         Assert.Equal(SetupOrigin.Picked, gamma.File!.Origin);
         Assert.True(gamma.Selected);
-        Assert.Equal(2, r.Vm.SelectedCount);
+        Assert.Contains(gamma, r.Vm.FoundItems);
+        Assert.DoesNotContain(gamma, r.Vm.MissingItems);
 
         await r.Vm.CollectAsync();
         Assert.False(r.Vm.MessageIsError, r.Vm.Message);
@@ -333,13 +364,13 @@ public class SetupsTests
         Assert.Equal(new[] { "Alpha", "Gamma" }, lib.Manifest.Items.Select(i => i.Name).OrderBy(x => x));
         Assert.True(File.Exists(Path.Combine(r.Vm.TargetFolder, SetupCollector.AppListName)));
 
-        // A picked file survives a rescan; clearing it unticks the row.
+        // A picked file survives a rescan; clearing it moves the row back under "no setup file".
         await r.Vm.ScanAsync();
         gamma = r.Vm.Items.Single(i => i.Name == "Gamma");
         Assert.Equal(SetupOrigin.Picked, gamma.File!.Origin);
         gamma.ClearCommand.Execute(null);
-        Assert.False(gamma.Selected);
         Assert.False(gamma.HasFile);
+        Assert.Contains(gamma, r.Vm.MissingItems);
     }
 
     // ---- My apps lists: groups, search, filter, install from the saved setups ----
@@ -363,24 +394,23 @@ public class SetupsTests
     };
 
     [Fact]
-    public async Task Save_list_is_grouped_searchable_and_filterable()
+    public async Task Restore_list_is_grouped_searchable_and_filterable()
     {
-        var vm = AppsWith(Mixed());
-        await vm.ScanAsync();
-        Assert.Equal(new[] { 2, 1, 1 }, vm.SaveGroups.Select(g => g.Items.Count));
+        using var t = new TempDir();
+        var path = t.File("list.json");
+        File.WriteAllText(path, SnapshotBuilder.Create(Mixed(), null).ToJson());
+        var vm = AppsWith(Array.Empty<AppEntry>());
+        vm.LoadFrom(path);
+        vm.ShowRestore = true;
+        Assert.Equal(new[] { 2, 1, 1 }, vm.RestoreGroups.Select(g => g.Items.Count));
         Assert.Contains("4", vm.ChipAllText);
 
         vm.SearchText = "internet";
-        Assert.Equal(new[] { false, false, true }, vm.SaveGroups.Select(g => g.IsVisible));
+        Assert.Equal(new[] { false, false, true }, vm.RestoreGroups.Select(g => g.IsVisible));
         Assert.Contains("1", vm.ChipManualText);
         vm.SearchText = "";
         vm.FilterWinget = true;
-        Assert.Equal(new[] { true, false, false }, vm.SaveGroups.Select(g => g.IsVisible));
-
-        // "Clear all" only touches what is shown.
-        vm.SelectNoneCommand.Execute(null);
-        Assert.Equal(2, vm.SelectedSaveCount);
-        Assert.All(vm.SaveGroups[0].Items, i => Assert.False(i.Selected));
+        Assert.Equal(new[] { true, false, false }, vm.RestoreGroups.Select(g => g.IsVisible));
         vm.FilterWinget = false;
         Assert.True(vm.FilterAll);
 
@@ -416,8 +446,6 @@ public class SetupsTests
     public async Task Tab_downloads_only_the_ticked_winget_apps()
     {
         using var r = new Rig();
-        await r.Vm.ScanAsync();
-        foreach (var i in r.Vm.Items) i.Selected = false;
         var runner = new FakeProcessRunner((_, args, _) =>
         {
             MakeFile(args.Split("--download-directory \"")[1].Split('"')[0], args.Split("--id \"")[1].Split('"')[0] + ".msi");
@@ -430,30 +458,28 @@ public class SetupsTests
             new AppEntry { Name = "VLC", Source = AppSource.Winget, PackageId = "VideoLAN.VLC" },
         });
         r.Vm.Runner = runner;
-        Assert.False(r.Vm.ShowWingetList);
-        r.Vm.IncludeWinget = true;
-        await r.Vm.ScanAsync(); // reads the list again: ticks survive
-        Assert.True(r.Vm.ShowWingetList);
+        await r.Vm.ScanAsync();
         Assert.Equal(new[] { "7-Zip", "Git", "VLC" }, r.Vm.WingetItems.Select(w => w.Name));
         Assert.All(r.Vm.WingetItems, w => Assert.True(w.Selected));
 
         r.Vm.SelectNoneCommand.Execute(null);
-        r.Vm.WingetSelectNoneCommand.Execute(null);
         Assert.False(r.Vm.CollectCommand.CanExecute(null));
         r.Vm.WingetItems.Single(w => w.Name == "VLC").Selected = true;
         Assert.Equal(1, r.Vm.WingetSelectedCount);
-        Assert.Contains("1", r.Vm.WingetHeaderText);
-        await r.Vm.ScanAsync();
+        await r.Vm.ScanAsync(); // ticks survive a rescan
         Assert.Equal(1, r.Vm.WingetSelectedCount);
-        r.Vm.SelectNoneCommand.Execute(null);
+        Assert.Equal(0, r.Vm.Items.Count(i => i.Selected));
 
         r.Vm.SearchText = "git";
         Assert.Equal(new[] { "Git" }, r.Vm.WingetItems.Where(w => w.IsVisible).Select(w => w.Name));
         r.Vm.SearchText = "";
-        r.Vm.FilterMissing = true;
-        Assert.DoesNotContain(r.Vm.WingetItems, w => w.IsVisible);
-        r.Vm.FilterAll = true;
 
+        await r.Vm.CollectAsync(); // download off: list only
+        Assert.Empty(runner.Calls);
+        Assert.Equal(new[] { "VLC" }, r.Listed!.Select(a => a.Name));
+        Directory.Delete(r.Vm.TargetFolder, true);
+
+        r.Vm.IncludeWinget = true;
         await r.Vm.CollectAsync();
         Assert.False(r.Vm.MessageIsError, r.Vm.Message);
         Assert.Single(runner.Calls);
@@ -470,7 +496,6 @@ public class SetupsTests
         r.Vm.SelfExe = () => exe;
         Assert.True(r.Vm.CanIncludeSelf && r.Vm.IncludeSelf);
         await r.Vm.ScanAsync();
-        r.Vm.ProfileJson = () => "{}";
         await r.Vm.CollectAsync();
         Assert.False(r.Vm.MessageIsError, r.Vm.Message);
         var copy = Path.Combine(r.Vm.TargetFolder, SetupCollector.SelfName);
@@ -480,6 +505,7 @@ public class SetupsTests
 
         // started from the package: the app list opens (the profile wins when it is there)
         Assert.Equal(Path.Combine(r.Vm.TargetFolder, SetupCollector.AppListName), SetupPackage.StartList(r.Vm.TargetFolder));
+        Assert.False(File.Exists(Path.Combine(r.Vm.TargetFolder, SetupCollector.ProfileName)));
         File.WriteAllText(Path.Combine(r.Vm.TargetFolder, SetupCollector.ProfileName), "{}");
         Assert.Equal(Path.Combine(r.Vm.TargetFolder, SetupCollector.ProfileName), SetupPackage.StartList(r.Vm.TargetFolder));
         // a folder without the installers manifest is no package
@@ -495,6 +521,21 @@ public class SetupsTests
         MakeFile(t.File("bin"), "NextWin.dll");
         Assert.Null(SetupPackage.CopyableExe(exe));
         Assert.Null(SetupPackage.CopyableExe(t.File("missing.exe")));
+    }
+
+    [Fact]
+    public void Defaults_zip_on_profile_choice_hidden_without_a_profile_source()
+    {
+        using var t = new TempDir();
+        var vm = new SetupsViewModel(() => Task.FromResult<IReadOnlyList<AppEntry>>(Array.Empty<AppEntry>()),
+            new SetupFinder(new RealFileSystem(), new FakeDetails()), () => Array.Empty<SetupRoot>(), Array.Empty<string>(), _ => { },
+            new FakeDialogs(), _ => null, _ => "{}", () => t.Path);
+        Assert.True(vm.Zip);
+        Assert.True(vm.IncludeSelf);
+        Assert.False(vm.CanIncludeProfile);
+        vm.UseProfile = true;
+        Assert.True(vm.UseAppList);
+        Assert.StartsWith(t.Path, vm.TargetFolder);
     }
 
     [Fact]

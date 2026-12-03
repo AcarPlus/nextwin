@@ -70,19 +70,15 @@ public class ProfileViewModelTests
     }
 
     [Fact]
-    public async Task Save_profile_writes_apps_and_applied_tweaks()
+    public async Task Profile_file_holds_the_apps_and_applied_tweaks()
     {
         var env = New();
         env.Tweaks.States["fileExt"] = ProfileTweakState.AlreadyOn;
         env.Tweaks.States["other"] = ProfileTweakState.Available;
         await env.Vm.ScanAsync();
-        env.Dlg.SavePath = env.Dir.File("p.json");
-        env.Vm.SaveProfile();
-        Assert.StartsWith("nextwin-profil-", env.Dlg.Suggested);
-        var p = ProfileFile.Parse(File.ReadAllText(env.Dlg.SavePath));
+        var p = ProfileFile.Parse(env.Vm.ProfileJson(env.Vm.InstalledApps)!);
         Assert.Equal(new[] { "fileExt" }, p.TweakIds);
         Assert.Equal(2, p.Apps.Count);
-        Assert.False(env.Vm.SaveMessageIsError);
         env.Dir.Dispose();
     }
 
