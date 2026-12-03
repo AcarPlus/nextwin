@@ -16,10 +16,14 @@ UI languages: Turkish and English (switchable at runtime).
 - **Settings:** 40 Windows tweaks in categories (privacy, taskbar, Explorer, gaming and performance,
   updates, comfort), each one applied and reverted individually with a backup of the old values;
   an automatic restore point before changes; startup apps manager.
-- **My apps:** scans installed apps, saves the list and reinstalls it on a new PC with winget
-  (manual download links for the rest); winget bulk updates; driver backup and restore (pnputil);
-  a single profile file with apps and settings for a fresh install; remove unneeded Store apps you pick
-  from a curated list (nothing ticked for you, system parts never listed, reinstall from the Store).
+- **My apps:** builds a setup package before a Windows reset: the apps you tick (winget / Store
+  apps, apps whose installer was found in Downloads, Package Cache, install sources or your own
+  folders, and apps without one), their installers, optionally the winget installers, the app list
+  or a profile with your settings, and NextWin.exe itself, in one zip on the Desktop. After the reset,
+  start NextWin.exe from the package: the list opens by itself, winget apps install with one click and
+  saved installers with an Install button (download links for the rest). Also removes unneeded Store
+  apps you pick from a curated list (nothing ticked for you, system parts never listed, reinstall
+  from the Store).
 
 ## Build
 
