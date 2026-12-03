@@ -179,11 +179,11 @@ public sealed class AppsViewModel : ObservableObject
         return SaveItems.Where(r => !r.OneClick).Select(r => r.Entry).ToList();
     }
 
-    /// <summary>The ticked winget apps (their installers can be downloaded with "winget download").</summary>
+    /// <summary>Every winget app on this PC (the setup files tab lets the user tick which installers "winget download" fetches).</summary>
     public async Task<IReadOnlyList<AppEntry>> WingetAppsAsync()
     {
         await EnsureScannedAsync();
-        return SaveItems.Where(r => r.Selected && r.OneClick && r.Entry.Source == AppSource.Winget).Select(r => r.Entry).ToList();
+        return SaveItems.Where(r => r.OneClick && r.Entry.Source == AppSource.Winget).Select(r => r.Entry).ToList();
     }
 
     /// <summary>A profile file (ticked apps + settings that are on), or null when there is nothing to put in it.</summary>

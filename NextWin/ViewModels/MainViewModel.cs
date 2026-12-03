@@ -125,6 +125,7 @@ public sealed class MainViewModel : ObservableObject
         Apps.Setups.Runner = new ProcessRunner();
         Apps.Setups.WingetAvailable = SystemProbe.WingetExists;
         Apps.Setups.ProfileJson = Apps.ProfileJson;
+        Apps.Setups.SelfExe = () => SetupPackage.CopyableExe(Environment.ProcessPath);
         Apps.Bloat = new BloatViewModel(new BloatRemover(new ProcessRunner()), IsElevated, Dialogs,
             () => RestorePoints.EnsureProceedAsync("nextwin: Uygulama kaldirma"),
             url => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }),
@@ -414,6 +415,19 @@ public sealed class MainViewModel : ObservableObject
     public ICommand ShowAppsCommand { get; }
     public bool ShowSettings { get => Nav.ShowSettings; set => Nav.ShowSettings = value; }
     public bool ShowApps { get => Nav.ShowApps; set => Nav.ShowApps = value; }
+
+    /// <summary>
+    /// nextwin was started from a collected package (installers + list next to the exe, e.g. after a Windows reset):
+    /// opens that list in My apps › Restore, so the user only has to start NextWin.exe.
+    /// </summary>
+    public bool OpenStartPackage(string? exeDir)
+    {
+        if (SetupPackage.StartList(exeDir) is not { } list) return false;
+        ShowApps = true;
+        Apps.Mode = AppsMode.Restore;
+        Apps.LoadFrom(list);
+        return true;
+    }
     public bool ShowMaintenance { get => Nav.ShowMaintenance; set => Nav.ShowMaintenance = value; }
 
     public ICommand RunCommand { get; }

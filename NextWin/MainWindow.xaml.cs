@@ -19,6 +19,8 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => { _frame.Attach(); ApplyBackdrop(); };
         DpiChanged += (_, _) => LoadTitleIcon();
         Loaded += (_, _) => LoadTitleIcon();
+        // Started from a collected package (NextWin.exe next to its installers): open its list right away.
+        Loaded += (_, _) => _vm.OpenStartPackage(Path.GetDirectoryName(Environment.ProcessPath));
         // One quiet update check a few seconds after start (nothing is shown unless a newer release exists).
         Loaded += async (_, _) =>
         {

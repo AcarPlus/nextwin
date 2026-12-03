@@ -350,7 +350,7 @@ Devam edilsin mi?</value></data>
   <data name="SuZip" xml:space="preserve"><value>Tek zip</value></data>
   <data name="SuZipTip" xml:space="preserve"><value>Hepsini tek .zip dosyası yapar. Kurulum dosyaları pek küçülmez; yalnız taşıması kolay tek dosya olur.</value></data>
   <data name="SuCollect" xml:space="preserve"><value>Kurulum dosyalarını topla</value></data>
-  <data name="SuFootnote" xml:space="preserve"><value>Uygulama listesi de dosyaların yanına kaydedilir. Yeni bilgisayarda onu “Kayıttan geri kur”da aç: dosyası olan uygulamalarda “Kur” düğmesi çıkar.</value></data>
+  <data name="SuFootnote" xml:space="preserve"><value>Windows sıfırlandıktan sonra klasörü (ya da zip/rar’ı) aç ve içindeki NextWin.exe’yi başlat: liste kendiliğinden açılır, dosyası olan uygulamalarda “Kur” düğmesi çıkar.</value></data>
   <data name="SuCopying" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="SuCopyingNow" xml:space="preserve"><value>{0} / {1} · kopyalanıyor: {2}</value></data>
   <data name="SuDone" xml:space="preserve"><value>Bitti: {0} kurulum dosyası ({1}) → {2}</value></data>
@@ -367,6 +367,10 @@ Devam edilsin mi?</value></data>
   <data name="SuRunFailed" xml:space="preserve"><value>Kurulum başlatılamadı: {0}</value></data>
   <data name="SuIncludeWinget" xml:space="preserve"><value>winget uygulamalarının kurulum dosyalarını da indir ({0})</value></data>
   <data name="SuIncludeWingetTip" xml:space="preserve"><value>winget, seçili her winget uygulamasının kurulum dosyasını klasöre indirir; yeni bilgisayar internetsiz kurabilir. Microsoft Store uygulamaları bu yolla indirilemez.</value></data>
+  <data name="SuIncludeWingetSel" xml:space="preserve"><value>winget uygulamalarının kurulum dosyalarını da indir ({1} uygulamadan {0} seçili)</value></data>
+  <data name="SuWingetHeader" xml:space="preserve"><value>winget uygulamaları · {1} uygulamadan {0} indirilecek</value></data>
+  <data name="SuIncludeSelf" xml:space="preserve"><value>nextwin’i de ekle (NextWin.exe)</value></data>
+  <data name="SuIncludeSelfTip" xml:space="preserve"><value>NextWin.exe klasöre kopyalanır. Windows sıfırlandıktan sonra onu klasörden başlatman yeter: liste kendiliğinden “Kayıttan geri kur”da açılır, kaydedilen her dosyanın yanında “Kur” düğmesi çıkar.</value></data>
   <data name="SuIncludeProfile" xml:space="preserve"><value>Profil dosyasını ekle (uygulamalar + ayarlar)</value></data>
   <data name="SuIncludeProfileTip" xml:space="preserve"><value>nextwin-profil.json ekler: uygulama listesi ve şu an açık ayarlar; “Kayıttan geri kur”da açılır.</value></data>
   <data name="SuRunOffline" xml:space="preserve"><value>Dosyadan kur</value></data>

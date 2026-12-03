@@ -411,4 +411,98 @@ public class SetupsTests
         Assert.Equal(new[] { Path.Combine(folder, "idman.exe") }, launched);
         Assert.Equal(RestoreStatus.Running, idm.Status);
     }
+
+    [Fact]
+    public async Task Tab_downloads_only_the_ticked_winget_apps()
+    {
+        using var r = new Rig();
+        await r.Vm.ScanAsync();
+        foreach (var i in r.Vm.Items) i.Selected = false;
+        var runner = new FakeProcessRunner((_, args, _) =>
+        {
+            MakeFile(args.Split("--download-directory \"")[1].Split('"')[0], args.Split("--id \"")[1].Split('"')[0] + ".msi");
+            return 0;
+        });
+        r.Vm.WingetApps = () => Task.FromResult<IReadOnlyList<AppEntry>>(new[]
+        {
+            new AppEntry { Name = "Git", Source = AppSource.Winget, PackageId = "Git.Git" },
+            new AppEntry { Name = "7-Zip", Source = AppSource.Winget, PackageId = "7zip.7zip" },
+            new AppEntry { Name = "VLC", Source = AppSource.Winget, PackageId = "VideoLAN.VLC" },
+        });
+        r.Vm.Runner = runner;
+        Assert.False(r.Vm.ShowWingetList);
+        r.Vm.IncludeWinget = true;
+        await r.Vm.ScanAsync(); // reads the list again: ticks survive
+        Assert.True(r.Vm.ShowWingetList);
+        Assert.Equal(new[] { "7-Zip", "Git", "VLC" }, r.Vm.WingetItems.Select(w => w.Name));
+        Assert.All(r.Vm.WingetItems, w => Assert.True(w.Selected));
+
+        r.Vm.SelectNoneCommand.Execute(null);
+        r.Vm.WingetSelectNoneCommand.Execute(null);
+        Assert.False(r.Vm.CollectCommand.CanExecute(null));
+        r.Vm.WingetItems.Single(w => w.Name == "VLC").Selected = true;
+        Assert.Equal(1, r.Vm.WingetSelectedCount);
+        Assert.Contains("1", r.Vm.WingetHeaderText);
+        await r.Vm.ScanAsync();
+        Assert.Equal(1, r.Vm.WingetSelectedCount);
+        r.Vm.SelectNoneCommand.Execute(null);
+
+        r.Vm.SearchText = "git";
+        Assert.Equal(new[] { "Git" }, r.Vm.WingetItems.Where(w => w.IsVisible).Select(w => w.Name));
+        r.Vm.SearchText = "";
+        r.Vm.FilterMissing = true;
+        Assert.DoesNotContain(r.Vm.WingetItems, w => w.IsVisible);
+        r.Vm.FilterAll = true;
+
+        await r.Vm.CollectAsync();
+        Assert.False(r.Vm.MessageIsError, r.Vm.Message);
+        Assert.Single(runner.Calls);
+        Assert.True(File.Exists(Path.Combine(r.Vm.TargetFolder, "VideoLAN.VLC.msi")));
+        Assert.False(File.Exists(Path.Combine(r.Vm.TargetFolder, "Git.Git.msi")));
+    }
+
+    [Fact]
+    public async Task Package_carries_nextwin_and_opens_its_list_on_start()
+    {
+        using var r = new Rig();
+        var exe = MakeFile(r.T.File("app"), "NextWin.exe", 4096);
+        Assert.Equal(exe, SetupPackage.CopyableExe(exe));
+        r.Vm.SelfExe = () => exe;
+        Assert.True(r.Vm.CanIncludeSelf && r.Vm.IncludeSelf);
+        await r.Vm.ScanAsync();
+        r.Vm.ProfileJson = () => "{}";
+        await r.Vm.CollectAsync();
+        Assert.False(r.Vm.MessageIsError, r.Vm.Message);
+        var copy = Path.Combine(r.Vm.TargetFolder, SetupCollector.SelfName);
+        Assert.Equal(4096, new FileInfo(copy).Length);
+        var setups = SetupManifest.Parse(File.ReadAllText(Path.Combine(r.Vm.TargetFolder, SetupManifest.FileName)));
+        Assert.DoesNotContain(setups.Items, i => i.File == SetupCollector.SelfName);
+
+        // started from the package: the app list opens (the profile wins when it is there)
+        Assert.Equal(Path.Combine(r.Vm.TargetFolder, SetupCollector.AppListName), SetupPackage.StartList(r.Vm.TargetFolder));
+        File.WriteAllText(Path.Combine(r.Vm.TargetFolder, SetupCollector.ProfileName), "{}");
+        Assert.Equal(Path.Combine(r.Vm.TargetFolder, SetupCollector.ProfileName), SetupPackage.StartList(r.Vm.TargetFolder));
+        // a folder without the installers manifest is no package
+        Assert.Null(SetupPackage.StartList(r.T.File("app")));
+        Assert.Null(SetupPackage.StartList(null));
+    }
+
+    [Fact]
+    public void A_framework_dependent_build_is_not_copied()
+    {
+        using var t = new TempDir();
+        var exe = MakeFile(t.File("bin"), "NextWin.exe");
+        MakeFile(t.File("bin"), "NextWin.dll");
+        Assert.Null(SetupPackage.CopyableExe(exe));
+        Assert.Null(SetupPackage.CopyableExe(t.File("missing.exe")));
+    }
+
+    [Fact]
+    public void Self_option_is_hidden_without_a_copyable_exe()
+    {
+        using var r = new Rig();
+        Assert.False(r.Vm.CanIncludeSelf);
+        r.Vm.SelfExe = () => null;
+        Assert.False(r.Vm.CanIncludeSelf);
+    }
 }

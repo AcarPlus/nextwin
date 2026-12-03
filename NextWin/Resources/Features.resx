@@ -350,7 +350,7 @@ A restore point is made first. You can install them again from the Microsoft Sto
   <data name="SuZip" xml:space="preserve"><value>Single zip</value></data>
   <data name="SuZipTip" xml:space="preserve"><value>Puts everything in one .zip file. Setup files barely shrink; it only makes one file to carry.</value></data>
   <data name="SuCollect" xml:space="preserve"><value>Collect setup files</value></data>
-  <data name="SuFootnote" xml:space="preserve"><value>The app list is saved next to the files. On the new PC open it in “Restore from a list”: apps with a saved file get an Install button.</value></data>
+  <data name="SuFootnote" xml:space="preserve"><value>After a Windows reset, unpack the folder and start NextWin.exe in it: the list opens by itself, apps with a saved file get an Install button.</value></data>
   <data name="SuCopying" xml:space="preserve"><value>{0} / {1}</value></data>
   <data name="SuCopyingNow" xml:space="preserve"><value>{0} / {1} · copying {2}</value></data>
   <data name="SuDone" xml:space="preserve"><value>Done: {0} setup files ({1}) in {2}</value></data>
@@ -367,6 +367,10 @@ A restore point is made first. You can install them again from the Microsoft Sto
   <data name="SuRunFailed" xml:space="preserve"><value>Could not start the setup: {0}</value></data>
   <data name="SuIncludeWinget" xml:space="preserve"><value>Also download the setup files of winget apps ({0})</value></data>
   <data name="SuIncludeWingetTip" xml:space="preserve"><value>winget downloads each ticked winget app's installer into the folder, so the new PC can install them without internet. Microsoft Store apps cannot be downloaded this way.</value></data>
+  <data name="SuIncludeWingetSel" xml:space="preserve"><value>Also download the setup files of winget apps ({0} of {1} ticked)</value></data>
+  <data name="SuWingetHeader" xml:space="preserve"><value>winget apps · {0} of {1} will be downloaded</value></data>
+  <data name="SuIncludeSelf" xml:space="preserve"><value>Add nextwin itself (NextWin.exe)</value></data>
+  <data name="SuIncludeSelfTip" xml:space="preserve"><value>Copies NextWin.exe into the folder. After a Windows reset, start it from the folder: the list opens by itself in “Restore from a list”, with an Install button next to every saved file.</value></data>
   <data name="SuIncludeProfile" xml:space="preserve"><value>Add the profile file (apps + settings)</value></data>
   <data name="SuIncludeProfileTip" xml:space="preserve"><value>Adds nextwin-profil.json: the app list and the Settings that are on now, to open in “Restore from a list”.</value></data>
   <data name="SuRunOffline" xml:space="preserve"><value>Install from file</value></data>

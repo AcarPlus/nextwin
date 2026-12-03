@@ -312,6 +312,34 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <!-- A winget app in the setup files tab: tick = "winget download" fetches its installer. -->
+        <DataTemplate x:Key="WingetSetupRow" DataType="{x:Type vm:WingetSetupRowViewModel}">
+            <Border CornerRadius="10" Margin="0,2" Padding="12,7" Background="{DynamicResource TileBrush}"
+                    BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" inf:Fx.Enter="0"
+                    Visibility="{Binding IsVisible, Converter={StaticResource BoolVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox IsChecked="{Binding Selected}" VerticalAlignment="Center" Margin="0,0,12,0"
+                              AutomationProperties.Name="{Binding Name}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Publisher}" FontSize="11.5" Foreground="{DynamicResource FaintBrush}" Margin="8,1,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                            <TextBlock Text="&#xE896;" Style="{StaticResource Glyph}" FontSize="11" Foreground="{DynamicResource AccentBrush}"
+                                       Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Detail}" FontSize="11.5" Foreground="{DynamicResource DimBrush}" TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
         <!-- A user folder in the setup search: name + remove. -->
         <DataTemplate x:Key="SetupFolderChip" DataType="{x:Type vm:SetupFolderViewModel}">
             <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="9" Padding="9,2,3,2" Margin="0,0,6,4" ToolTip="{Binding Path}">
@@ -633,6 +661,19 @@
                         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
                             <StackPanel>
                                 <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource SetupRow}" />
+                                <StackPanel Visibility="{Binding ShowWingetList, Converter={StaticResource BoolVis}}" inf:Fx.Show="0">
+                                    <DockPanel Margin="4,14,0,6">
+                                        <Ellipse Width="8" Height="8" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding WingetHeaderText}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Button Style="{StaticResource LinkButton}" Command="{Binding WingetSelectAllCommand}" Margin="12,0,6,0" Padding="9,2"
+                                                Content="{Binding [AppsSelectAll], Source={x:Static inf:Loc.Instance}}" AutomationProperties.AutomationId="setupsWingetAll" />
+                                        <Button Style="{StaticResource LinkButton}" Command="{Binding WingetSelectNoneCommand}" Padding="9,2"
+                                                Content="{Binding [AppsSelectNone], Source={x:Static inf:Loc.Instance}}" AutomationProperties.AutomationId="setupsWingetNone"
+                                                HorizontalAlignment="Left" />
+                                    </DockPanel>
+                                    <ItemsControl ItemsSource="{Binding WingetItems}" ItemTemplate="{StaticResource WingetSetupRow}"
+                                                  AutomationProperties.AutomationId="setupsWingetList" />
+                                </StackPanel>
                                 <ContentControl ContentTemplate="{StaticResource NoMatches}" Content="{Binding}" Focusable="False"
                                                 Visibility="{Binding ShowNoMatches, Converter={StaticResource BoolVis}}" />
                             </StackPanel>
@@ -662,12 +703,19 @@
                                 <TextBlock Text="{Binding IncludeWingetText}" FontSize="12" VerticalAlignment="Center"
                                            ToolTip="{Binding [SuIncludeWingetTip], Source={x:Static inf:Loc.Instance}}" />
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4" Visibility="{Binding CanIncludeProfile, Converter={StaticResource BoolVis}}">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,24,4" Visibility="{Binding CanIncludeProfile, Converter={StaticResource BoolVis}}">
                                 <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IncludeProfile}" IsEnabled="{Binding IsIdle}"
                                           VerticalAlignment="Center" Margin="0,0,10,0" AutomationProperties.AutomationId="setupsIncludeProfile"
                                           AutomationProperties.Name="{Binding [SuIncludeProfile], Source={x:Static inf:Loc.Instance}}" />
                                 <TextBlock Text="{Binding [SuIncludeProfile], Source={x:Static inf:Loc.Instance}}" FontSize="12" VerticalAlignment="Center"
                                            ToolTip="{Binding [SuIncludeProfileTip], Source={x:Static inf:Loc.Instance}}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4" Visibility="{Binding CanIncludeSelf, Converter={StaticResource BoolVis}}">
+                                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IncludeSelf}" IsEnabled="{Binding IsIdle}"
+                                          VerticalAlignment="Center" Margin="0,0,10,0" AutomationProperties.AutomationId="setupsIncludeSelf"
+                                          AutomationProperties.Name="{Binding [SuIncludeSelf], Source={x:Static inf:Loc.Instance}}" />
+                                <TextBlock Text="{Binding [SuIncludeSelf], Source={x:Static inf:Loc.Instance}}" FontSize="12" VerticalAlignment="Center"
+                                           ToolTip="{Binding [SuIncludeSelfTip], Source={x:Static inf:Loc.Instance}}" />
                             </StackPanel>
                         </WrapPanel>
                         <Grid Margin="0,0,0,8">

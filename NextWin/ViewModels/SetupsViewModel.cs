@@ -63,6 +63,20 @@ public sealed class SetupRowViewModel : ObservableObject
     internal void RaiseTexts() { Raise(nameof(FileName)); Raise(nameof(Detail)); Raise(nameof(PickText)); }
 }
 
+/// <summary>A winget app whose installer "winget download" can fetch; the user ticks which ones go into the folder.</summary>
+public sealed class WingetSetupRowViewModel : ObservableObject
+{
+    private bool _selected = true, _isVisible = true;
+    internal WingetSetupRowViewModel(AppEntry app) { App = app; }
+    public AppEntry App { get; }
+    public string Name => App.Name;
+    public string Publisher => App.Publisher ?? "";
+    public string PackageId => App.PackageId ?? "";
+    public string Detail => string.Join("  ·  ", new[] { App.PackageId, App.Version }.Where(s => !string.IsNullOrEmpty(s)));
+    public bool Selected { get => _selected; set => Set(ref _selected, value); }
+    public bool IsVisible { get => _isVisible; internal set => Set(ref _isVisible, value); }
+}
+
 /// <summary>A folder the user added to the setup search.</summary>
 public sealed class SetupFolderViewModel
 {
@@ -127,6 +141,8 @@ public sealed class SetupsViewModel : ObservableObject
         AddFolderCommand = new RelayCommand(async _ => await AddFolderAsync(), _ => !IsBusy);
         SelectAllCommand = new RelayCommand(_ => { foreach (var r in Items.Where(r => r.IsVisible)) r.Selected = true; }, _ => !IsBusy);
         SelectNoneCommand = new RelayCommand(_ => { foreach (var r in Items.Where(r => r.IsVisible)) r.Selected = false; }, _ => !IsBusy);
+        WingetSelectAllCommand = new RelayCommand(_ => { foreach (var r in WingetItems.Where(r => r.IsVisible)) r.Selected = true; }, _ => !IsBusy);
+        WingetSelectNoneCommand = new RelayCommand(_ => { foreach (var r in WingetItems.Where(r => r.IsVisible)) r.Selected = false; }, _ => !IsBusy);
         ChooseTargetCommand = new RelayCommand(_ => ChooseTarget(), _ => !IsBusy);
         CollectCommand = new RelayCommand(async _ => await CollectAsync(), _ => !IsBusy && HasWork);
         CancelCommand = new RelayCommand(_ => _cts?.Cancel(), _ => IsBusy);
@@ -135,11 +151,18 @@ public sealed class SetupsViewModel : ObservableObject
         L.CultureChanged += () =>
         {
             foreach (var r in Items) r.RaiseTexts();
-            RaiseCounts(); Raise(nameof(ProgressText)); Raise(nameof(Message)); Raise(nameof(IncludeWingetText));
+            RaiseCounts(); Raise(nameof(ProgressText)); Raise(nameof(Message));
         };
     }
 
     public ObservableCollection<SetupRowViewModel> Items { get; } = new();
+    /// <summary>The winget apps shown while "download winget installers" is on; only the ticked ones are downloaded.</summary>
+    public ObservableCollection<WingetSetupRowViewModel> WingetItems { get; } = new();
+    public ICommand WingetSelectAllCommand { get; }
+    public ICommand WingetSelectNoneCommand { get; }
+    public bool ShowWingetList => _includeWinget && WingetItems.Count > 0;
+    public int WingetSelectedCount => WingetItems.Count(i => i.Selected);
+    public string WingetHeaderText => L.Format("SuWingetHeader", WingetSelectedCount, WingetItems.Count);
     public ObservableCollection<SetupFolderViewModel> Folders { get; } = new();
     public bool HasFolders => Folders.Count > 0;
 
@@ -155,8 +178,8 @@ public sealed class SetupsViewModel : ObservableObject
 
     // ---- list, search, filter ----
     public bool HasItems => Items.Count > 0;
-    public bool ShowEmpty => _scanned && !IsBusy && Items.Count == 0;
-    public bool ShowNoMatches => Items.Count > 0 && !Items.Any(i => i.IsVisible);
+    public bool ShowEmpty => _scanned && !IsBusy && Items.Count == 0 && !ShowWingetList;
+    public bool ShowNoMatches => (Items.Count > 0 || ShowWingetList) && !Items.Any(i => i.IsVisible) && !(ShowWingetList && WingetItems.Any(i => i.IsVisible));
     public int FoundCount => Items.Count(i => i.HasFile);
     public int SelectedCount => Items.Count(i => i.Selected);
     public long SelectedBytes => Items.Where(i => i.Selected && i.File != null).Sum(i => i.File!.Length);
@@ -184,6 +207,9 @@ public sealed class SetupsViewModel : ObservableObject
         foreach (var r in Items)
             r.IsVisible = AppSearch.Matches(_search, r.Name, r.Publisher, r.File?.FileName) &&
                           (_filter == SetupFilter.All || (_filter == SetupFilter.Found) == r.HasFile);
+        // winget rows have a file to come (winget downloads it): shown under All and Found.
+        foreach (var w in WingetItems)
+            w.IsVisible = _filter != SetupFilter.Missing && AppSearch.Matches(_search, w.Name, w.Publisher, w.PackageId);
         RaiseCounts();
     }
 
@@ -191,7 +217,8 @@ public sealed class SetupsViewModel : ObservableObject
     {
         foreach (var n in new[] { nameof(HasItems), nameof(ShowEmpty), nameof(ShowNoMatches), nameof(FoundCount), nameof(SelectedCount),
                      nameof(SelectedBytes), nameof(CountText), nameof(FilterAll), nameof(FilterFound), nameof(FilterMissing),
-                     nameof(ChipAllText), nameof(ChipFoundText), nameof(ChipMissingText), nameof(HasFolders) })
+                     nameof(ChipAllText), nameof(ChipFoundText), nameof(ChipMissingText), nameof(HasFolders),
+                     nameof(ShowWingetList), nameof(WingetSelectedCount), nameof(WingetHeaderText), nameof(IncludeWingetText) })
             Raise(n);
         CommandManager.InvalidateRequerySuggested();
     }
@@ -200,10 +227,9 @@ public sealed class SetupsViewModel : ObservableObject
     public string TargetFolder { get => _target; set => Set(ref _target, value ?? ""); }
     public bool Zip { get => _zip; set => Set(ref _zip, value); }
 
-    // ---- extras: winget installers, profile ----
-    private bool _includeWinget, _includeProfile;
-    private IReadOnlyList<AppEntry> _wingetApps = Array.Empty<AppEntry>();
-    /// <summary>The ticked winget apps of the app list (null = option hidden).</summary>
+    // ---- extras: winget installers, profile, nextwin itself ----
+    private bool _includeWinget, _includeProfile, _includeSelf = true;
+    /// <summary>The winget apps on this PC (null = option hidden).</summary>
     public Func<Task<IReadOnlyList<AppEntry>>>? WingetApps { get; set; }
     /// <summary>Runs "winget download".</summary>
     public IProcessRunner? Runner { get; set; }
@@ -215,19 +241,47 @@ public sealed class SetupsViewModel : ObservableObject
     public bool IncludeWinget
     {
         get => _includeWinget;
-        set { if (Set(ref _includeWinget, value)) { if (value) _ = LoadWingetAppsAsync(); CommandManager.InvalidateRequerySuggested(); } }
+        set
+        {
+            if (!Set(ref _includeWinget, value)) return;
+            // The scan already read the winget apps; read them here only when it has not run yet.
+            if (value && WingetItems.Count == 0 && !IsBusy) _ = LoadWingetAppsAsync();
+            ApplyFilter();
+        }
     }
     public bool IncludeProfile { get => _includeProfile; set { if (Set(ref _includeProfile, value)) CommandManager.InvalidateRequerySuggested(); } }
-    public string IncludeWingetText => L.Format("SuIncludeWinget", _wingetApps.Count);
+    public string IncludeWingetText => WingetItems.Count == 0 ? L.Format("SuIncludeWinget", 0)
+        : L.Format("SuIncludeWingetSel", WingetSelectedCount, WingetItems.Count);
+
+    /// <summary>The running nextwin exe when it can be copied into the folder; null hides the option.</summary>
+    public Func<string?>? SelfExe { get => _selfExe; set { _selfExe = value; Raise(nameof(CanIncludeSelf)); } }
+    private Func<string?>? _selfExe;
+    public bool CanIncludeSelf => SelfExe?.Invoke() != null;
+    public bool IncludeSelf { get => _includeSelf; set => Set(ref _includeSelf, value); }
 
     private async Task LoadWingetAppsAsync()
     {
         if (WingetApps == null) return;
-        try { _wingetApps = await WingetApps(); } catch { _wingetApps = Array.Empty<AppEntry>(); }
-        Raise(nameof(IncludeWingetText));
-        CommandManager.InvalidateRequerySuggested();
+        IReadOnlyList<AppEntry> apps;
+        try { apps = await WingetApps(); } catch { apps = Array.Empty<AppEntry>(); }
+        // Keep the user's ticks when the list is read again (a new app starts ticked).
+        var ticks = WingetItems.ToDictionary(w => w.PackageId, w => w.Selected, StringComparer.OrdinalIgnoreCase);
+        foreach (var w in WingetItems) w.PropertyChanged -= OnWingetRowChanged;
+        WingetItems.Clear();
+        foreach (var a in apps.Where(a => !string.IsNullOrEmpty(a.PackageId)).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var row = new WingetSetupRowViewModel(a) { Selected = ticks.GetValueOrDefault(a.PackageId!, true) };
+            row.PropertyChanged += OnWingetRowChanged;
+            WingetItems.Add(row);
+        }
+        ApplyFilter();
     }
-    private bool HasWork => SelectedCount > 0 || (_includeWinget && _wingetApps.Count > 0) || _includeProfile;
+
+    private void OnWingetRowChanged(object? s, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(WingetSetupRowViewModel.Selected)) RaiseCounts();
+    }
+    private bool HasWork => SelectedCount > 0 || (_includeWinget && WingetSelectedCount > 0) || _includeProfile;
 
     public int Done { get => _done; private set { if (Set(ref _done, value)) { Raise(nameof(ProgressText)); Raise(nameof(Percent)); } } }
     public int Total { get => _total; private set { if (Set(ref _total, value)) { Raise(nameof(ProgressText)); Raise(nameof(Percent)); Raise(nameof(ShowProgress)); } } }
@@ -353,8 +407,9 @@ public sealed class SetupsViewModel : ObservableObject
     {
         if (IsBusy) return;
         var picks = Items.Where(i => i.Selected && i.File != null).Select(i => new SetupPick(i.App, i.File!.Path, i.File.Length)).ToList();
-        if (_includeWinget) await LoadWingetAppsAsync();
-        var winget = _includeWinget && WingetAvailable() ? _wingetApps : Array.Empty<AppEntry>();
+        if (_includeWinget && WingetItems.Count == 0) await LoadWingetAppsAsync();
+        IReadOnlyList<AppEntry> winget = _includeWinget && WingetAvailable()
+            ? WingetItems.Where(w => w.Selected).Select(w => w.App).ToList() : Array.Empty<AppEntry>();
         if (picks.Count == 0 && winget.Count == 0 && !_includeProfile) return;
         var folder = TargetFolder.Trim();
         if (NextWin.Core.Drivers.DriverBackup.Check(folder) != NextWin.Core.Drivers.FolderProblem.None) { SetMessage(() => L["DrBadFolder"], true); return; }
@@ -372,7 +427,7 @@ public sealed class SetupsViewModel : ObservableObject
             var r = await SetupCollector.CollectAsync(picks, folder, Zip, _appListJson(),
                 (d, t, name) => _post(() => { _currentName = name; Total = t; Done = d; Raise(nameof(ProgressText)); }),
                 l => _post(() => AppendLog(l)), cts.Token,
-                new CollectExtras(winget, Runner, _includeProfile ? ProfileJson?.Invoke() : null));
+                new CollectExtras(winget, Runner, _includeProfile ? ProfileJson?.Invoke() : null, _includeSelf ? SelfExe?.Invoke() : null));
             SetMessage(() => L.Format(r.Zipped ? "SuDoneZip" : "SuDone", r.Copied, SetupRowViewModel.SizeText(r.Bytes), r.Output), r.Failed > 0);
         }
         catch (OperationCanceledException) { SetMessage(() => L["SuCancelled"], true); }

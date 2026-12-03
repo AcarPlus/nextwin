@@ -218,6 +218,14 @@ public class XamlSmokeTests
             Shows(gp, "idman642build25.exe");
             Shows(gp, Loc("SuNotFound"));
             Shot(gp, "nextwin-kurulum-dosyalari.png");
+            grouped.Setups.SelfExe = () => typeof(XamlSmokeTests).Assembly.Location;
+            grouped.Setups.IncludeWinget = true;
+            Assert.True(grouped.Setups.ShowWingetList);
+            grouped.Setups.WingetItems[0].Selected = false;
+            Shows(gp, grouped.Setups.WingetHeaderText);
+            Shows(gp, Loc("SuIncludeSelf"));
+            Shot(gp, "nextwin-winget-secimi.png");
+            grouped.Setups.IncludeWinget = false;
 
             grouped.Setups.CollectAsync().GetAwaiter().GetResult();
             grouped.LoadFrom(Path.Combine(grouped.Setups.TargetFolder, SetupCollector.AppListName));

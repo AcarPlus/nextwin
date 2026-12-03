@@ -235,8 +235,11 @@ public sealed class SetupManifest
 
 public sealed record SetupPick(AppEntry App, string SourcePath, long Size);
 
-/// <summary>Optional extras for a collection: winget apps whose installers winget downloads, and a profile file.</summary>
-public sealed record CollectExtras(IReadOnlyList<AppEntry> WingetApps, IProcessRunner? Runner, string? ProfileJson);
+/// <summary>
+/// Optional extras for a collection: winget apps whose installers winget downloads, a profile file, and nextwin itself
+/// (the running single-file exe), so the new PC only has to start NextWin.exe from the folder.
+/// </summary>
+public sealed record CollectExtras(IReadOnlyList<AppEntry> WingetApps, IProcessRunner? Runner, string? ProfileJson, string? SelfExe = null);
 public sealed record CollectResult(string Output, int Copied, int Failed, long Bytes, bool Zipped);
 
 /// <summary>Copies the chosen installers into one dated folder with a manifest (and the app list), optionally zips it.</summary>
@@ -247,6 +250,7 @@ public static class SetupCollector
     public static string FolderName(DateTime local) => $"nextwin-kurulumlar-{local:yyyy-MM-dd}";
 
     public const string ProfileName = "nextwin-profil.json";
+    public const string SelfName = "NextWin.exe";
 
     /// <summary>"winget download" arguments for one package (exact id, winget source, no prompts).</summary>
     public static string WingetDownloadArgs(string id, string dir) =>
@@ -323,6 +327,22 @@ public static class SetupCollector
         }
 
         progress(grand, grand, "");
+        if (extras?.SelfExe is { } self && File.Exists(self))
+        {
+            try
+            {
+                var dest = Path.Combine(folder, SelfName);
+                if (!string.Equals(Path.GetFullPath(self), Path.GetFullPath(dest), StringComparison.OrdinalIgnoreCase))
+                {
+                    await using (var src = new FileStream(self, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 20, true))
+                    await using (var dst = new FileStream(dest, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20, true))
+                        await src.CopyToAsync(dst, 1 << 20, ct);
+                }
+                log("✓ nextwin → " + SelfName);
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex) { log("✗ nextwin: " + ex.Message); }
+        }
         await File.WriteAllTextAsync(Path.Combine(folder, SetupManifest.FileName), manifest.ToJson(), ct);
         if (appListJson != null) await File.WriteAllTextAsync(Path.Combine(folder, AppListName), appListJson, ct);
         if (extras?.ProfileJson != null) await File.WriteAllTextAsync(Path.Combine(folder, ProfileName), extras.ProfileJson, ct);
@@ -347,6 +367,41 @@ public static class SetupCollector
     }
 
     private static void TryDelete(string path) { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+}
+
+/// <summary>
+/// A collected package on the new PC: when NextWin.exe starts from a folder that holds a collection (installers manifest
+/// plus the profile or app list), that list opens by itself in "Restore from a list".
+/// </summary>
+public static class SetupPackage
+{
+    /// <summary>The list to open for the folder nextwin was started from (profile first), or null when it is no package.</summary>
+    public static string? StartList(string? dir)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(dir) || !File.Exists(Path.Combine(dir, SetupManifest.FileName))) return null;
+            foreach (var name in new[] { SetupCollector.ProfileName, SetupCollector.AppListName })
+            {
+                var p = Path.Combine(dir, name);
+                if (File.Exists(p)) return p;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
+        return null;
+    }
+
+    /// <summary>
+    /// The running exe when it can be copied on its own (published single-file build), else null: a framework-dependent
+    /// build has NextWin.dll next to it and would not start without it.
+    /// </summary>
+    public static string? CopyableExe(string? processPath)
+    {
+        if (string.IsNullOrEmpty(processPath) || !File.Exists(processPath)) return null;
+        var dir = Path.GetDirectoryName(processPath);
+        if (dir == null || File.Exists(Path.Combine(dir, Path.GetFileNameWithoutExtension(processPath) + ".dll"))) return null;
+        return processPath;
+    }
 }
 
 /// <summary>A collected setups folder or zip opened on the new PC: finds an app's installer and gets it ready to run.</summary>
