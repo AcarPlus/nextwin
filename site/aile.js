@@ -45,8 +45,8 @@
     { id: 'stremio-offline', name: 'Stremio Offline', url: 'https://acarplus.github.io/stremio-offline/', c1: '#22c55e', c2: '#8b7cf6', logo: 'logo.png',
       glyph: '<path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M6 20h12"/>',
       tr: "Stremio'yu internetsiz izle", en: 'Watch Stremio offline' },
-    { id: 'gamepad-kumanda', name: 'Gamepad Kumanda', url: 'https://acarplus.github.io/gamepad-kumanda/', c1: '#5fddf5', c2: '#4b86ff', logo: 'logo.png',
-      glyph: '<rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="16" cy="11" r=".9" fill="currentColor"/><circle cx="18" cy="13" r=".9" fill="currentColor"/>',
+    { id: 'gamepad-kumanda', name: 'Navi', url: 'https://acarplus.github.io/gamepad-kumanda/', c1: '#5ef2b0', c2: '#8f7bff', logo: 'logo.png',
+      glyph: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5l2.2 5.5H9.8z" fill="currentColor"/><path d="M12 17.5l2.2-5.5H9.8z"/>',
       tr: 'Kumandayla bilgisayarı yatağından yönet', en: 'Run your PC from the couch with a gamepad' }
   ];
   var fam = d.getElementById('aile');
