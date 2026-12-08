@@ -164,6 +164,51 @@ public class XamlSmokeTests
         Shows(ap, Loc("BlSt_Removed"));
         Shot(ap, "nextwin-gereksiz-kaldirildi.png");
 
+        // ---- My apps: back up folders (changes, environment, skip list) ----
+        using (var bdir = new TempDir())
+        {
+            var src = bdir.File("Projects");
+            BackupTests.Projects(src);
+            var usb = bdir.File("usb") + "\\";
+            var root = NextWin.Core.Backup.BackupDisks.BackupRootOf(usb);
+            NextWin.Core.Backup.BackupDisks.Mark(root, DateTime.Now);
+            BackupTests.Write(root, @"Projects\notes.txt", "old", BackupTests.T0.AddDays(-3));
+            BackupTests.Write(root, @"Projects\app\main.py", "print('hi')", BackupTests.T0);
+            BackupTests.Write(root, @"Projects\old\draft.md", "gone");
+            File.WriteAllText(Path.Combine(root, NextWin.Core.Backup.BackupDisks.LastBackupName), "Son yedek: 2026-12-01 18:05\n");
+            var rec = BackupTests.SampleRecord();
+            rec.Venvs[@"app\.venv"] = new NextWin.Core.Backup.VenvInfo { Python = "3.11", Packages = new() { "six==1.16.0" } };
+            rec.Save(Path.Combine(root, NextWin.Core.Backup.BackupDisks.EnvName));
+            var disks = new[]
+            {
+                new NextWin.Core.Backup.BackupDisk(usb, "Backup USB", 128L << 30, 96L << 30, true, true),
+                new NextWin.Core.Backup.BackupDisk(bdir.File("e") + "\\", "Data", 1L << 40, 300L << 30, false, false),
+            };
+            var bvm = new BackupViewModel(() => disks, BackupTests.NewPc(new List<string>()), new BackupOptions { Source = src });
+            var ctx0 = System.Threading.SynchronizationContext.Current;
+            System.Threading.SynchronizationContext.SetSynchronizationContext(null);
+            try { bvm.EnsureStartedAsync().GetAwaiter().GetResult(); }
+            finally { System.Threading.SynchronizationContext.SetSynchronizationContext(ctx0); }
+            apps.Backup = bvm;
+            apps.ShowBackup = true;
+            Shows(ap, "Tool.csproj");
+            Shows(ap, Loc("BkKind_Deleted"));
+            Shows(ap, bvm.BackupButtonText);
+            Shot(ap, "nextwin-yedekle.png");
+            System.Threading.SynchronizationContext.SetSynchronizationContext(null);
+            try { bvm.CheckEnvAsync().GetAwaiter().GetResult(); }
+            finally { System.Threading.SynchronizationContext.SetSynchronizationContext(ctx0); }
+            bvm.ShowEnv = true;
+            Shows(ap, Loc("BkEnvGroupVenv"));
+            Shows(ap, "Node.js");
+            Shows(ap, bvm.InstallEnvText);
+            Shot(ap, "nextwin-yedekle-ortam.png");
+            bvm.ShowExcludes = true;
+            Shows(ap, Loc("BkExcludesReset"));
+            Shot(ap, "nextwin-yedekle-haric.png");
+            bvm.ShowChanges = true;
+        }
+
         // ---- My apps: grouped list with search + pills, setup files tab, restore with "Install" ----
         var grouped = new AppsViewModel(_ => Task.FromResult(new ScanResult(new List<AppEntry>
             {

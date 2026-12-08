@@ -19,7 +19,7 @@ public interface IAppsDialogs
     string? PickSetupLibrary(string initialDir) => null;
 }
 
-public enum AppsMode { Setups, Restore, Bloat }
+public enum AppsMode { Setups, Restore, Bloat, Backup }
 
 /// <summary>One app row on the "My apps" page (either list).</summary>
 public sealed class AppRowViewModel : ObservableObject
@@ -146,15 +146,17 @@ public sealed class AppsViewModel : ObservableObject
         set
         {
             if (!Set(ref _mode, value)) return;
-            Raise(nameof(ShowRestore)); Raise(nameof(ShowBloat)); Raise(nameof(ShowSetups));
+            Raise(nameof(ShowRestore)); Raise(nameof(ShowBloat)); Raise(nameof(ShowSetups)); Raise(nameof(ShowBackup));
             RaiseFilter();
             if (value == AppsMode.Bloat && Bloat != null) _ = Bloat.EnsureScannedAsync();
+            if (value == AppsMode.Backup && Backup != null) _ = Backup.EnsureStartedAsync();
             if (value == AppsMode.Setups && Setups != null) _ = Setups.EnsureScannedAsync();
         }
     }
-    // Three pills, one mode: switching one on selects it, switching the active one off returns to the setup package.
+    // Four pills, one mode: switching one on selects it, switching the active one off returns to the setup package.
     public bool ShowRestore { get => _mode == AppsMode.Restore; set => Toggle(AppsMode.Restore, value); }
     public bool ShowBloat { get => _mode == AppsMode.Bloat; set => Toggle(AppsMode.Bloat, value); }
+    public bool ShowBackup { get => _mode == AppsMode.Backup; set => Toggle(AppsMode.Backup, value); }
     public bool ShowSetups { get => _mode == AppsMode.Setups; set { if (value) Mode = AppsMode.Setups; else Raise(); } }
 
     private SetupsViewModel? _setups;
@@ -235,6 +237,11 @@ public sealed class AppsViewModel : ObservableObject
     /// <summary>Unneeded Store apps tab; null hides its pill.</summary>
     public BloatViewModel? Bloat { get => _bloat; set { if (Set(ref _bloat, value)) Raise(nameof(HasBloat)); } }
     public bool HasBloat => _bloat != null;
+
+    private BackupViewModel? _backup;
+    /// <summary>Folder backup to a USB / external disk tab; null hides its pill.</summary>
+    public BackupViewModel? Backup { get => _backup; set { if (Set(ref _backup, value)) Raise(nameof(HasBackup)); } }
+    public bool HasBackup => _backup != null;
 
     private void Toggle(AppsMode mode, bool on)
     {

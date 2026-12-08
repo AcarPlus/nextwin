@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using NextWin.Core.Apps;
+using NextWin.Core.Backup;
 using NextWin.Core.Registry;
 using NextWin.Core.IO;
 using NextWin.Core.Restore;
@@ -122,6 +123,22 @@ public sealed class MainViewModel : ObservableObject
             () => RestorePoints.EnsureProceedAsync("nextwin: Uygulama kaldirma"),
             url => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }),
             a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a));
+        var projects = Path.Combine(Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\", "Projects");
+        Apps.Backup = new BackupViewModel(BackupDisks.List, new ProcessRunner(), new BackupOptions
+            {
+                Source = App.Settings.BackupSource ?? (Directory.Exists(projects) ? projects : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)),
+                DiskId = App.Settings.BackupDiskId, Excludes = App.Settings.BackupExcludes, KeepDays = App.Settings.BackupKeepDays
+            },
+            o =>
+            {
+                App.Settings.BackupSource = o.Source; App.Settings.BackupDiskId = o.DiskId;
+                App.Settings.BackupExcludes = o.Excludes; App.Settings.BackupKeepDays = o.KeepDays;
+                App.Settings.Save();
+            },
+            Dialogs, a => System.Windows.Application.Current.Dispatcher.BeginInvoke(a))
+        {
+            SelfExe = () => SetupPackage.CopyableExe(Environment.ProcessPath)
+        };
         Nav.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(PageNavigation.ShowSettings) && Nav.ShowSettings) Tweaks.Refresh();

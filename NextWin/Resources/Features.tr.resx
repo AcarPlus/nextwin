@@ -319,4 +319,81 @@ Hepsi geri alınabilir: ayarlar Ayarlar sayfasından, uygulamalar Windows Ayarla
   <data name="SuZipSub" xml:space="preserve"><value>Taşıması kolay tek dosya</value></data>
   <data name="SuChoose" xml:space="preserve"><value>Klasör seç…</value></data>
   <data name="SuBadFolder" xml:space="preserve"><value>Tam bir klasör yolu seç (sürücü kökü olmaz).</value></data>
+  <data name="BkMode" xml:space="preserve"><value>Projeleri yedekle</value></data>
+  <data name="BkDiskLabel" xml:space="preserve"><value>Yedek diski</value></data>
+  <data name="BkDiskItem" xml:space="preserve"><value>{0} ({1}) · {2} boş</value></data>
+  <data name="BkDiskUsb" xml:space="preserve"><value>USB disk</value></data>
+  <data name="BkDiskNoLabel" xml:space="preserve"><value>Disk</value></data>
+  <data name="BkDiskHasBackup" xml:space="preserve"><value>yedek var ✓</value></data>
+  <data name="BkNoDisk" xml:space="preserve"><value>Bir USB bellek ya da harici disk tak, sonra yenile.</value></data>
+  <data name="BkLast" xml:space="preserve"><value>Son yedek: {0}</value></data>
+  <data name="BkLastUnknown" xml:space="preserve"><value>Bu diskte yedek var.</value></data>
+  <data name="BkLastNone" xml:space="preserve"><value>Bu diskte henüz yedek yok: ilk yedek her şeyi kopyalar.</value></data>
+  <data name="BkRefreshDisks" xml:space="preserve"><value>Diskleri yenile</value></data>
+  <data name="BkSource" xml:space="preserve"><value>Klasör</value></data>
+  <data name="BkChoose" xml:space="preserve"><value>Seç…</value></data>
+  <data name="BkViewChanges" xml:space="preserve"><value>Değişiklikler</value></data>
+  <data name="BkViewEnv" xml:space="preserve"><value>Ortam</value></data>
+  <data name="BkViewEnvMissing" xml:space="preserve"><value>Ortam · {0} eksik</value></data>
+  <data name="BkViewExcludes" xml:space="preserve"><value>Hariç tutulanlar</value></data>
+  <data name="BkScan" xml:space="preserve"><value>Tara</value></data>
+  <data name="BkScanning" xml:space="preserve"><value>Yedekle karşılaştırılıyor…</value></data>
+  <data name="BkSummary" xml:space="preserve"><value>{0} dosya · {1} · {2} gereksiz klasör atlandı ({3} .venv, {4} node)</value></data>
+  <data name="BkChipNew" xml:space="preserve"><value>Yeni · {0}</value></data>
+  <data name="BkChipChanged" xml:space="preserve"><value>Değişen · {0}</value></data>
+  <data name="BkChipDeleted" xml:space="preserve"><value>Silinen · {0}</value></data>
+  <data name="BkKind_New" xml:space="preserve"><value>yeni</value></data>
+  <data name="BkKind_Changed" xml:space="preserve"><value>değişti</value></data>
+  <data name="BkKind_Deleted" xml:space="preserve"><value>silindi</value></data>
+  <data name="BkIntro" xml:space="preserve"><value>Henüz hiçbir şey yazılmadı</value></data>
+  <data name="BkIntroSub" xml:space="preserve"><value>Tara, son yedekten beri neyin değiştiğini gösterir; Yedekle yalnız onları yazar.</value></data>
+  <data name="BkUpToDate" xml:space="preserve"><value>Yedek güncel</value></data>
+  <data name="BkUpToDateSub" xml:space="preserve"><value>{0} dosya kontrol edildi, değişen yok.</value></data>
+  <data name="BkBackup" xml:space="preserve"><value>Yedekle</value></data>
+  <data name="BkBackupN" xml:space="preserve"><value>Yedekle · {0} dosya, {1}</value></data>
+  <data name="BkStop" xml:space="preserve"><value>Durdur</value></data>
+  <data name="BkProgress" xml:space="preserve"><value>{0} / {1} dosya · {2} / {3} · {4}/sn</value></data>
+  <data name="BkNoSpace" xml:space="preserve"><value>Diskte yer yetmiyor: {0} gerekli, {1} boş.</value></data>
+  <data name="BkDone" xml:space="preserve"><value>Bitti: {0} dosya kopyalandı ({1}), {2} dosya _Silinenler'e taşındı, {3} hata.</value></data>
+  <data name="BkStopped" xml:space="preserve"><value>Durduruldu: {0} dosya kopyalandı ({1}). Kalanı sonraki yedekte.</value></data>
+  <data name="BkDiskGone" xml:space="preserve"><value>Disk çıkarıldı, yedek yarıda kaldı. Yeniden yedekleyince kaldığı yerden devam eder.</value></data>
+  <data name="BkFailed" xml:space="preserve"><value>Yedek yazılamadı: {0}</value></data>
+  <data name="BkScanFailed" xml:space="preserve"><value>Taranamadı: {0}</value></data>
+  <data name="BkNoSource" xml:space="preserve"><value>Klasör yok: {0}</value></data>
+  <data name="BkFootnote" xml:space="preserve"><value>Yalnız yeni ve değişen dosyalar yazılır; burada silinenler diskte 30 gün _Silinenler'de bekler. .venv, node_modules ve derleme çıktıları kopyalanmaz: nasıl yeniden kurulacakları yedeğe kaydedilir.</value></data>
+  <data name="BkEnvSummary" xml:space="preserve"><value>Kayıtta: {0} araç, {1} .venv, {2} node projesi · bu bilgisayarda {3} eksik</value></data>
+  <data name="BkEnvNone" xml:space="preserve"><value>Bu diskte henüz ortam kaydı yok</value></data>
+  <data name="BkEnvNoneSub" xml:space="preserve"><value>Her yedekte otomatik yazılır.</value></data>
+  <data name="BkEnvChecking" xml:space="preserve"><value>Bu bilgisayar kontrol ediliyor…</value></data>
+  <data name="BkEnvInstall" xml:space="preserve"><value>Eksikleri kur</value></data>
+  <data name="BkEnvInstallN" xml:space="preserve"><value>{0} öğeyi kur</value></data>
+  <data name="BkEnvGroupTools" xml:space="preserve"><value>Araçlar</value></data>
+  <data name="BkEnvGroupToolsSub" xml:space="preserve"><value>winget ile kurulur</value></data>
+  <data name="BkEnvGroupGlobal" xml:space="preserve"><value>Global Python paketleri</value></data>
+  <data name="BkEnvGroupGlobalSub" xml:space="preserve"><value>o Python'a pip ile kurulur</value></data>
+  <data name="BkEnvGroupVenv" xml:space="preserve"><value>Sanal ortamlar (.venv)</value></data>
+  <data name="BkEnvGroupVenvSub" xml:space="preserve"><value>aynı Python ile oluşturulur, paketler kayıttan</value></data>
+  <data name="BkEnvGroupNode" xml:space="preserve"><value>node_modules</value></data>
+  <data name="BkEnvGroupNodeSub" xml:space="preserve"><value>npm ci / npm install</value></data>
+  <data name="BkEnvInstalled" xml:space="preserve"><value>kurulu</value></data>
+  <data name="BkEnvMissing" xml:space="preserve"><value>eksik</value></data>
+  <data name="BkEnvManual" xml:space="preserve"><value>elle kur</value></data>
+  <data name="BkEnvPackages" xml:space="preserve"><value>{0} paket</value></data>
+  <data name="BkEnvPackagesMissing" xml:space="preserve"><value>{0} paket, {1} eksik</value></data>
+  <data name="BkEnvVenvDetail" xml:space="preserve"><value>Python {0} · {1} paket</value></data>
+  <data name="BkEnvNow" xml:space="preserve"><value>{0} / {1} · {2}</value></data>
+  <data name="BkEnvConfirm" xml:space="preserve"><value>{0} öğe kurulsun mu?
+
+{1}
+
+Araçlar winget'ten, paketler pip ve npm'den gelir. Biraz sürebilir.</value></data>
+  <data name="BkEnvDone" xml:space="preserve"><value>Bitti: {0} kuruldu, {1} başarısız.</value></data>
+  <data name="BkEnvCancelled" xml:space="preserve"><value>Durduruldu: {0} kuruldu, {1} başarısız, {2} atlandı.</value></data>
+  <data name="BkEnvFootnote" xml:space="preserve"><value>Bilgisayar sıfırlanınca: yedeklenen klasörü geri kopyala, diski tak, sonra eksikleri buradan kur.</value></data>
+  <data name="BkExcludesSub" xml:space="preserve"><value>Her satıra bir girdi: ad/ o adda her klasörü, *.uzantı dosyaları, path:a\b tek bir klasörü atlar. bin, obj ve packages yalnız .NET projesinin yanındaysa atlanır.</value></data>
+  <data name="BkExcludesSave" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="BkExcludesReset" xml:space="preserve"><value>Varsayılan liste</value></data>
+  <data name="BkExcludesSaved" xml:space="preserve"><value>Kaydedildi. Etkisini görmek için yeniden tara.</value></data>
+  <data name="BkRestoreFile" xml:space="preserve"><value>GERİ YÜKLEME.txt</value></data>
+  <data name="BkRestoreText" xml:space="preserve"><value>Bilgisayar sıfırlandıktan sonra:\n\n1) Buradaki '{0}' klasörünü {1} içine geri kopyala.\n2) Buradaki NextWin.exe'yi aç: Uygulamalarım &gt; Projeleri yedekle &gt; Ortam &gt; Eksikleri kur.\n   Python, Node, .NET, Git ve her projenin .venv ile node_modules'ı kayda göre kurulur.\n\n_Silinenler: bilgisayardan silinen dosyalar burada {2} gün bekler.\n</value></data>
 </root>

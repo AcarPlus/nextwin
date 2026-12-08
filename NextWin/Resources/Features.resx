@@ -319,4 +319,81 @@ A restore point is made first. You can install them again from the Microsoft Sto
   <data name="SuZipSub" xml:space="preserve"><value>One file, easy to carry</value></data>
   <data name="SuChoose" xml:space="preserve"><value>Choose folder…</value></data>
   <data name="SuBadFolder" xml:space="preserve"><value>Pick a full folder path (not a drive root).</value></data>
+  <data name="BkMode" xml:space="preserve"><value>Back up folders</value></data>
+  <data name="BkDiskLabel" xml:space="preserve"><value>Backup disk</value></data>
+  <data name="BkDiskItem" xml:space="preserve"><value>{0} ({1}) · {2} free</value></data>
+  <data name="BkDiskUsb" xml:space="preserve"><value>USB disk</value></data>
+  <data name="BkDiskNoLabel" xml:space="preserve"><value>Disk</value></data>
+  <data name="BkDiskHasBackup" xml:space="preserve"><value>backup ✓</value></data>
+  <data name="BkNoDisk" xml:space="preserve"><value>Plug in a USB stick or an external disk, then refresh.</value></data>
+  <data name="BkLast" xml:space="preserve"><value>Last backup: {0}</value></data>
+  <data name="BkLastUnknown" xml:space="preserve"><value>This disk has a backup.</value></data>
+  <data name="BkLastNone" xml:space="preserve"><value>No backup on this disk yet: the first one copies everything.</value></data>
+  <data name="BkRefreshDisks" xml:space="preserve"><value>Refresh disks</value></data>
+  <data name="BkSource" xml:space="preserve"><value>Folder</value></data>
+  <data name="BkChoose" xml:space="preserve"><value>Choose…</value></data>
+  <data name="BkViewChanges" xml:space="preserve"><value>Changes</value></data>
+  <data name="BkViewEnv" xml:space="preserve"><value>Environment</value></data>
+  <data name="BkViewEnvMissing" xml:space="preserve"><value>Environment · {0} missing</value></data>
+  <data name="BkViewExcludes" xml:space="preserve"><value>Skip list</value></data>
+  <data name="BkScan" xml:space="preserve"><value>Scan</value></data>
+  <data name="BkScanning" xml:space="preserve"><value>Comparing with the backup…</value></data>
+  <data name="BkSummary" xml:space="preserve"><value>{0} files · {1} · {2} rebuildable folders skipped ({3} .venv, {4} node)</value></data>
+  <data name="BkChipNew" xml:space="preserve"><value>New · {0}</value></data>
+  <data name="BkChipChanged" xml:space="preserve"><value>Changed · {0}</value></data>
+  <data name="BkChipDeleted" xml:space="preserve"><value>Deleted · {0}</value></data>
+  <data name="BkKind_New" xml:space="preserve"><value>new</value></data>
+  <data name="BkKind_Changed" xml:space="preserve"><value>changed</value></data>
+  <data name="BkKind_Deleted" xml:space="preserve"><value>deleted</value></data>
+  <data name="BkIntro" xml:space="preserve"><value>Nothing is written yet</value></data>
+  <data name="BkIntroSub" xml:space="preserve"><value>Scan shows what changed since the last backup; Back up writes only that.</value></data>
+  <data name="BkUpToDate" xml:space="preserve"><value>The backup is up to date</value></data>
+  <data name="BkUpToDateSub" xml:space="preserve"><value>{0} files checked, nothing changed.</value></data>
+  <data name="BkBackup" xml:space="preserve"><value>Back up</value></data>
+  <data name="BkBackupN" xml:space="preserve"><value>Back up · {0} files, {1}</value></data>
+  <data name="BkStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="BkProgress" xml:space="preserve"><value>{0} / {1} files · {2} of {3} · {4}/s</value></data>
+  <data name="BkNoSpace" xml:space="preserve"><value>Not enough space on the disk: {0} needed, {1} free.</value></data>
+  <data name="BkDone" xml:space="preserve"><value>Done: {0} files copied ({1}), {2} moved to _Silinenler, {3} failed.</value></data>
+  <data name="BkStopped" xml:space="preserve"><value>Stopped: {0} files copied ({1}). The rest goes with the next backup.</value></data>
+  <data name="BkDiskGone" xml:space="preserve"><value>The disk was removed and the backup stopped halfway. Back up again to continue where it stopped.</value></data>
+  <data name="BkFailed" xml:space="preserve"><value>The backup could not be written: {0}</value></data>
+  <data name="BkScanFailed" xml:space="preserve"><value>Could not scan: {0}</value></data>
+  <data name="BkNoSource" xml:space="preserve"><value>The folder does not exist: {0}</value></data>
+  <data name="BkFootnote" xml:space="preserve"><value>Only new and changed files are written; files deleted here wait 30 days in _Silinenler on the disk. .venv, node_modules and build output are skipped: how to rebuild them is saved with the backup.</value></data>
+  <data name="BkEnvSummary" xml:space="preserve"><value>Recorded: {0} tools, {1} virtual environments, {2} node projects · {3} missing on this PC</value></data>
+  <data name="BkEnvNone" xml:space="preserve"><value>No environment record on this disk yet</value></data>
+  <data name="BkEnvNoneSub" xml:space="preserve"><value>It is written with every backup.</value></data>
+  <data name="BkEnvChecking" xml:space="preserve"><value>Checking this PC…</value></data>
+  <data name="BkEnvInstall" xml:space="preserve"><value>Install missing</value></data>
+  <data name="BkEnvInstallN" xml:space="preserve"><value>Install {0}</value></data>
+  <data name="BkEnvGroupTools" xml:space="preserve"><value>Tools</value></data>
+  <data name="BkEnvGroupToolsSub" xml:space="preserve"><value>installed with winget</value></data>
+  <data name="BkEnvGroupGlobal" xml:space="preserve"><value>Global Python packages</value></data>
+  <data name="BkEnvGroupGlobalSub" xml:space="preserve"><value>pip install into that Python</value></data>
+  <data name="BkEnvGroupVenv" xml:space="preserve"><value>Virtual environments (.venv)</value></data>
+  <data name="BkEnvGroupVenvSub" xml:space="preserve"><value>created with the same Python, packages from the record</value></data>
+  <data name="BkEnvGroupNode" xml:space="preserve"><value>node_modules</value></data>
+  <data name="BkEnvGroupNodeSub" xml:space="preserve"><value>npm ci / npm install</value></data>
+  <data name="BkEnvInstalled" xml:space="preserve"><value>installed</value></data>
+  <data name="BkEnvMissing" xml:space="preserve"><value>missing</value></data>
+  <data name="BkEnvManual" xml:space="preserve"><value>install by hand</value></data>
+  <data name="BkEnvPackages" xml:space="preserve"><value>{0} packages</value></data>
+  <data name="BkEnvPackagesMissing" xml:space="preserve"><value>{0} packages, {1} missing</value></data>
+  <data name="BkEnvVenvDetail" xml:space="preserve"><value>Python {0} · {1} packages</value></data>
+  <data name="BkEnvNow" xml:space="preserve"><value>{0} / {1} · {2}</value></data>
+  <data name="BkEnvConfirm" xml:space="preserve"><value>Install {0} items?
+
+{1}
+
+Tools come from winget, packages from pip and npm. This can take a while.</value></data>
+  <data name="BkEnvDone" xml:space="preserve"><value>Done: {0} installed, {1} failed.</value></data>
+  <data name="BkEnvCancelled" xml:space="preserve"><value>Stopped: {0} installed, {1} failed, {2} skipped.</value></data>
+  <data name="BkEnvFootnote" xml:space="preserve"><value>After a PC reset: copy the backed-up folder back, plug the disk in, then install what is missing here.</value></data>
+  <data name="BkExcludesSub" xml:space="preserve"><value>One entry per line: name/ skips every folder with that name, *.ext skips files, path:a\b skips one folder. bin, obj and packages are skipped only next to a .NET project.</value></data>
+  <data name="BkExcludesSave" xml:space="preserve"><value>Save</value></data>
+  <data name="BkExcludesReset" xml:space="preserve"><value>Default list</value></data>
+  <data name="BkExcludesSaved" xml:space="preserve"><value>Saved. Scan again to see what it changes.</value></data>
+  <data name="BkRestoreFile" xml:space="preserve"><value>RESTORE.txt</value></data>
+  <data name="BkRestoreText" xml:space="preserve"><value>After a PC reset:\n\n1) Copy the '{0}' folder from here back into {1}\n2) Start NextWin.exe from here: My apps &gt; Back up folders &gt; Environment &gt; Install missing.\n   It installs Python, Node, .NET, Git and each project's .venv and node_modules from the record.\n\n_Silinenler: files deleted on the PC wait here for {2} days.\n</value></data>
 </root>

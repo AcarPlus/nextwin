@@ -18,6 +18,7 @@ public sealed class Loc : INotifyPropertyChanged
     public event Action? CultureChanged;
 
     public string CurrentCode => _culture.TwoLetterISOLanguageName;
+    public CultureInfo Culture => _culture;
 
     public string this[string key] => _rm.GetString(key, _culture) ?? _features.GetString(key, _culture) ?? key;
 

@@ -20,6 +20,11 @@ public sealed class AppSettings
     public bool AutoRestorePoint { get; set; } = true;
     /// <summary>The user's own folders searched for installers (My apps › Setup files).</summary>
     public List<string> SetupFolders { get; set; } = new();
+    /// <summary>My apps › Back up folders: the folder, the disk last used (its marker id), the skip list (null = default).</summary>
+    public string? BackupSource { get; set; }
+    public string? BackupDiskId { get; set; }
+    public string? BackupExcludes { get; set; }
+    public int BackupKeepDays { get; set; } = 30;
 
     public static AppSettings Load()
     {

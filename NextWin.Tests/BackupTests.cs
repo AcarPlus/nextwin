@@ -1,0 +1,417 @@
+using NextWin.Core.Apps;
+using NextWin.Core.Backup;
+using NextWin.ViewModels;
+
+namespace NextWin.Tests;
+
+public class BackupTests
+{
+    internal static void Write(string root, string rel, string text, DateTime? time = null)
+    {
+        var p = Path.Combine(root, rel);
+        Directory.CreateDirectory(Path.GetDirectoryName(p)!);
+        File.WriteAllText(p, text);
+        if (time != null) File.SetLastWriteTimeUtc(p, time.Value);
+    }
+
+    internal static readonly DateTime T0 = new(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>A small projects folder: a Python project with .venv, a node project, a .NET project with bin, a JDK whose bin stays.</summary>
+    internal static void Projects(string src)
+    {
+        Write(src, @"app\main.py", "print('hi')", T0);
+        Write(src, @"app\.venv\pyvenv.cfg", "home = C:\\Python311\nversion = 3.11.9\n");
+        Write(src, @"app\.venv\Lib\site-packages\six-1.16.0.dist-info\METADATA", "Metadata-Version: 2.1\nName: six\nVersion: 1.16.0\n\nbody");
+        Write(src, @"app\__pycache__\main.cpython-311.pyc", "x");
+        Write(src, @"web\package.json", "{}", T0);
+        Write(src, @"web\node_modules\left-pad\index.js", "x");
+        Write(src, @"tool\Tool.csproj", "<Project/>", T0);
+        Write(src, @"tool\bin\Debug\Tool.dll", "x");
+        Write(src, @"jdk\bin\java.exe", "jdk", T0);
+        Write(src, @"notes.txt", "hello", T0);
+        Write(src, @"app\~$draft.docx", "lock");
+    }
+
+    [Fact]
+    public void Glob_matches_like_the_skip_list_expects()
+    {
+        Assert.True(BackupExcludes.Glob("*.pyc", "a.pyc"));
+        Assert.True(BackupExcludes.Glob("build_*", "build_release"));
+        Assert.True(BackupExcludes.Glob("~$*", "~$x.docx"));
+        Assert.True(BackupExcludes.Glob("rel-?", "rel-1"));
+        Assert.False(BackupExcludes.Glob("rel-?", "rel-12"));
+        Assert.False(BackupExcludes.Glob("*.pyc", "a.py"));
+        Assert.True(BackupExcludes.Glob("*", ""));
+    }
+
+    [Fact]
+    public void Parse_reads_folders_files_paths_and_comments()
+    {
+        var ex = BackupExcludes.Parse("# Group\nrenders/\n*.log  # logs\npath:a/b\nyol:c\\d\n\n");
+        Assert.Equal(new[] { "renders" }, ex.DirPatterns);
+        Assert.Equal(new[] { "*.log" }, ex.FilePatterns);
+        Assert.Contains(@"a\b", ex.Paths);
+        Assert.Contains(@"c\d", ex.Paths);
+        Assert.True(ex.SkipDir("Renders", "x\\Renders", Array.Empty<string>()));
+        Assert.True(ex.SkipDir("b", @"a\b", Array.Empty<string>()));
+        Assert.False(ex.SkipDir("b", @"z\b", Array.Empty<string>()));
+        Assert.True(ex.SkipFile("x.LOG"));
+        Assert.True(ex.SkipFile("y.txt" + BackupScanner.TempSuffix));
+    }
+
+    [Fact]
+    public void Scan_skips_rebuildables_and_records_them()
+    {
+        using var dir = new TempDir();
+        var src = dir.File("Projects");
+        Projects(src);
+        var scan = BackupScanner.ScanSource(src, BackupExcludes.Default);
+
+        Assert.Equal(new[] { @"app\main.py", @"jdk\bin\java.exe", "notes.txt", @"tool\Tool.csproj", @"web\package.json" },
+            scan.Files.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase));
+        Assert.Equal(new[] { @"app\.venv" }, scan.Venvs);
+        Assert.Equal(new[] { "web" }, scan.NodeProjects);
+        Assert.Equal(4, scan.SkippedDirs); // .venv, __pycache__, node_modules, tool\bin
+    }
+
+    [Fact]
+    public void Same_size_and_time_within_two_seconds_or_one_hour_is_unchanged()
+    {
+        var s = new FileStamp(10, T0.Ticks);
+        Assert.False(BackupScanner.IsChanged(s, new FileStamp(10, T0.AddSeconds(2).Ticks)));
+        Assert.False(BackupScanner.IsChanged(s, new FileStamp(10, T0.AddHours(1).AddSeconds(-1).Ticks)));
+        Assert.True(BackupScanner.IsChanged(s, new FileStamp(10, T0.AddSeconds(3).Ticks)));
+        Assert.True(BackupScanner.IsChanged(s, new FileStamp(11, T0.Ticks)));
+        Assert.True(BackupScanner.IsChanged(s, null));
+    }
+
+    [Fact]
+    public void Backup_copies_changes_moves_deleted_files_and_purges_old_ones()
+    {
+        using var dir = new TempDir();
+        var src = dir.File("Projects");
+        var disk = dir.File("disk");
+        var root = BackupDisks.BackupRootOf(disk);
+        Projects(src);
+        Write(src, @"big\data.bin", new string('x', 9_000_000), T0);
+        BackupDisks.Mark(root, DateTime.Now);
+        var now = new DateTime(2026, 12, 8, 15, 40, 0);
+
+        var scan = BackupScanner.ScanSource(src, BackupExcludes.Default);
+        var diff = BackupScanner.Diff(scan, BackupScanner.ScanTarget(Path.Combine(root, "Projects")));
+        Assert.Equal(6, diff.New.Count);
+        var reports = new List<long>();
+        var r = BackupCopier.Run(src, root, "Projects", scan, diff, 30, now, p => reports.Add(p.Bytes));
+        Assert.Equal(6, r.Copied);
+        Assert.Equal(0, r.Failed);
+        Assert.Equal(diff.CopyBytes, r.Bytes);
+        Assert.Equal(File.ReadAllText(Path.Combine(src, @"big\data.bin")), File.ReadAllText(Path.Combine(root, @"Projects\big\data.bin")));
+        Assert.Equal(T0, File.GetLastWriteTimeUtc(Path.Combine(root, @"Projects\notes.txt")));
+        Assert.False(Directory.Exists(Path.Combine(root, @"Projects\app\.venv")));
+        Assert.Contains(diff.CopyBytes, reports);
+
+        // second run: nothing to do
+        scan = BackupScanner.ScanSource(src, BackupExcludes.Default);
+        Assert.True(BackupScanner.Diff(scan, BackupScanner.ScanTarget(Path.Combine(root, "Projects"))).IsEmpty);
+
+        // change one, delete one, add one; an old deleted-files folder waits to be purged
+        Write(src, "notes.txt", "hello again", T0.AddMinutes(5));
+        File.Delete(Path.Combine(src, @"jdk\bin\java.exe"));
+        Write(src, @"app\new.py", "new", T0);
+        Directory.CreateDirectory(Path.Combine(root, BackupDisks.DeletedName, "2026-10-01_0900"));
+        File.WriteAllText(Path.Combine(root, @"Projects\half.txt" + BackupScanner.TempSuffix), "x");
+        scan = BackupScanner.ScanSource(src, BackupExcludes.Default);
+        diff = BackupScanner.Diff(scan, BackupScanner.ScanTarget(Path.Combine(root, "Projects")));
+        Assert.Equal(new[] { @"app\new.py" }, diff.New);
+        Assert.Equal(new[] { "notes.txt" }, diff.Changed);
+        Assert.Equal(new[] { @"jdk\bin\java.exe" }, diff.Deleted);
+        Assert.Single(diff.Leftovers);
+        r = BackupCopier.Run(src, root, "Projects", scan, diff, 30, now);
+        Assert.Equal(2, r.Copied);
+        Assert.Equal(1, r.Moved);
+        Assert.Equal("hello again", File.ReadAllText(Path.Combine(root, @"Projects\notes.txt")));
+        Assert.True(File.Exists(Path.Combine(root, @"_Silinenler\2026-12-08_1540\jdk\bin\java.exe")));
+        Assert.False(Directory.Exists(Path.Combine(root, @"Projects\jdk")));
+        Assert.False(Directory.Exists(Path.Combine(root, @"_Silinenler\2026-10-01_0900")));
+        Assert.False(File.Exists(Path.Combine(root, @"Projects\half.txt" + BackupScanner.TempSuffix)));
+    }
+
+    [Fact]
+    public void Stopping_keeps_finished_files_and_leaves_no_half_file()
+    {
+        using var dir = new TempDir();
+        var src = dir.File("Projects");
+        var root = BackupDisks.BackupRootOf(dir.File("disk"));
+        Write(src, "a.txt", "a", T0);
+        Write(src, "b.bin", new string('b', 9_000_000), T0);
+        BackupDisks.Mark(root, DateTime.Now);
+        var scan = BackupScanner.ScanSource(src, BackupExcludes.Default);
+        var diff = BackupScanner.Diff(scan, new Dictionary<string, FileStamp>());
+        using var cts = new CancellationTokenSource();
+        var r = BackupCopier.Run(src, root, "Projects", scan, diff, 30, DateTime.Now, p => { if (p.FileIndex == 2) cts.Cancel(); }, null, cts.Token, reportEveryMs: 0);
+        Assert.True(r.Stopped);
+        Assert.Equal(1, r.Copied);
+        Assert.True(File.Exists(Path.Combine(root, @"Projects\a.txt")));
+        Assert.Empty(Directory.GetFiles(Path.Combine(root, "Projects"), "*" + BackupScanner.TempSuffix));
+        Assert.False(File.Exists(Path.Combine(root, @"Projects\b.bin")));
+    }
+
+    [Fact]
+    public void Disk_marker_keeps_its_id_and_the_preferred_disk_wins()
+    {
+        using var dir = new TempDir();
+        var a = dir.File("a") + "\\";
+        var b = dir.File("b") + "\\";
+        var idA = BackupDisks.Mark(BackupDisks.BackupRootOf(a), DateTime.Now);
+        var idB = BackupDisks.Mark(BackupDisks.BackupRootOf(b), DateTime.Now);
+        Assert.Equal(idA, BackupDisks.Mark(BackupDisks.BackupRootOf(a), DateTime.Now));
+        Assert.NotEqual(idA, idB);
+        var disks = new[]
+        {
+            new BackupDisk(dir.File("c") + "\\", "", 1, 1, true, false),
+            new BackupDisk(a, "A", 1, 1, true, true), new BackupDisk(b, "B", 1, 1, true, true)
+        };
+        Assert.Equal("B", BackupDisks.Preferred(disks, idB)!.Label);
+        Assert.Equal("A", BackupDisks.Preferred(disks, null)!.Label);
+        Assert.Null(BackupDisks.Preferred(disks.Take(1).ToList(), idA));
+
+        // a marker from the earlier tool without an id gets one, its other fields stay
+        var old = BackupDisks.BackupRootOf(dir.File("old"));
+        Directory.CreateDirectory(old);
+        File.WriteAllText(Path.Combine(old, BackupDisks.MarkerName), "{\"olusturma\": \"2026-01-01T00:00:00\"}");
+        BackupDisks.Mark(old, DateTime.Now);
+        Assert.Contains("2026-01-01T00:00:00", File.ReadAllText(Path.Combine(old, BackupDisks.MarkerName)));
+        Assert.NotNull(BackupDisks.ReadId(old));
+
+        File.WriteAllText(Path.Combine(old, BackupDisks.LastBackupName), "Son yedek: 2026-12-08 15:40\nKopyalanan: 3\n");
+        Assert.Equal(new DateTime(2026, 12, 8, 15, 40, 0), BackupDisks.LastBackup(old));
+    }
+
+    [Fact]
+    public void Packages_are_read_from_dist_info_with_editable_git_and_torch_index()
+    {
+        using var dir = new TempDir();
+        var sp = dir.File("site");
+        Write(sp, @"six-1.16.0.dist-info\METADATA", "Name: six\nVersion: 1.16.0\n\nName: ignored");
+        Write(sp, @"mylib-0.1.dist-info\METADATA", "Name: mylib\nVersion: 0.1\n");
+        Write(sp, @"mylib-0.1.dist-info\direct_url.json", "{\"url\": \"file:///C:/Projects/mylib\", \"dir_info\": {\"editable\": true}}");
+        Write(sp, @"tool-2.0.dist-info\METADATA", "Name: tool\nVersion: 2.0\n");
+        Write(sp, @"tool-2.0.dist-info\direct_url.json", "{\"url\": \"https://github.com/x/tool\", \"vcs_info\": {\"vcs\": \"git\", \"commit_id\": \"abc\"}}");
+        Write(sp, @"torch-2.7.0+cu128.dist-info\METADATA", "Name: torch\nVersion: 2.7.0+cu128\n");
+        var lines = DevEnvCollector.ReadPackages(sp);
+        Assert.Equal(new[] { @"-e C:\Projects\mylib", "six==1.16.0", "tool @ git+https://github.com/x/tool@abc", "torch==2.7.0+cu128" }, lines);
+        Assert.Equal(new[] { "--extra-index-url https://download.pytorch.org/whl/cu128" }, DevEnvCollector.ExtraIndexLines(lines));
+        Assert.Equal(new[] { "six", "tool", "torch" }, DevEnvSetup.PackageNames(lines));
+        Assert.Equal("my-lib", DevEnvSetup.NameOf("My_Lib==1"));
+        Assert.Equal(new[] { "torch" }, DevEnvSetup.MissingPackages(lines, new[] { "SIX==1.0", "tool==2" }));
+    }
+
+    [Fact]
+    public void Record_reads_the_earlier_tools_file()
+    {
+        var json = """
+            {"kaynak": "C:\\Projects", "araclar": {"git": "git version 2.47", "dotnet": ["8.0.100", "10.0.100"], "java": "java 21"},
+             "pythonlar": [{"surum": "3.13", "surum_tam": "3.13.1", "magaza": true, "paketler": ["requests==2.32"]}],
+             "venvler": {"dublaj\\.venv": {"python": "3.11", "python_tam": "3.11.9", "paketler": ["six==1.16.0"]}},
+             "node_projeleri": ["site"]}
+            """;
+        var r = DevEnvRecord.TryParse(json)!;
+        Assert.Equal(@"C:\Projects", r.Source);
+        Assert.Equal(new[] { "8.0.100", "10.0.100" }, r.Tools.DotNet);
+        Assert.True(r.Pythons[0].Store);
+        Assert.Equal("3.11", r.Venvs[@"DUBLAJ\.venv"].Python);
+        var again = DevEnvRecord.TryParse(r.ToJson())!;
+        Assert.Equal("git version 2.47", again.Tools.Git);
+        Assert.Contains("\"venvler\"", r.ToJson());
+        Assert.Null(DevEnvRecord.TryParse("not json"));
+    }
+
+    /// <summary>A PC where only Git and Python 3.13 are installed.</summary>
+    internal static FakeProcessRunner NewPc(List<string> installed) => new((file, args, on) =>
+    {
+        if (file == "git" && args == "--version") { on("git version 2.47.1"); return 0; }
+        if (file == "py" && args.StartsWith("-3.13 ")) { on(@"C:\Py313\python.exe"); return 0; }
+        if (file == "py" && args.StartsWith("-3.11 ") && installed.Contains("Python.Python.3.11")) { on(@"C:\Py311\python.exe"); return 0; }
+        if (file.EndsWith("python.exe") && args.StartsWith("-c ")) { on("[\"3.13.1\", \"C:\\\\Py313\\\\python.exe\", [], \"\"]"); return 0; }
+        if (file == "winget") { installed.Add(args.Split(' ')[2]); return 0; }
+        if (file.EndsWith("python.exe") || file == "cmd.exe") return 0;
+        throw new System.ComponentModel.Win32Exception("not found");
+    });
+
+    private static DevEnvSetup NewSetup(FakeProcessRunner runner, TempDir dir) =>
+        new(runner, dir.File("tmp")) { PythonCandidates = _ => Array.Empty<string>() };
+
+    internal static DevEnvRecord SampleRecord() => new()
+    {
+        Source = @"C:\Projects",
+        Tools = new DevTools { Git = "git version 2.47", Node = "v22.1.0", DotNet = new() { "10.0.100" }, Java = "java 21" },
+        Pythons = new() { new GlobalPython { Version = "3.13", Packages = new() { "requests==2.32" } } },
+        Venvs = new(StringComparer.OrdinalIgnoreCase) { [@"dublaj\.venv"] = new VenvInfo { Python = "3.11", Packages = new() { "six==1.16.0", @"-e C:\nowhere\lib" } } },
+        NodeProjects = new() { "site" },
+    };
+
+    [Fact]
+    public async Task Plan_lists_what_this_pc_misses()
+    {
+        using var dir = new TempDir();
+        var runner = NewPc(new List<string>());
+        var items = await NewSetup(runner, dir).PlanAsync(SampleRecord(), dir.Path, CancellationToken.None);
+        string State(string name) => items.First(i => i.Name == name) is var i && !i.CanInstall ? "manual" : i.Installed ? "ok" : "missing";
+        Assert.Equal("ok", State("Git"));
+        Assert.Equal("missing", State("Node.js"));
+        Assert.Equal("missing", State(".NET 10 SDK"));
+        Assert.Equal("manual", State("Java"));
+        Assert.Equal("missing", State("Python 3.11"));
+        Assert.Equal("ok", items.First(i => i.Kind == EnvItemKind.Tool && i.Name == "Python 3.13").Installed ? "ok" : "missing");
+        var global = items.Single(i => i.Kind == EnvItemKind.GlobalPackages);
+        Assert.Equal(1, global.Missing);
+        Assert.Equal("missing", State(@"dublaj\.venv"));
+        Assert.Equal("missing", State("site"));
+    }
+
+    [Fact]
+    public async Task Install_runs_tools_first_then_pip_and_npm()
+    {
+        using var dir = new TempDir();
+        var installed = new List<string>();
+        var runner = NewPc(installed);
+        var setup = NewSetup(runner, dir);
+        var rec = SampleRecord();
+        var items = (await setup.PlanAsync(rec, dir.Path, CancellationToken.None)).Where(i => !i.Installed && i.CanInstall).ToList();
+        runner.Calls.Clear();
+        var statuses = new Dictionary<string, RestoreStatus>();
+        var log = new List<string>();
+        await setup.RunAsync(items.AsEnumerable().Reverse().ToList(), rec, dir.Path, (i, s) => statuses[i.Name] = s, log.Add, CancellationToken.None);
+
+        Assert.All(statuses.Values, s => Assert.Equal(RestoreStatus.Installed, s));
+        Assert.Equal(new[] { "Microsoft.DotNet.SDK.10", "OpenJS.NodeJS.LTS", "Python.Python.3.11" }, installed.OrderBy(x => x));
+        var calls = runner.Calls;
+        int lastWinget = calls.FindLastIndex(c => c.StartsWith("winget"));
+        Assert.True(calls.FindIndex(c => c.Contains("-m venv")) > lastWinget);
+        Assert.Contains(calls, c => c.StartsWith(@"C:\Py311\python.exe -m venv") && c.Contains(@"dublaj\.venv"));
+        Assert.Contains(calls, c => c.StartsWith(@"C:\Py313\python.exe -m pip install"));
+        Assert.Contains(calls, c => c.StartsWith("cmd.exe /d /c npm install --prefix"));
+        Assert.Contains(log, l => l.Contains(@"skip -e C:\nowhere\lib"));
+        Assert.False(Directory.Exists(dir.File("tmp")));
+    }
+
+    // ---- the tab ----
+
+    private sealed class YesDialogs : IUiDialogs
+    {
+        public List<string> Asked { get; } = new();
+        public bool Confirm(string message, bool warning = true) { Asked.Add(message); return true; }
+        public string? PickFolder(string initialDir) => null;
+    }
+
+    [Fact]
+    public async Task Tab_finds_the_disk_shows_changes_and_backs_up()
+    {
+        using var dir = new TempDir();
+        var src = dir.File("Projects");
+        Projects(src);
+        var diskRoot = dir.File("usb") + "\\";
+        Directory.CreateDirectory(diskRoot);
+        var other = dir.File("other") + "\\";
+        Directory.CreateDirectory(other);
+        var disks = () => (IReadOnlyList<BackupDisk>)new[]
+        {
+            new BackupDisk(other, "Data", 1L << 40, 1L << 40, false, BackupDisks.HasMarker(BackupDisks.BackupRootOf(other))),
+            new BackupDisk(diskRoot, "Backup USB", 1L << 40, 1L << 40, true, BackupDisks.HasMarker(BackupDisks.BackupRootOf(diskRoot)))
+        };
+        var saved = new List<BackupOptions>();
+        var options = new BackupOptions { Source = src };
+        var vm = new BackupViewModel(disks, NewPc(new List<string>()), options, o => saved.Add(o), new YesDialogs(),
+            now: () => new DateTime(2026, 12, 8, 15, 40, 0));
+        vm.SelfExe = () => typeof(BackupTests).Assembly.Location;
+
+        await vm.EnsureStartedAsync();
+        Assert.Null(vm.SelectedDisk); // two disks, none has a backup: the user picks
+        Assert.False(vm.HasScanned);
+        vm.SelectedDisk = vm.Disks[1];
+        await vm.ScanAsync();
+        Assert.Equal(5, vm.NewCount);
+        Assert.Equal(5, vm.VisibleChanges.Count);
+        vm.FilterDeleted = true;
+        Assert.Empty(vm.VisibleChanges);
+        Assert.True(vm.ShowNoMatches);
+        vm.FilterAll = true;
+        vm.SearchText = "main";
+        Assert.Single(vm.VisibleChanges);
+        vm.SearchText = "";
+
+        await vm.BackupAsync();
+        var root = BackupDisks.BackupRootOf(diskRoot);
+        Assert.True(File.Exists(Path.Combine(root, @"Projects\app\main.py")));
+        Assert.True(File.Exists(Path.Combine(root, BackupDisks.LastBackupName)));
+        Assert.True(File.Exists(Path.Combine(root, BackupDisks.EnvName)));
+        Assert.True(File.Exists(Path.Combine(root, "NextWin.exe")));
+        var rec = DevEnvRecord.TryLoad(Path.Combine(root, BackupDisks.EnvName))!;
+        Assert.Equal("3.11", rec.Venvs[@"app\.venv"].Python);
+        Assert.Equal(new[] { "six==1.16.0" }, rec.Venvs[@"app\.venv"].Packages);
+        Assert.Equal(BackupDisks.ReadId(root), options.DiskId);
+        Assert.NotEmpty(saved);
+        Assert.False(vm.MessageIsError);
+        Assert.False(vm.HasScanned);
+
+        // a fresh start (next day): the marked disk is picked and scanned by itself; nothing changed
+        var vm2 = new BackupViewModel(disks, NewPc(new List<string>()), options);
+        await vm2.EnsureStartedAsync();
+        Assert.Equal("Backup USB", vm2.SelectedDisk!.Disk.Label);
+        Assert.True(vm2.ShowUpToDate);
+        Assert.Contains("15:40", vm2.LastBackupText);
+
+        // the environment view reads the record from the disk; this PC misses the venv (deleted)
+        Directory.Delete(Path.Combine(src, @"app\.venv"), true);
+        vm2.ShowEnv = true;
+        await vm2.CheckEnvAsync();
+        Assert.True(vm2.HasEnvRecord);
+        var venvRow = vm2.VenvRows.Single();
+        Assert.True(venvRow.Selected);
+        Assert.True(vm2.SelectedEnvCount >= 1);
+    }
+
+    [Fact]
+    public async Task Skip_list_is_saved_and_used_by_the_next_scan()
+    {
+        using var dir = new TempDir();
+        var src = dir.File("Projects");
+        Projects(src);
+        var diskRoot = dir.File("usb") + "\\";
+        Directory.CreateDirectory(diskRoot);
+        var options = new BackupOptions { Source = src };
+        var vm = new BackupViewModel(() => new[] { new BackupDisk(diskRoot, "", 1L << 40, 1L << 40, true, false) }, NewPc(new List<string>()), options);
+        await vm.EnsureStartedAsync();
+        Assert.NotNull(vm.SelectedDisk); // the only disk is picked
+        vm.ShowExcludes = true;
+        vm.ExcludesText += "\n# Mine\njdk/\n";
+        Assert.True(vm.ExcludesDirty);
+        vm.SaveExcludesCommand.Execute(null);
+        Assert.NotNull(options.Excludes);
+        await vm.ScanAsync();
+        Assert.DoesNotContain(vm.VisibleChanges, r => r.Path.StartsWith("jdk"));
+        Assert.True(vm.ShowChanges);
+        vm.ResetExcludesCommand.Execute(null);
+        vm.SaveExcludesCommand.Execute(null);
+        Assert.Null(options.Excludes);
+    }
+
+    [Fact]
+    public async Task No_space_means_nothing_is_written()
+    {
+        using var dir = new TempDir();
+        var src = dir.File("Projects");
+        Projects(src);
+        var diskRoot = dir.File("usb") + "\\";
+        Directory.CreateDirectory(diskRoot);
+        var vm = new BackupViewModel(() => new[] { new BackupDisk(diskRoot, "", 100, 5, true, false) }, NewPc(new List<string>()),
+            new BackupOptions { Source = src }) { FreeSpace = _ => 5 };
+        await vm.EnsureStartedAsync();
+        await vm.ScanAsync();
+        Assert.True(vm.HasChanges);
+        await vm.BackupAsync();
+        Assert.True(vm.MessageIsError);
+        Assert.False(Directory.Exists(BackupDisks.BackupRootOf(diskRoot)));
+        Assert.True(vm.HasChanges); // the list stays for another try
+    }
+}
