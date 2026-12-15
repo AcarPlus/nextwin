@@ -22,4 +22,10 @@ public sealed class WpfUiDialogs : IUiDialogs
         var dlg = new OpenFolderDialog { InitialDirectory = Directory.Exists(initialDir) ? initialDir : "" };
         return dlg.ShowDialog() == true ? dlg.FolderName : null;
     }
+
+    public IReadOnlyList<string> PickFolders(string initialDir)
+    {
+        var dlg = new OpenFolderDialog { InitialDirectory = Directory.Exists(initialDir) ? initialDir : "", Multiselect = true };
+        return dlg.ShowDialog() == true ? dlg.FolderNames : Array.Empty<string>();
+    }
 }

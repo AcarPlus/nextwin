@@ -8,9 +8,12 @@ public sealed class SourceScan
 {
     public Dictionary<string, FileStamp> Files { get; } = new(StringComparer.OrdinalIgnoreCase);
     public int SkippedDirs { get; internal set; }
-    /// <summary>Skipped Python virtual environments (folders with pyvenv.cfg), relative paths.</summary>
+    /// <summary>
+    /// Skipped Python virtual environments (folders with pyvenv.cfg): relative paths; full paths for the folders after the
+    /// first one when several are scanned together.
+    /// </summary>
     public List<string> Venvs { get; } = new();
-    /// <summary>Folders whose node_modules was skipped (they have a package.json), relative paths.</summary>
+    /// <summary>Folders whose node_modules was skipped (they have a package.json); paths as in <see cref="Venvs"/>.</summary>
     public List<string> NodeProjects { get; } = new();
     public long TotalBytes => Files.Values.Sum(f => f.Size);
 }
@@ -48,7 +51,38 @@ public static class BackupScanner
         IgnoreInaccessible = true, RecurseSubdirectories = false, AttributesToSkip = 0, ReturnSpecialDirectories = false
     };
 
-    public static SourceScan ScanSource(string root, BackupExcludes excludes, CancellationToken ct = default)
+    /// <summary>
+    /// Scans several folders as one: each file's path starts with its folder's name on the disk ("Projects\app\main.py").
+    /// </summary>
+    public static SourceScan ScanFolders(IReadOnlyList<BackupFolder> folders, BackupExcludes excludes, CancellationToken ct = default)
+    {
+        var all = new SourceScan();
+        for (int i = 0; i < folders.Count; i++)
+        {
+            var f = folders[i];
+            var one = ScanSource(f.Path, excludes, ct, f.Target);
+            foreach (var (rel, stamp) in one.Files) all.Files[f.Target + "\\" + rel] = stamp;
+            all.SkippedDirs += one.SkippedDirs;
+            // The environment record keeps the first folder's paths relative (as before); a full path stands on its own.
+            string Key(string rel) => i == 0 ? rel : Path.Combine(f.Path, rel);
+            all.Venvs.AddRange(one.Venvs.Select(Key));
+            all.NodeProjects.AddRange(one.NodeProjects.Select(Key));
+        }
+        return all;
+    }
+
+    /// <summary>The folders' copies on the disk, with the same paths as <see cref="ScanFolders"/>.</summary>
+    public static Dictionary<string, FileStamp> ScanTargets(string backupRoot, IReadOnlyList<BackupFolder> folders, CancellationToken ct = default)
+    {
+        var all = new Dictionary<string, FileStamp>(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in folders)
+            foreach (var (rel, stamp) in ScanTarget(Path.Combine(backupRoot, f.Target), ct))
+                all[f.Target + "\\" + rel] = stamp;
+        return all;
+    }
+
+    /// <param name="listedAs">The folder's name in the change list: "path:" entries may start with it.</param>
+    public static SourceScan ScanSource(string root, BackupExcludes excludes, CancellationToken ct = default, string? listedAs = null)
     {
         var scan = new SourceScan();
         var stack = new Stack<string>();
@@ -69,7 +103,11 @@ public static class BackupScanner
                     if ((e.Attributes & FileAttributes.ReparsePoint) != 0) continue; // links and junctions point elsewhere
                     if (e is DirectoryInfo)
                     {
-                        if (!excludes.SkipDir(e.Name, rel, names)) { stack.Push(rel); continue; }
+                        if (!excludes.SkipDir(e.Name, rel, names) && (listedAs == null || !excludes.Paths.Contains(listedAs + "\\" + rel)))
+                        {
+                            stack.Push(rel);
+                            continue;
+                        }
                         scan.SkippedDirs++;
                         if (File.Exists(Path.Combine(e.FullName, "pyvenv.cfg"))) scan.Venvs.Add(rel);
                         else if (e.Name.Equals("node_modules", StringComparison.OrdinalIgnoreCase)

@@ -135,10 +135,13 @@ public static class TweakCatalog
         },
         new Tweak
         {
-            // Writing the taskbar's own TaskbarDa value is refused on current builds; the machine policy is the reliable way.
+            // Windows' UCPD driver refuses writes to both the taskbar's own TaskbarDa value and (on current builds) this policy,
+            // even for administrators. The policy is still tried for builds that allow it; otherwise Settings opens instead.
             Id = "widgets", Category = TweakCategory.Privacy, Icon = "", MinBuild = 22000, Effect = TweakEffect.RestartExplorer,
             Settings = new[] { M(WidgetsPolicy, "AllowNewsAndInterests", 0) },
-            CleanupKeys = new[] { WidgetsPolicy }
+            CleanupKeys = new[] { WidgetsPolicy },
+            UserEquivalent = U(Adv, "TaskbarDa", 0),
+            SettingsUri = "ms-settings:taskbar"
         },
         new Tweak
         {

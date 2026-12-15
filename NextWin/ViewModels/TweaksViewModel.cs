@@ -147,6 +147,9 @@ public sealed class TweaksViewModel : ObservableObject
 
     internal TweakEngine Engine { get; }
 
+    /// <summary>Opens a Windows Settings page ("ms-settings:…") for the few switches Windows does not let apps change.</summary>
+    public Action<string>? OpenSettingsPage { get; set; }
+
     /// <summary>
     /// Wires the restore point: <paramref name="beforeApply"/> runs before a tweak is applied (false = do not apply);
     /// the getter/setter back the "restore point before changes" switch on the page.
@@ -253,6 +256,16 @@ public sealed class TweaksViewModel : ObservableObject
         var t = item.Tweak;
         var result = apply ? Engine.Apply(t) : Engine.Revert(t);
         item.Refresh();
+        // Windows keeps this switch to itself (refused the write, or an undo that only the Settings switch can do).
+        if (t.SettingsUri is { } uri && (result.Ok ? !apply && item.IsOn : result.Denied))
+        {
+            // Not from a profile: that applies many settings in a row and only reports.
+            bool opened = false;
+            if (gate && OpenSettingsPage != null)
+                try { OpenSettingsPage(uri); opened = true; } catch { /* the text below then says where to go */ }
+            item.SetMessage(() => L[opened ? "TwUseSettingsOpened" : "TwUseSettings"], isError: !opened);
+            return;
+        }
         if (!result.Ok)
         {
             var err = result.Error ?? "";

@@ -433,6 +433,21 @@
             </Border>
         </DataTemplate>
 
+        <!-- A folder to back up: full path + remove. -->
+        <DataTemplate x:Key="BackupFolderChip" DataType="{x:Type vm:BackupFolderRow}">
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="9" Padding="9,2,3,2" Margin="0,2,6,2" ToolTip="{Binding Path}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="10" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Path}" FontSize="11.5" VerticalAlignment="Center" MaxWidth="320" TextTrimming="CharacterEllipsis" />
+                    <Button Style="{StaticResource LinkButton}" Command="{Binding RemoveCommand}" Padding="5,1" Margin="4,0,0,0"
+                            ToolTip="{Binding [BkRemoveFolder], Source={x:Static inf:Loc.Instance}}"
+                            AutomationProperties.Name="{Binding [BkRemoveFolder], Source={x:Static inf:Loc.Instance}}">
+                        <TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="8" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
         <!-- Search field: binds SearchText / HasSearch / ClearSearchCommand of whatever view model it sits on. -->
         <DataTemplate x:Key="SearchBox">
             <Border Style="{StaticResource FieldBorder}" Width="230" Height="30" Padding="9,0,4,0" VerticalAlignment="Center">
@@ -971,7 +986,7 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- ===== Back up folders ===== -->
+                <!-- ===== Back up files ===== -->
                 <Grid inf:Fx.Show="0" DataContext="{Binding Backup}"
                       Visibility="{Binding DataContext.ShowBackup, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolVis}}">
                     <Grid.RowDefinitions>
@@ -980,12 +995,11 @@
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <!-- disk + folder -->
+                    <!-- disk + folders -->
                     <Border Style="{StaticResource FeatureCard}" Padding="14,10" Margin="4,0,6,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
@@ -996,9 +1010,12 @@
                             <Border Grid.RowSpan="2" Style="{StaticResource CardIcon}" VerticalAlignment="Center">
                                 <TextBlock Text="&#xE88E;" Style="{StaticResource Glyph}" FontSize="16" Foreground="White" />
                             </Border>
-                            <DockPanel Grid.Column="1" Margin="0,0,16,0">
-                                <TextBlock DockPanel.Dock="Left" Text="{Binding [BkDiskLabel], Source={x:Static inf:Loc.Instance}}" FontSize="12"
-                                           Foreground="{DynamicResource DimBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Grid.Column="1" Text="{Binding [BkDiskLabel], Source={x:Static inf:Loc.Instance}}" FontSize="12"
+                                       Foreground="{DynamicResource DimBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <DockPanel Grid.Column="2">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding LastBackupText}" FontSize="11.5" Foreground="{DynamicResource DimBrush}"
+                                           VerticalAlignment="Center" Margin="12,0,0,0" MaxWidth="330" TextTrimming="CharacterEllipsis" ToolTip="{Binding LastBackupText}"
+                                           Visibility="{Binding HasDisks, Converter={StaticResource BoolVis}}" />
                                 <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding RefreshDisksCommand}" Margin="8,0,0,0" Padding="8,4"
                                         ToolTip="{Binding [BkRefreshDisks], Source={x:Static inf:Loc.Instance}}" AutomationProperties.AutomationId="backupRefreshDisks"
                                         AutomationProperties.Name="{Binding [BkRefreshDisks], Source={x:Static inf:Loc.Instance}}">
@@ -1010,18 +1027,28 @@
                                 <TextBlock Text="{Binding [BkNoDisk], Source={x:Static inf:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource WarnTextBrush}"
                                            VerticalAlignment="Center" TextWrapping="Wrap" Visibility="{Binding NoDisks, Converter={StaticResource BoolVis}}" />
                             </DockPanel>
-                            <TextBlock Grid.Column="2" Text="{Binding [BkSource], Source={x:Static inf:Loc.Instance}}" FontSize="12"
-                                       Foreground="{DynamicResource DimBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                            <DockPanel Grid.Column="3">
-                                <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding ChooseSourceCommand}" Margin="8,0,0,0"
-                                        Content="{Binding [BkChoose], Source={x:Static inf:Loc.Instance}}" AutomationProperties.AutomationId="backupChooseSource" />
-                                <Border Style="{StaticResource FieldBorder}">
-                                    <TextBox Style="{StaticResource FieldText}" Text="{Binding SourceFolder, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding IsIdle}"
-                                             AutomationProperties.AutomationId="backupSource" AutomationProperties.Name="{Binding [BkSource], Source={x:Static inf:Loc.Instance}}" />
-                                </Border>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding [BkSource], Source={x:Static inf:Loc.Instance}}" FontSize="12"
+                                       Foreground="{DynamicResource DimBrush}" VerticalAlignment="Center" Margin="0,8,12,0" />
+                            <DockPanel Grid.Row="1" Grid.Column="2" Margin="0,8,0,0">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding AddFolderCommand}" Margin="8,0,0,0" Padding="10,4"
+                                        VerticalAlignment="Top" AutomationProperties.AutomationId="backupAddFolder"
+                                        AutomationProperties.Name="{Binding [BkChoose], Source={x:Static inf:Loc.Instance}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" FontSize="10" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding [BkChoose], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock DockPanel.Dock="Left" Text="{Binding [BkNoFolders], Source={x:Static inf:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource WarnTextBrush}"
+                                           VerticalAlignment="Center" Visibility="{Binding NoFolders, Converter={StaticResource BoolVis}}" />
+                                <ScrollViewer MaxHeight="84" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                    <ItemsControl ItemsSource="{Binding Folders}" ItemTemplate="{StaticResource BackupFolderChip}"
+                                                  AutomationProperties.AutomationId="backupFolders">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
                             </DockPanel>
-                            <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding LastBackupText}" FontSize="11.5"
-                                       Foreground="{DynamicResource DimBrush}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
                         </Grid>
                     </Border>
                     <!-- views + filter + search -->

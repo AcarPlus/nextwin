@@ -29,18 +29,24 @@ public sealed class BackupResult
 /// <summary>
 /// Writes a <see cref="BackupDiff"/> to the backup disk: each file goes to a temporary name first and replaces the real
 /// one only when complete (a pulled USB never leaves a half file under the real name); times and attributes are kept.
-/// Files deleted on the PC move to "_Silinenler\date" on the disk and are purged after the given number of days.
+/// Files deleted on the PC move to "_Silinenler\date\folder" on the disk and are purged after the given number of days.
 /// </summary>
 public static class BackupCopier
 {
     private const int Chunk = 4 * 1024 * 1024;
     private const string StampFormat = "yyyy-MM-dd_HHmm";
 
-    public static BackupResult Run(string sourceRoot, string backupRoot, string targetName, SourceScan scan, BackupDiff diff,
+    /// <param name="folders">The scanned folders; the paths in the scan and the diff start with their target names.</param>
+    public static BackupResult Run(IReadOnlyList<BackupFolder> folders, string backupRoot, SourceScan scan, BackupDiff diff,
         int keepDays, DateTime now, Action<BackupProgress>? progress = null, Action<string>? log = null, CancellationToken ct = default,
         int reportEveryMs = 120)
     {
-        var target = Path.Combine(backupRoot, targetName);
+        var sources = folders.ToDictionary(f => f.Target, f => f.Path, StringComparer.OrdinalIgnoreCase);
+        string SourceOf(string rel)
+        {
+            var i = rel.IndexOf('\\');
+            return Path.Combine(sources[rel[..i]], rel[(i + 1)..]);
+        }
         var result = new BackupResult();
         var toCopy = diff.ToCopy.ToList();
         var p = new BackupProgress { FileCount = toCopy.Count, TotalBytes = diff.CopyBytes };
@@ -57,7 +63,7 @@ public static class BackupCopier
             progress(p);
         }
 
-        foreach (var rel in diff.Leftovers) TryDelete(Path.Combine(target, rel));
+        foreach (var rel in diff.Leftovers) TryDelete(Path.Combine(backupRoot, rel));
 
         for (int i = 0; i < toCopy.Count; i++)
         {
@@ -65,8 +71,8 @@ public static class BackupCopier
             p.FileIndex = i + 1;
             p.Current = rel;
             Report(false);
-            var src = Path.Combine(sourceRoot, rel);
-            var dst = Path.Combine(target, rel);
+            var src = SourceOf(rel);
+            var dst = Path.Combine(backupRoot, rel);
             var tmp = dst + BackupScanner.TempSuffix;
             long before = p.Bytes;
             try
@@ -111,7 +117,7 @@ public static class BackupCopier
                 {
                     var to = Path.Combine(bin, rel);
                     Directory.CreateDirectory(Path.GetDirectoryName(to)!);
-                    File.Move(Path.Combine(target, rel), to, true);
+                    File.Move(Path.Combine(backupRoot, rel), to, true);
                     result.Moved++;
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -120,7 +126,7 @@ public static class BackupCopier
                     log?.Invoke($"✗ {rel}: {e.Message}");
                 }
             }
-            RemoveEmptyDirs(target);
+            foreach (var f in folders) RemoveEmptyDirs(Path.Combine(backupRoot, f.Target));
         }
         PurgeDeleted(backupRoot, keepDays, now, log);
         return result;

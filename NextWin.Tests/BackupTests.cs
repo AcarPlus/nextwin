@@ -97,11 +97,12 @@ public class BackupTests
         BackupDisks.Mark(root, DateTime.Now);
         var now = new DateTime(2026, 12, 8, 15, 40, 0);
 
-        var scan = BackupScanner.ScanSource(src, BackupExcludes.Default);
-        var diff = BackupScanner.Diff(scan, BackupScanner.ScanTarget(Path.Combine(root, "Projects")));
+        var folders = new[] { new BackupFolder(src, "Projects") };
+        var scan = BackupScanner.ScanFolders(folders, BackupExcludes.Default);
+        var diff = BackupScanner.Diff(scan, BackupScanner.ScanTargets(root, folders));
         Assert.Equal(6, diff.New.Count);
         var reports = new List<long>();
-        var r = BackupCopier.Run(src, root, "Projects", scan, diff, 30, now, p => reports.Add(p.Bytes));
+        var r = BackupCopier.Run(folders, root, scan, diff, 30, now, p => reports.Add(p.Bytes));
         Assert.Equal(6, r.Copied);
         Assert.Equal(0, r.Failed);
         Assert.Equal(diff.CopyBytes, r.Bytes);
@@ -111,8 +112,8 @@ public class BackupTests
         Assert.Contains(diff.CopyBytes, reports);
 
         // second run: nothing to do
-        scan = BackupScanner.ScanSource(src, BackupExcludes.Default);
-        Assert.True(BackupScanner.Diff(scan, BackupScanner.ScanTarget(Path.Combine(root, "Projects"))).IsEmpty);
+        scan = BackupScanner.ScanFolders(folders, BackupExcludes.Default);
+        Assert.True(BackupScanner.Diff(scan, BackupScanner.ScanTargets(root, folders)).IsEmpty);
 
         // change one, delete one, add one; an old deleted-files folder waits to be purged
         Write(src, "notes.txt", "hello again", T0.AddMinutes(5));
@@ -120,17 +121,17 @@ public class BackupTests
         Write(src, @"app\new.py", "new", T0);
         Directory.CreateDirectory(Path.Combine(root, BackupDisks.DeletedName, "2026-10-01_0900"));
         File.WriteAllText(Path.Combine(root, @"Projects\half.txt" + BackupScanner.TempSuffix), "x");
-        scan = BackupScanner.ScanSource(src, BackupExcludes.Default);
-        diff = BackupScanner.Diff(scan, BackupScanner.ScanTarget(Path.Combine(root, "Projects")));
-        Assert.Equal(new[] { @"app\new.py" }, diff.New);
-        Assert.Equal(new[] { "notes.txt" }, diff.Changed);
-        Assert.Equal(new[] { @"jdk\bin\java.exe" }, diff.Deleted);
+        scan = BackupScanner.ScanFolders(folders, BackupExcludes.Default);
+        diff = BackupScanner.Diff(scan, BackupScanner.ScanTargets(root, folders));
+        Assert.Equal(new[] { @"Projects\app\new.py" }, diff.New);
+        Assert.Equal(new[] { @"Projects\notes.txt" }, diff.Changed);
+        Assert.Equal(new[] { @"Projects\jdk\bin\java.exe" }, diff.Deleted);
         Assert.Single(diff.Leftovers);
-        r = BackupCopier.Run(src, root, "Projects", scan, diff, 30, now);
+        r = BackupCopier.Run(folders, root, scan, diff, 30, now);
         Assert.Equal(2, r.Copied);
         Assert.Equal(1, r.Moved);
         Assert.Equal("hello again", File.ReadAllText(Path.Combine(root, @"Projects\notes.txt")));
-        Assert.True(File.Exists(Path.Combine(root, @"_Silinenler\2026-12-08_1540\jdk\bin\java.exe")));
+        Assert.True(File.Exists(Path.Combine(root, @"_Silinenler\2026-12-08_1540\Projects\jdk\bin\java.exe")));
         Assert.False(Directory.Exists(Path.Combine(root, @"Projects\jdk")));
         Assert.False(Directory.Exists(Path.Combine(root, @"_Silinenler\2026-10-01_0900")));
         Assert.False(File.Exists(Path.Combine(root, @"Projects\half.txt" + BackupScanner.TempSuffix)));
@@ -145,10 +146,11 @@ public class BackupTests
         Write(src, "a.txt", "a", T0);
         Write(src, "b.bin", new string('b', 9_000_000), T0);
         BackupDisks.Mark(root, DateTime.Now);
-        var scan = BackupScanner.ScanSource(src, BackupExcludes.Default);
+        var folders = new[] { new BackupFolder(src, "Projects") };
+        var scan = BackupScanner.ScanFolders(folders, BackupExcludes.Default);
         var diff = BackupScanner.Diff(scan, new Dictionary<string, FileStamp>());
         using var cts = new CancellationTokenSource();
-        var r = BackupCopier.Run(src, root, "Projects", scan, diff, 30, DateTime.Now, p => { if (p.FileIndex == 2) cts.Cancel(); }, null, cts.Token, reportEveryMs: 0);
+        var r = BackupCopier.Run(folders, root, scan, diff, 30, DateTime.Now, p => { if (p.FileIndex == 2) cts.Cancel(); }, null, cts.Token, reportEveryMs: 0);
         Assert.True(r.Stopped);
         Assert.Equal(1, r.Copied);
         Assert.True(File.Exists(Path.Combine(root, @"Projects\a.txt")));
@@ -389,11 +391,111 @@ public class BackupTests
         vm.SaveExcludesCommand.Execute(null);
         Assert.NotNull(options.Excludes);
         await vm.ScanAsync();
-        Assert.DoesNotContain(vm.VisibleChanges, r => r.Path.StartsWith("jdk"));
+        Assert.DoesNotContain(vm.VisibleChanges, r => r.Path.Contains("jdk"));
         Assert.True(vm.ShowChanges);
         vm.ResetExcludesCommand.Execute(null);
         vm.SaveExcludesCommand.Execute(null);
         Assert.Null(options.Excludes);
+    }
+
+    [Fact]
+    public void Folder_list_refuses_overlaps_and_gives_every_folder_its_own_name()
+    {
+        var list = new List<BackupFolder>();
+        Assert.Equal(AddFolderResult.Added, BackupFolders.Add(list, @"C:\Projects\", out _));
+        Assert.Equal(AddFolderResult.AlreadyListed, BackupFolders.Add(list, @"c:/projects", out _));
+        Assert.Equal(AddFolderResult.Nested, BackupFolders.Add(list, @"C:\Projects\app", out var other));
+        Assert.Equal(@"C:\Projects", other!.Path);
+        Assert.Equal(AddFolderResult.Nested, BackupFolders.Add(list, @"C:\", out _));
+        Assert.Equal(AddFolderResult.Added, BackupFolders.Add(list, @"C:\Projects2", out _)); // only looks like a subfolder
+        Assert.Equal(AddFolderResult.Added, BackupFolders.Add(list, @"D:\Work\Projects", out _));
+        Assert.Equal(AddFolderResult.Added, BackupFolders.Add(list, @"D:\_silinenler", out _)); // the disk's own folder for deleted files
+        Assert.Equal(AddFolderResult.Added, BackupFolders.Add(list, @"E:\", out _));
+        Assert.Equal(new[] { "Projects", "Projects2", "Projects (2)", "_silinenler (2)", "Backup" }, list.Select(f => f.Target));
+        Assert.Equal(@"E:\", list[^1].Path);
+    }
+
+    [Fact]
+    public async Task Several_folders_go_to_the_same_disk_side_by_side()
+    {
+        using var dir = new TempDir();
+        var a = dir.File(@"one\Projects");
+        var b = dir.File(@"two\Projects");
+        var c = dir.File("Photos");
+        Projects(a);
+        Projects(b);
+        Write(b, "notes.txt", "the other one", T0);
+        Write(c, @"2026\a.jpg", "jpg", T0);
+        Write(c, @"raw\b.raw", "raw", T0);
+        var diskRoot = dir.File("usb") + "\\";
+        Directory.CreateDirectory(diskRoot);
+        var root = BackupDisks.BackupRootOf(diskRoot);
+        var options = new BackupOptions { Source = a, Excludes = BackupExcludes.DefaultText + "\npath:Photos\\raw\n" };
+        BackupOptions? saved = null;
+        var clock = new DateTime(2026, 12, 15, 12, 0, 0);
+        BackupViewModel New() => new(() => new[] { new BackupDisk(diskRoot, "", 1L << 40, 1L << 40, true, BackupDisks.HasMarker(root)) },
+            NewPc(new List<string>()), options, o => saved = o, now: () => clock);
+        var vm = New();
+        vm.AddFolders(new[] { b, c, Path.Combine(c, "2026") });
+        Assert.True(vm.MessageIsError); // the last one is inside Photos
+        Assert.Equal(new[] { a, b, c }, vm.Folders.Select(f => f.Path));
+        Assert.Equal(3, saved!.Folders.Count);
+        Assert.Equal(a, saved.Source);
+
+        await vm.EnsureStartedAsync();
+        await vm.ScanAsync();
+        Assert.Equal(11, vm.NewCount); // 5 + 5 + 1 (Photos\raw is on the skip list)
+        await vm.BackupAsync();
+        Assert.Equal("hello", File.ReadAllText(Path.Combine(root, @"Projects\notes.txt")));
+        Assert.Equal("the other one", File.ReadAllText(Path.Combine(root, @"Projects (2)\notes.txt")));
+        Assert.True(File.Exists(Path.Combine(root, @"Photos\2026\a.jpg")));
+        Assert.False(Directory.Exists(Path.Combine(root, @"Photos\raw")));
+        var note = File.ReadAllText(Directory.GetFiles(root, "*.txt").Single(f => !f.EndsWith(BackupDisks.LastBackupName)));
+        Assert.Contains(b, note);
+        Assert.Contains("Projects (2)", note);
+
+        // the record: the first folder relative as before, the others by full path; both are found on this PC
+        var rec = DevEnvRecord.TryLoad(Path.Combine(root, BackupDisks.EnvName))!;
+        Assert.Equal(new[] { @"app\.venv", Path.Combine(b, @"app\.venv") }, rec.Venvs.Keys);
+        await vm.CheckEnvAsync();
+        Assert.Equal(2, vm.VenvRows.Count());
+        Assert.All(vm.VenvRows, r => Assert.True(r.Item.Installed));
+
+        // the same file deleted in both: neither overwrites the other among the deleted files
+        File.Delete(Path.Combine(a, "notes.txt"));
+        File.Delete(Path.Combine(b, "notes.txt"));
+        // and a folder that is gone (unplugged drive) is left out instead of looking deleted
+        Directory.Move(c, c + "-away");
+        clock = clock.AddDays(1);
+        vm = New();
+        await vm.EnsureStartedAsync();
+        Assert.Equal(2, vm.DeletedCount);
+        Assert.True(vm.MessageIsError);
+        Assert.Contains(c, vm.Message);
+        await vm.BackupAsync();
+        Assert.Equal("hello", File.ReadAllText(Path.Combine(root, @"_Silinenler\2026-12-16_1200\Projects\notes.txt")));
+        Assert.Equal("the other one", File.ReadAllText(Path.Combine(root, @"_Silinenler\2026-12-16_1200\Projects (2)\notes.txt")));
+        Assert.True(File.Exists(Path.Combine(root, @"Photos\2026\a.jpg")));
+
+        // taking a folder off the list leaves its copy alone
+        vm.Folders[1].RemoveCommand.Execute(null);
+        await vm.ScanAsync();
+        Assert.True(vm.ShowUpToDate);
+        Assert.True(File.Exists(Path.Combine(root, @"Projects (2)\tool\Tool.csproj")));
+    }
+
+    [Fact]
+    public async Task A_folder_around_the_backup_itself_is_refused()
+    {
+        using var dir = new TempDir();
+        var diskRoot = dir.File("usb") + "\\";
+        Directory.CreateDirectory(diskRoot);
+        var vm = new BackupViewModel(() => new[] { new BackupDisk(diskRoot, "", 1L << 40, 1L << 40, true, false) },
+            NewPc(new List<string>()), new BackupOptions { Source = diskRoot });
+        await vm.EnsureStartedAsync();
+        await vm.ScanAsync();
+        Assert.False(vm.HasScanned);
+        Assert.True(vm.MessageIsError);
     }
 
     [Fact]

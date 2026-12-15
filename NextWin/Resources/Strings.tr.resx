@@ -145,6 +145,8 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="TwApplied" xml:space="preserve"><value>Uygulandı.</value></data>
   <data name="TwReverted" xml:space="preserve"><value>Geri alındı.</value></data>
   <data name="TwFailed" xml:space="preserve"><value>Değiştirilemedi: {0}</value></data>
+  <data name="TwUseSettings" xml:space="preserve"><value>Windows bu ayarı uygulamaların değiştirmesine izin vermiyor. Ayarlar &gt; Kişiselleştirme &gt; Görev çubuğu'ndan kendin değiştirebilirsin.</value></data>
+  <data name="TwUseSettingsOpened" xml:space="preserve"><value>Windows bu ayarı uygulamaların değiştirmesine izin vermiyor. Görev çubuğu ayarları açıldı: "Pencere Öğeleri" anahtarını oradan değiştir.</value></data>
   <data name="TwEff_RestartExplorer" xml:space="preserve"><value>Görmek için Gezgin'i yeniden başlat (ya da oturumu kapat).</value></data>
   <data name="TwEff_SignOut" xml:space="preserve"><value>Uygulanması için oturumu kapatıp yeniden aç.</value></data>
   <data name="TwEff_Reboot" xml:space="preserve"><value>Uygulanması için bilgisayarı yeniden başlat.</value></data>
@@ -183,7 +185,7 @@ Yine de kalan görevlerle devam edilsin mi?</value></data>
   <data name="Tw.recall.D" xml:space="preserve"><value>Windows'un ekranının anlık görüntülerini kaydedip aranabilir yapmasını durdurur. Recall yalnız Windows 11 24H2 ve sonrasında (Copilot+ bilgisayarlarda) vardır; oturumu kapatıp açınca geçerli olur.</value></data>
   <data name="Tw.recall.W" xml:space="preserve"><value>Recall ekranda gördüklerini düzenli aralıklarla saklar; bunlar gizli kalmasını istediğin mesaj ve belgeleri de içerebilir.</value></data>
   <data name="Tw.widgets.T" xml:space="preserve"><value>Pencere Öğeleri ve haber akışı kapalı</value></data>
-  <data name="Tw.widgets.D" xml:space="preserve"><value>Görev çubuğundaki Pencere Öğeleri'ni ve haber akışını tüm kullanıcılar için kapatır. Yönetici gerekir. Windows Ayarlar'da "Bazı ayarlar kuruluşunuz tarafından yönetiliyor" yazabilir.</value></data>
+  <data name="Tw.widgets.D" xml:space="preserve"><value>Görev çubuğundaki Pencere Öğeleri'ni ve haber akışını kapatır. Windows uygulamaların değiştirmesine izin vermezse Görev çubuğu ayarları açılır, anahtarı oradan kapatırsın. İzin verirse Windows Ayarlar'da "Bazı ayarlar kuruluşunuz tarafından yönetiliyor" yazabilir.</value></data>
   <data name="Tw.widgets.W" xml:space="preserve"><value>Haber akışı dikkat dağıtır, arka planda içerik indirir ve sponsorlu haberler gösterir.</value></data>
   <data name="Tw.activityHistory.T" xml:space="preserve"><value>Etkinlik geçmişi kapalı</value></data>
   <data name="Tw.activityHistory.D" xml:space="preserve"><value>Windows'un açtığın uygulama, dosya ve sitelerden etkinlik geçmişi toplamasını ve Microsoft'a göndermesini durdurur. Yönetici gerekir. Windows Ayarlar'da "Bazı ayarlar kuruluşunuz tarafından yönetiliyor" yazabilir.</value></data>

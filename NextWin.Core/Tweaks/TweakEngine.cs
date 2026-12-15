@@ -50,7 +50,11 @@ public sealed class TweakBackupStore
     }
 }
 
-public sealed record TweakResult(Tweak Tweak, bool Ok, IReadOnlyList<RegOp> Ops, string? Error = null);
+public sealed record TweakResult(Tweak Tweak, bool Ok, IReadOnlyList<RegOp> Ops, string? Error = null)
+{
+    /// <summary>Windows refused the write (access denied), as opposed to any other failure.</summary>
+    public bool Denied { get; init; }
+}
 
 /// <summary>
 /// Reads, applies and reverts tweaks. Every apply first records the original values (once, so repeated
@@ -75,6 +79,7 @@ public sealed class TweakEngine
     public TweakState GetState(Tweak t)
     {
         if (!IsSupported(t)) return TweakState.Unsupported;
+        if (t.UserEquivalent is { } u && u.Desired.SameAs(_reg.Get(u.Hive, u.Path, u.Name))) return TweakState.On;
         int on = t.Settings.Count(s => s.Desired.SameAs(_reg.Get(s.Hive, s.Path, s.Name)));
         return on == 0 ? TweakState.Off : on == t.Settings.Count ? TweakState.On : TweakState.Partial;
     }
@@ -128,7 +133,9 @@ public sealed class TweakEngine
         }
         catch (Exception ex)
         {
-            return new TweakResult(t, false, ops, ex.Message);
+            // Nothing was written: no original to keep, so the card must not offer "Undo".
+            if (IsDenied(ex) && PlanApply(t).Count == t.Settings.Count) DropUnusedBackup(t);
+            return new TweakResult(t, false, ops, ex.Message) { Denied = IsDenied(ex) };
         }
     }
 
@@ -144,9 +151,24 @@ public sealed class TweakEngine
         }
         catch (Exception ex)
         {
-            return new TweakResult(t, false, ops, ex.Message);
+            return new TweakResult(t, false, ops, ex.Message) { Denied = IsDenied(ex) };
         }
     }
+
+    private static bool IsDenied(Exception ex) => ex is UnauthorizedAccessException or System.Security.SecurityException;
+
+    /// <summary>After a refused apply: removes the empty keys it left behind and forgets the backup.</summary>
+    private void DropUnusedBackup(Tweak t)
+    {
+        if (_backups.Get(t.Id) is not { } b) return;
+        // An older backup with real originals belongs to an earlier, successful apply: keep it.
+        if (b.Values.Any(v => !Same(v.Original, _reg.Get(v.Hive, v.Path, v.Name)))) return;
+        foreach (var k in b.CreatedKeys)
+            try { _reg.DeleteKeyIfEmpty(b.CreatedHive, k); } catch (Exception ex) when (IsDenied(ex) || ex is IOException) { }
+        _backups.Remove(t.Id);
+    }
+
+    private static bool Same(RegValue? a, RegValue? b) => a is null ? b is null : a.SameAs(b);
 
     private TweakBackup Capture(Tweak t)
     {

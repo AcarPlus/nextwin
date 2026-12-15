@@ -145,6 +145,8 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="TwApplied" xml:space="preserve"><value>Applied.</value></data>
   <data name="TwReverted" xml:space="preserve"><value>Undone.</value></data>
   <data name="TwFailed" xml:space="preserve"><value>Could not change it: {0}</value></data>
+  <data name="TwUseSettings" xml:space="preserve"><value>Windows does not let apps change this setting. You can change it yourself in Settings &gt; Personalization &gt; Taskbar.</value></data>
+  <data name="TwUseSettingsOpened" xml:space="preserve"><value>Windows does not let apps change this setting. Taskbar settings are open: use the "Widgets" switch there.</value></data>
   <data name="TwEff_RestartExplorer" xml:space="preserve"><value>Restart Explorer (or sign out) to see it.</value></data>
   <data name="TwEff_SignOut" xml:space="preserve"><value>Sign out and in again to apply.</value></data>
   <data name="TwEff_Reboot" xml:space="preserve"><value>Restart the PC to apply.</value></data>
@@ -183,7 +185,7 @@ Continue with the remaining tasks anyway?</value></data>
   <data name="Tw.recall.D" xml:space="preserve"><value>Stops Windows from saving snapshots of your screen and making them searchable. Recall only exists on Windows 11 24H2 and later (Copilot+ PCs); takes effect after signing out and in.</value></data>
   <data name="Tw.recall.W" xml:space="preserve"><value>Recall keeps what was on your screen at regular intervals, which can include messages and documents you want to keep private.</value></data>
   <data name="Tw.widgets.T" xml:space="preserve"><value>Widgets and news feed off</value></data>
-  <data name="Tw.widgets.D" xml:space="preserve"><value>Turns off Widgets and the news feed on the taskbar for all users. Needs administrator. Windows Settings may then say "Some settings are managed by your organization".</value></data>
+  <data name="Tw.widgets.D" xml:space="preserve"><value>Turns off Widgets and the news feed on the taskbar. If Windows does not let apps change it, the taskbar settings open and you switch it off there. If it does, Windows Settings may say "Some settings are managed by your organization".</value></data>
   <data name="Tw.widgets.W" xml:space="preserve"><value>The news feed distracts, downloads content in the background and shows sponsored stories.</value></data>
   <data name="Tw.activityHistory.T" xml:space="preserve"><value>Activity history off</value></data>
   <data name="Tw.activityHistory.D" xml:space="preserve"><value>Stops Windows from collecting a history of the apps, files and sites you open and sending it to Microsoft. Needs administrator. Windows Settings may then say "Some settings are managed by your organization".</value></data>

@@ -212,6 +212,57 @@ public class TweaksViewModelTests
     }
 
     [Fact]
+    public void Widgets_refused_by_Windows_opens_the_taskbar_settings_and_leaves_nothing_to_undo()
+    {
+        var e = New(wrap: new FailingRegistryStore(new MemoryRegistryStore(), writesBeforeFailure: 0));
+        var opened = new List<string>();
+        e.Vm.OpenSettingsPage = opened.Add;
+        var item = Item(e, "widgets");
+
+        item.ApplyCommand.Execute(null);
+
+        Assert.Equal(new[] { "ms-settings:taskbar" }, opened);
+        Assert.True(item.HasMessage);
+        Assert.False(item.MessageIsError);
+        Assert.Empty(e.Notified);
+        Assert.Equal(TweakState.Off, item.State);
+        Assert.False(item.CanRevert);
+    }
+
+    [Fact]
+    public void Widgets_refused_while_applying_a_profile_does_not_open_settings()
+    {
+        var e = New(wrap: new FailingRegistryStore(new MemoryRegistryStore(), writesBeforeFailure: 0));
+        var opened = new List<string>();
+        e.Vm.OpenSettingsPage = opened.Add;
+        var item = Item(e, "widgets");
+
+        Assert.False(e.Vm.ApplyWithoutGate(item));
+
+        Assert.Empty(opened);
+        Assert.True(item.MessageIsError);
+    }
+
+    [Fact]
+    public void Widgets_switched_off_in_Windows_Settings_counts_as_applied_and_undo_opens_settings()
+    {
+        var e = New();
+        var opened = new List<string>();
+        e.Vm.OpenSettingsPage = opened.Add;
+        e.Reg.Set(RegHive.CurrentUser, Adv, "TaskbarDa", RegValue.DWord(0));
+        e.Vm.Refresh();
+        var item = Item(e, "widgets");
+        Assert.True(item.IsOn);
+        Assert.False(item.CanApply);
+
+        item.RevertCommand.Execute(null);
+
+        Assert.Equal(new[] { "ms-settings:taskbar" }, opened);
+        Assert.True(item.IsOn);
+        Assert.Empty(e.Notified);
+    }
+
+    [Fact]
     public void Effects_that_need_a_restart_are_passed_on()
     {
         var e = New();
@@ -262,7 +313,7 @@ public class TweaksViewModelTests
         {
             "NavSettings", "TwPageTitle", "TwPageSub", "TwApply", "TwRevert", "TwStateOn", "TwStateOff", "TwStatePartial",
             "TwStateUnsupported", "TwUnsupported", "TwNeedsAdmin", "TwAdminBadge", "TwApplied", "TwReverted",
-            "TwFailed", "TwEff_RestartExplorer", "TwEff_SignOut", "TwEff_Reboot"
+            "TwFailed", "TwUseSettings", "TwUseSettingsOpened", "TwEff_RestartExplorer", "TwEff_SignOut", "TwEff_Reboot"
         };
         keys.AddRange(Enum.GetNames<TweakCategory>().Select(c => "TwCat_" + c));
         keys.AddRange(TweakCatalog.All.SelectMany(t => new[] { $"Tw.{t.Id}.T", $"Tw.{t.Id}.D", $"Tw.{t.Id}.W" }));

@@ -85,6 +85,8 @@ public sealed class MainViewModel : ObservableObject
         Tweaks = new TweaksViewModel(
             new TweakEngine(new WindowsRegistryStore(), new TweakBackupStore(AppPaths.TweakBackupFile), Environment.OSVersion.Version.Build),
             IsElevated, TweakCatalog.Visible, ShellNotify.AfterTweak);
+        Tweaks.OpenSettingsPage = uri =>
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri) { UseShellExecute = true });
         Tweaks.ConfigureRestorePoint(
             () => RestorePoints.EnsureProceedAsync("nextwin: Ayarlar"),
             () => App.Settings.AutoRestorePoint,
@@ -126,12 +128,13 @@ public sealed class MainViewModel : ObservableObject
         var projects = Path.Combine(Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\", "Projects");
         Apps.Backup = new BackupViewModel(BackupDisks.List, new ProcessRunner(), new BackupOptions
             {
+                Folders = App.Settings.BackupFolders ?? new(),
                 Source = App.Settings.BackupSource ?? (Directory.Exists(projects) ? projects : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)),
                 DiskId = App.Settings.BackupDiskId, Excludes = App.Settings.BackupExcludes, KeepDays = App.Settings.BackupKeepDays
             },
             o =>
             {
-                App.Settings.BackupSource = o.Source; App.Settings.BackupDiskId = o.DiskId;
+                App.Settings.BackupFolders = o.Folders; App.Settings.BackupSource = o.Source; App.Settings.BackupDiskId = o.DiskId;
                 App.Settings.BackupExcludes = o.Excludes; App.Settings.BackupKeepDays = o.KeepDays;
                 App.Settings.Save();
             },

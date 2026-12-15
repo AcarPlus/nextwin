@@ -50,6 +50,16 @@ public sealed class Tweak
     /// </summary>
     public IReadOnlyList<string> CleanupKeys { get; init; } = Array.Empty<string>();
 
+    /// <summary>
+    /// Another value with the same result for this user (e.g. the switch in Windows Settings). When it matches, the tweak
+    /// counts as on. Only read, never written.
+    /// </summary>
+    public RegSetting? UserEquivalent { get; init; }
+    /// <summary>
+    /// The Windows Settings page ("ms-settings:…") with the same switch, opened when Windows refuses the registry write.
+    /// </summary>
+    public string? SettingsUri { get; init; }
+
     public bool RequiresAdmin => Settings.Any(s => s.Hive == RegHive.LocalMachine);
 
     /// <summary>Writes a machine-wide policy (Settings may then say "managed by your organization").</summary>

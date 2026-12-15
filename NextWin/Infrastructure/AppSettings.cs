@@ -1,4 +1,5 @@
 using System.Text.Json;
+using NextWin.Core.Backup;
 
 namespace NextWin.Infrastructure;
 
@@ -20,7 +21,9 @@ public sealed class AppSettings
     public bool AutoRestorePoint { get; set; } = true;
     /// <summary>The user's own folders searched for installers (My apps › Setup files).</summary>
     public List<string> SetupFolders { get; set; } = new();
-    /// <summary>My apps › Back up folders: the folder, the disk last used (its marker id), the skip list (null = default).</summary>
+    /// <summary>My apps › Back up files: the folders, the disk last used (its marker id), the skip list (null = default).</summary>
+    public List<BackupFolder>? BackupFolders { get; set; }
+    /// <summary>The first folder: all that versions up to 1.3.0 know.</summary>
     public string? BackupSource { get; set; }
     public string? BackupDiskId { get; set; }
     public string? BackupExcludes { get; set; }

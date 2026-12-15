@@ -184,7 +184,10 @@ public class XamlSmokeTests
                 new NextWin.Core.Backup.BackupDisk(usb, "Backup USB", 128L << 30, 96L << 30, true, true),
                 new NextWin.Core.Backup.BackupDisk(bdir.File("e") + "\\", "Data", 1L << 40, 300L << 30, false, false),
             };
+            var photos = bdir.File("Photos");
+            BackupTests.Write(photos, @"2026\a.jpg", "jpg", BackupTests.T0);
             var bvm = new BackupViewModel(() => disks, BackupTests.NewPc(new List<string>()), new BackupOptions { Source = src });
+            bvm.AddFolders(new[] { photos });
             var ctx0 = System.Threading.SynchronizationContext.Current;
             System.Threading.SynchronizationContext.SetSynchronizationContext(null);
             try { bvm.EnsureStartedAsync().GetAwaiter().GetResult(); }
@@ -192,6 +195,8 @@ public class XamlSmokeTests
             apps.Backup = bvm;
             apps.ShowBackup = true;
             Shows(ap, "Tool.csproj");
+            Shows(ap, photos);
+            Shows(ap, Loc("BkChoose"));
             Shows(ap, Loc("BkKind_Deleted"));
             Shows(ap, bvm.BackupButtonText);
             Shot(ap, "nextwin-yedekle.png");

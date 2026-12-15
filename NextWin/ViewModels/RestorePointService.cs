@@ -10,6 +10,8 @@ public interface IUiDialogs
     bool Confirm(string message, bool warning = true);
     /// <summary>Returns the chosen folder, or null when the user cancelled.</summary>
     string? PickFolder(string initialDir);
+    /// <summary>Returns the chosen folders (one or more), empty when the user cancelled.</summary>
+    IReadOnlyList<string> PickFolders(string initialDir) => PickFolder(initialDir) is { Length: > 0 } p ? new[] { p } : Array.Empty<string>();
 }
 
 /// <summary>

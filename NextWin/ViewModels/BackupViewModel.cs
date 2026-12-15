@@ -13,6 +13,9 @@ public enum BackupView { Changes, Env, Excludes }
 /// <summary>What the folder backup remembers between runs.</summary>
 public sealed class BackupOptions
 {
+    /// <summary>The folders to back up, each with its name on the disk.</summary>
+    public List<BackupFolder> Folders { get; set; } = new();
+    /// <summary>The single folder of earlier versions; starts the list when that is empty.</summary>
     public string Source { get; set; } = "";
     public string? DiskId { get; set; }
     /// <summary>The skip list text; null = the default list.</summary>
@@ -30,6 +33,15 @@ public sealed class BackupDiskRow : ObservableObject
     public string Text => L.Format("BkDiskItem", Disk.Label.Length > 0 ? Disk.Label : L[Disk.Removable ? "BkDiskUsb" : "BkDiskNoLabel"],
         Disk.Letter + ":", BackupViewModel.SizeText(Disk.Free)) + (Disk.HasBackup ? "  ·  " + L["BkDiskHasBackup"] : "");
     public override string ToString() => Text;
+}
+
+/// <summary>A folder in the list of folders to back up: path + remove.</summary>
+public sealed class BackupFolderRow
+{
+    public BackupFolderRow(BackupFolder folder, ICommand remove) { Folder = folder; RemoveCommand = remove; }
+    public BackupFolder Folder { get; }
+    public string Path => Folder.Path;
+    public ICommand RemoveCommand { get; }
 }
 
 /// <summary>One file the backup would write or move.</summary>
@@ -90,7 +102,7 @@ public sealed class EnvRowViewModel : ObservableObject
 }
 
 /// <summary>
-/// My apps › Back up folders: copies a folder (C:\Projects by default) to a USB / external disk by hand, writing only
+/// My apps › Back up files: copies the listed folders (C:\Projects by default) to a USB / external disk by hand, writing only
 /// new and changed files after showing them; skips what can be rebuilt (.venv, node_modules, build output) and keeps a
 /// record of how to rebuild it, which the Environment view installs on a new PC. Nothing runs in the background.
 /// </summary>
@@ -113,6 +125,8 @@ public sealed class BackupViewModel : ObservableObject
     private CancellationTokenSource? _cts;
     private SourceScan? _scan;
     private BackupDiff? _diff;
+    /// <summary>The folders the current change list is about (missing ones were left out).</summary>
+    private IReadOnlyList<BackupFolder> _scanFolders = Array.Empty<BackupFolder>();
     private DevEnvRecord? _pendingRecord;
     private DevEnvRecord? _envRecord;
     private Func<string>? _message;
@@ -131,13 +145,15 @@ public sealed class BackupViewModel : ObservableObject
         _post = post ?? (a => a());
         _now = now ?? (() => DateTime.Now);
         _excludesText = options.Excludes ?? BackupExcludes.DefaultText;
+        if (_options.Folders.Count == 0 && _options.Source.Trim().Length > 0) BackupFolders.Add(_options.Folders, _options.Source, out _);
+        RebuildFolders();
 
         RefreshDisksCommand = new RelayCommand(_ => RefreshDisks(), _ => !IsBusy);
-        ChooseSourceCommand = new RelayCommand(_ =>
+        AddFolderCommand = new RelayCommand(_ =>
         {
-            if (_dialogs?.PickFolder(SourceFolder) is { Length: > 0 } p) SourceFolder = p;
+            if (_dialogs?.PickFolders(_options.Folders.LastOrDefault()?.Path ?? "") is { Count: > 0 } picked) AddFolders(picked);
         }, _ => !IsBusy);
-        ScanCommand = new RelayCommand(async _ => await ScanAsync(), _ => !IsBusy && SelectedDisk != null);
+        ScanCommand = new RelayCommand(async _ => await ScanAsync(), _ => !IsBusy && SelectedDisk != null && HasFolders);
         BackupCommand = new RelayCommand(async _ => await BackupAsync(), _ => !IsBusy && SelectedDisk != null && _diff is { IsEmpty: false });
         CancelCommand = new RelayCommand(_ => _cts?.Cancel(), _ => IsBusy);
         CheckEnvCommand = new RelayCommand(async _ => await CheckEnvAsync(), _ => !IsBusy);
@@ -215,22 +231,52 @@ public sealed class BackupViewModel : ObservableObject
         if (_selected?.Disk.HasBackup == true) await ScanAsync();
     }
 
-    // ---- source folder ----
-    public string SourceFolder
+    // ---- folders ----
+    public ObservableCollection<BackupFolderRow> Folders { get; } = new();
+    public bool HasFolders => _options.Folders.Count > 0;
+    public bool NoFolders => !HasFolders;
+    /// <summary>The first folder: the environment record's relative paths belong to it.</summary>
+    private string MainFolder => _options.Folders.FirstOrDefault()?.Path ?? "";
+
+    /// <summary>Adds folders to the list; one that overlaps a listed folder is refused with a message.</summary>
+    public void AddFolders(IEnumerable<string> paths)
     {
-        get => _options.Source;
-        set
+        if (IsBusy) return;
+        bool added = false;
+        (string Path, string Other)? nested = null;
+        foreach (var p in paths)
         {
-            var v = (value ?? "").Trim();
-            if (_options.Source == v) return;
-            _options.Source = v;
-            _save(_options);
-            Raise();
-            ResetScan();
+            var r = BackupFolders.Add(_options.Folders, p, out var other);
+            added |= r == AddFolderResult.Added;
+            if (r == AddFolderResult.Nested) nested ??= (p, other!.Path);
         }
+        if (added) FoldersChanged();
+        if (nested is { } n) SetMessage(() => L.Format("BkFolderNested", n.Path, n.Other), true);
+        else if (added) SetMessage(null);
     }
-    /// <summary>The folder's name in the backup ("Projects" for C:\Projects).</summary>
-    public string TargetName => Path.GetFileName(SourceFolder.TrimEnd('\\')) is { Length: > 0 } n ? n : "Backup";
+
+    /// <summary>Takes a folder off the list. Its copy on the disk stays as it is.</summary>
+    private void RemoveFolder(BackupFolder folder)
+    {
+        if (IsBusy || !_options.Folders.Remove(folder)) return;
+        FoldersChanged();
+        SetMessage(() => L.Format("BkFolderRemoved", folder.Path));
+    }
+
+    private void FoldersChanged()
+    {
+        _options.Source = MainFolder;
+        _save(_options);
+        RebuildFolders();
+        ResetScan();
+    }
+
+    private void RebuildFolders()
+    {
+        Folders.Clear();
+        foreach (var f in _options.Folders) Folders.Add(new BackupFolderRow(f, new RelayCommand(_ => RemoveFolder(f), _ => !IsBusy)));
+        Raise(nameof(HasFolders)); Raise(nameof(NoFolders));
+    }
 
     // ---- views ----
     public BackupView View
@@ -315,7 +361,7 @@ public sealed class BackupViewModel : ObservableObject
 
     private void ResetScan()
     {
-        _scan = null; _diff = null; _pendingRecord = null;
+        _scan = null; _diff = null; _pendingRecord = null; _scanFolders = Array.Empty<BackupFolder>();
         _rows = new(); _filter = null;
         ApplyFilter();
         RaiseScan();
@@ -331,22 +377,29 @@ public sealed class BackupViewModel : ObservableObject
     }
 
     public ICommand RefreshDisksCommand { get; }
-    public ICommand ChooseSourceCommand { get; }
+    public ICommand AddFolderCommand { get; }
     public ICommand ScanCommand { get; }
     public ICommand BackupCommand { get; }
     public ICommand CancelCommand { get; }
 
-    /// <summary>Walks the folder and the backup on the disk and lists what a backup would write (nothing is written).</summary>
+    /// <summary>Walks the folders and their backup on the disk and lists what a backup would write (nothing is written).</summary>
     public async Task ScanAsync()
     {
-        if (IsBusy || _selected == null) return;
-        var source = SourceFolder;
-        if (!Directory.Exists(source)) { SetMessage(() => L.Format("BkNoSource", source), true); return; }
+        if (IsBusy || _selected == null || !HasFolders) return;
         var disk = _selected.Disk;
+        if (_options.Folders.FirstOrDefault(f => BackupFolders.Contains(f.Path, disk.BackupRoot) || BackupFolders.Contains(disk.BackupRoot, f.Path)) is { } own)
+        {
+            SetMessage(() => L.Format("BkFolderOnDisk", own.Path), true);
+            return;
+        }
+        // A folder that is not there (unplugged drive, renamed) is left out: its backup must not look deleted.
+        var folders = _options.Folders.Where(f => Directory.Exists(f.Path)).ToList();
+        var missing = string.Join(", ", _options.Folders.Except(folders).Select(f => f.Path));
+        if (folders.Count == 0) { SetMessage(() => L.Format("BkNoSource", missing), true); return; }
         var excludes = BackupExcludes.Parse(_options.Excludes ?? BackupExcludes.DefaultText);
-        var targetName = TargetName;
         ResetScan();
-        SetMessage(null);
+        if (missing.Length > 0) SetMessage(() => L.Format("BkFolderMissing", missing), true);
+        else SetMessage(null);
         View = View == BackupView.Excludes ? BackupView.Changes : View;
         IsScanning = true;
         using var cts = new CancellationTokenSource();
@@ -355,17 +408,17 @@ public sealed class BackupViewModel : ObservableObject
         {
             var (scan, diff) = await Task.Run(() =>
             {
-                var s = BackupScanner.ScanSource(source, excludes, cts.Token);
-                var t = BackupScanner.ScanTarget(Path.Combine(disk.BackupRoot, targetName), cts.Token);
+                var s = BackupScanner.ScanFolders(folders, excludes, cts.Token);
+                var t = BackupScanner.ScanTargets(disk.BackupRoot, folders, cts.Token);
                 return (s, BackupScanner.Diff(s, t));
             }, cts.Token);
-            _scan = scan; _diff = diff;
+            _scan = scan; _diff = diff; _scanFolders = folders;
             _rows = diff.New.Select(r => new BackupChangeRow(ChangeKind.New, r, scan.Files[r].Size))
                 .Concat(diff.Changed.Select(r => new BackupChangeRow(ChangeKind.Changed, r, scan.Files[r].Size)))
                 .Concat(diff.Deleted.Select(r => new BackupChangeRow(ChangeKind.Deleted, r, 0)))
                 .OrderBy(r => r.Path, StringComparer.OrdinalIgnoreCase).ToList();
             ApplyFilter();
-            try { _pendingRecord = await new DevEnvCollector(_runner).CollectAsync(source, scan, cts.Token); }
+            try { _pendingRecord = await new DevEnvCollector(_runner).CollectAsync(folders[0].Path, scan, cts.Token); }
             catch (OperationCanceledException) { throw; }
             catch (Exception) { _pendingRecord = null; } // the backup still works without the record
         }
@@ -415,8 +468,7 @@ public sealed class BackupViewModel : ObservableObject
             return;
         }
 
-        var source = SourceFolder;
-        var targetName = TargetName;
+        var folders = _scanFolders;
         var keep = Math.Max(1, _options.KeepDays);
         var now = _now();
         ClearLog();
@@ -430,13 +482,13 @@ public sealed class BackupViewModel : ObservableObject
         {
             var id = BackupDisks.Mark(disk.BackupRoot, now);
             if (_options.DiskId != id) { _options.DiskId = id; _save(_options); }
-            result = await Task.Run(() => BackupCopier.Run(source, disk.BackupRoot, targetName, scan, diff, keep, now,
+            result = await Task.Run(() => BackupCopier.Run(folders, disk.BackupRoot, scan, diff, keep, now,
                 p => _post(() => { _progress = p; Raise(nameof(Percent)); Raise(nameof(ProgressText)); }),
                 line => _post(() => AppendLog(line)), cts.Token));
             if (!result.DiskGone)
             {
                 if (!result.Stopped) WriteLastBackup(disk.BackupRoot, now, result);
-                WriteRestoreNote(disk.BackupRoot, source, keep);
+                WriteRestoreNote(disk.BackupRoot, keep);
                 _pendingRecord?.Save(Path.Combine(disk.BackupRoot, BackupDisks.EnvName));
                 CopySelf(disk.BackupRoot);
             }
@@ -488,12 +540,14 @@ public sealed class BackupViewModel : ObservableObject
             $"Son yedek: {now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)}\n" +
             $"Kopyalanan: {r.Copied} ({SizeText(r.Bytes)})\n_Silinenler: {r.Moved}\nHata: {r.Failed}\n");
 
-    private void WriteRestoreNote(string backupRoot, string source, int keepDays)
+    private void WriteRestoreNote(string backupRoot, int keepDays)
     {
         try
         {
+            // The line breaks of the text are written as \n in the resources; the paths go in afterwards (C:\new is not a line break).
+            var lines = string.Join("\n", _options.Folders.Select(f => $"   {f.Target}  →  {f.Path}"));
             File.WriteAllText(Path.Combine(backupRoot, L["BkRestoreFile"]),
-                L.Format("BkRestoreText", TargetName, Path.GetDirectoryName(source.TrimEnd('\\')) ?? source, keepDays).Replace("\\n", "\n"));
+                L.Format("BkRestoreText", "\u0001", keepDays).Replace("\\n", "\n").Replace("\u0001", lines));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
@@ -521,6 +575,10 @@ public sealed class BackupViewModel : ObservableObject
     private int _envDone, _envTotal;
     private string _envNow = "";
 
+    /// <summary>Where the record's relative paths belong: the folder it was made from when that is listed, else the first one.</summary>
+    private string EnvRoot => _options.Folders.FirstOrDefault(f => string.Equals(f.Path, _envRecord?.Source, StringComparison.OrdinalIgnoreCase))?.Path
+                              ?? (HasFolders ? MainFolder : _envRecord?.Source ?? "");
+
     /// <summary>The record on the disk (or, from the earlier tool, inside the backed-up folder).</summary>
     private DevEnvRecord? LoadRecord()
     {
@@ -528,9 +586,9 @@ public sealed class BackupViewModel : ObservableObject
         if (_selected != null)
         {
             candidates.Add(Path.Combine(_selected.Disk.BackupRoot, BackupDisks.EnvName));
-            candidates.Add(Path.Combine(_selected.Disk.BackupRoot, TargetName, "yedekci", "ortam-kaydi", "ortam.json"));
+            if (HasFolders) candidates.Add(Path.Combine(_selected.Disk.BackupRoot, _options.Folders[0].Target, "yedekci", "ortam-kaydi", "ortam.json"));
         }
-        candidates.Add(Path.Combine(SourceFolder, "yedekci", "ortam-kaydi", "ortam.json"));
+        if (HasFolders) candidates.Add(Path.Combine(MainFolder, "yedekci", "ortam-kaydi", "ortam.json"));
         return candidates.Select(DevEnvRecord.TryLoad).FirstOrDefault(r => r != null);
     }
 
@@ -549,7 +607,7 @@ public sealed class BackupViewModel : ObservableObject
             EnvRows.Clear();
             if (_envRecord != null)
             {
-                var items = await new DevEnvSetup(_runner).PlanAsync(_envRecord, SourceFolder, cts.Token);
+                var items = await new DevEnvSetup(_runner).PlanAsync(_envRecord, EnvRoot, cts.Token);
                 foreach (var i in items)
                 {
                     var row = new EnvRowViewModel(i);
@@ -607,7 +665,7 @@ public sealed class BackupViewModel : ObservableObject
         IsEnvBusy = true;
         try
         {
-            await new DevEnvSetup(_runner).RunAsync(rows.Select(r => r.Item).ToList(), _envRecord, SourceFolder, (item, st) => _post(() =>
+            await new DevEnvSetup(_runner).RunAsync(rows.Select(r => r.Item).ToList(), _envRecord, EnvRoot, (item, st) => _post(() =>
             {
                 var row = byItem[item];
                 row.Status = st;

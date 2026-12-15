@@ -319,7 +319,7 @@ Hepsi geri alınabilir: ayarlar Ayarlar sayfasından, uygulamalar Windows Ayarla
   <data name="SuZipSub" xml:space="preserve"><value>Taşıması kolay tek dosya</value></data>
   <data name="SuChoose" xml:space="preserve"><value>Klasör seç…</value></data>
   <data name="SuBadFolder" xml:space="preserve"><value>Tam bir klasör yolu seç (sürücü kökü olmaz).</value></data>
-  <data name="BkMode" xml:space="preserve"><value>Projeleri yedekle</value></data>
+  <data name="BkMode" xml:space="preserve"><value>Dosyaları yedekle</value></data>
   <data name="BkDiskLabel" xml:space="preserve"><value>Yedek diski</value></data>
   <data name="BkDiskItem" xml:space="preserve"><value>{0} ({1}) · {2} boş</value></data>
   <data name="BkDiskUsb" xml:space="preserve"><value>USB disk</value></data>
@@ -330,8 +330,14 @@ Hepsi geri alınabilir: ayarlar Ayarlar sayfasından, uygulamalar Windows Ayarla
   <data name="BkLastUnknown" xml:space="preserve"><value>Bu diskte yedek var.</value></data>
   <data name="BkLastNone" xml:space="preserve"><value>Bu diskte henüz yedek yok: ilk yedek her şeyi kopyalar.</value></data>
   <data name="BkRefreshDisks" xml:space="preserve"><value>Diskleri yenile</value></data>
-  <data name="BkSource" xml:space="preserve"><value>Klasör</value></data>
-  <data name="BkChoose" xml:space="preserve"><value>Seç…</value></data>
+  <data name="BkSource" xml:space="preserve"><value>Klasörler</value></data>
+  <data name="BkChoose" xml:space="preserve"><value>Klasör ekle</value></data>
+  <data name="BkNoFolders" xml:space="preserve"><value>Yedeklenecek en az bir klasör ekle.</value></data>
+  <data name="BkRemoveFolder" xml:space="preserve"><value>Listeden çıkar (diskteki yedeği silinmez)</value></data>
+  <data name="BkFolderRemoved" xml:space="preserve"><value>{0} listeden çıkarıldı. Diskteki yedeği duruyor.</value></data>
+  <data name="BkFolderNested" xml:space="preserve"><value>{0} eklenmedi: listedeki {1} ile iç içe, aynı dosyalar iki kez yedeklenirdi.</value></data>
+  <data name="BkFolderMissing" xml:space="preserve"><value>Bulunamadı, bu yedeğe katılmadı (diskteki yedeğine dokunulmaz): {0}</value></data>
+  <data name="BkFolderOnDisk" xml:space="preserve"><value>{0} yedek klasörünün kendisiyle iç içe. Bu klasörü listeden çıkar ya da başka bir disk seç.</value></data>
   <data name="BkViewChanges" xml:space="preserve"><value>Değişiklikler</value></data>
   <data name="BkViewEnv" xml:space="preserve"><value>Ortam</value></data>
   <data name="BkViewEnvMissing" xml:space="preserve"><value>Ortam · {0} eksik</value></data>
@@ -395,5 +401,5 @@ Araçlar winget'ten, paketler pip ve npm'den gelir. Biraz sürebilir.</value></d
   <data name="BkExcludesReset" xml:space="preserve"><value>Varsayılan liste</value></data>
   <data name="BkExcludesSaved" xml:space="preserve"><value>Kaydedildi. Etkisini görmek için yeniden tara.</value></data>
   <data name="BkRestoreFile" xml:space="preserve"><value>GERİ YÜKLEME.txt</value></data>
-  <data name="BkRestoreText" xml:space="preserve"><value>Bilgisayar sıfırlandıktan sonra:\n\n1) Buradaki '{0}' klasörünü {1} içine geri kopyala.\n2) Buradaki NextWin.exe'yi aç: Uygulamalarım &gt; Projeleri yedekle &gt; Ortam &gt; Eksikleri kur.\n   Python, Node, .NET, Git ve her projenin .venv ile node_modules'ı kayda göre kurulur.\n\n_Silinenler: bilgisayardan silinen dosyalar burada {2} gün bekler.\n</value></data>
+  <data name="BkRestoreText" xml:space="preserve"><value>Bilgisayar sıfırlandıktan sonra:\n\n1) Buradaki klasörleri eski yerlerine geri kopyala:\n{0}\n2) Buradaki NextWin.exe'yi aç: Uygulamalarım &gt; Dosyaları yedekle &gt; Ortam &gt; Eksikleri kur.\n   Python, Node, .NET, Git ve her projenin .venv ile node_modules'ı kayda göre kurulur.\n\n_Silinenler: bilgisayardan silinen dosyalar burada {1} gün bekler.\n</value></data>
 </root>
