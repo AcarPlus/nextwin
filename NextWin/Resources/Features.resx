@@ -414,4 +414,39 @@ Tools come from winget, packages from pip and npm. This can take a while.</value
   <data name="BkLeftMinutes" xml:space="preserve"><value>about {0} min left</value></data>
   <data name="BkLeftHours" xml:space="preserve"><value>about {0} h {1} min left</value></data>
   <data name="BkDoneFlushed" xml:space="preserve"><value>Everything is on the disk.</value></data>
+  <data name="PhMode" xml:space="preserve"><value>Phone backup</value></data>
+  <data name="PhFolderName" xml:space="preserve"><value>Phone</value></data>
+  <data name="PhNoTarget" xml:space="preserve"><value>Not chosen yet</value></data>
+  <data name="PhTarget" xml:space="preserve"><value>Put the photos here</value></data>
+  <data name="PhAlsoIn" xml:space="preserve"><value>Pictures in these folders count as backed up too</value></data>
+  <data name="PhStep1" xml:space="preserve"><value>Phone and PC on the same network; open the nextwin app on the phone.</value></data>
+  <data name="PhStep2" xml:space="preserve"><value>Press Show code and scan it with the phone.</value></data>
+  <data name="PhStep3" xml:space="preserve"><value>See how many new photos there are on the phone and press Back up.</value></data>
+  <data name="PhFootnote" xml:space="preserve"><value>Everything stays on the local network, encrypted, never in the cloud. Nothing is deleted from the phone. Photos you delete here are not sent again. While the code is shown the firewall lets the local network in; the rule goes away when you close it.</value></data>
+  <data name="PhIntro" xml:space="preserve"><value>Bring your gallery to the PC</value></data>
+  <data name="PhIntroSub" xml:space="preserve"><value>Scan the code with the phone; only new photos and videos are copied.</value></data>
+  <data name="PhStart" xml:space="preserve"><value>Show code</value></data>
+  <data name="PhScan" xml:space="preserve"><value>Scan with the phone</value></data>
+  <data name="PhScanSub" xml:space="preserve"><value>The code is only good for this session.</value></data>
+  <data name="PhClose" xml:space="preserve"><value>Close</value></data>
+  <data name="PhOpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="PhNoNetwork" xml:space="preserve"><value>This PC is not connected to a network.</value></data>
+  <data name="PhStartFailed" xml:space="preserve"><value>Could not start: {0}</value></data>
+  <data name="PhFirewallAsk" xml:space="preserve"><value>If Windows Firewall asks, choose "Allow"; otherwise the phone cannot connect.</value></data>
+  <data name="PhStopped" xml:space="preserve"><value>Closed. {0} files ({1}) are on the PC; the rest can follow next time.</value></data>
+  <data name="PhPhone" xml:space="preserve"><value>Phone</value></data>
+  <data name="PhConnected" xml:space="preserve"><value>Phone connected</value></data>
+  <data name="PhLost" xml:space="preserve"><value>The phone lost the connection; waiting for it to come back</value></data>
+  <data name="PhListing" xml:space="preserve"><value>Comparing the gallery</value></data>
+  <data name="PhListed" xml:space="preserve"><value>{0} · {1} files</value></data>
+  <data name="PhPlanned" xml:space="preserve"><value>Press Back up on the phone</value></data>
+  <data name="PhPlan" xml:space="preserve"><value>{0} · {1} new files ({2}) · {3} already here</value></data>
+  <data name="PhCopying" xml:space="preserve"><value>Photos are coming in</value></data>
+  <data name="PhDone" xml:space="preserve"><value>Gallery backed up</value></data>
+  <data name="PhUpToDate" xml:space="preserve"><value>The backup is already up to date</value></data>
+  <data name="PhDoneFailed" xml:space="preserve"><value>Finished, {0} files could not be sent</value></data>
+  <data name="PhCancelled" xml:space="preserve"><value>Stopped on the phone</value></data>
+  <data name="PhDiskFull" xml:space="preserve"><value>The disk is full</value></data>
+  <data name="PhSaved" xml:space="preserve"><value>{0} files saved ({1}).</value></data>
+  <data name="CloseWhileCopyingMsg" xml:space="preserve"><value>A backup is running. Close anyway? Finished files stay; the rest goes with the next backup.</value></data>
 </root>

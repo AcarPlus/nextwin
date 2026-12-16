@@ -85,6 +85,17 @@ public partial class MainWindow : Window
             // before the window goes away, so nothing keeps running orphaned in the background.
             _vm.CancelCommand.Execute(null);
         }
+        else if (_vm.Apps.Backup?.IsCopying == true || _vm.Apps.Phone?.IsCopying == true)
+        {
+            if (MessageBox.Show(this, NextWin.Infrastructure.Loc.Instance["CloseWhileCopyingMsg"], "nextwin",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+            {
+                e.Cancel = true;
+                return;
+            }
+            _vm.Apps.Backup?.CancelCommand.Execute(null);
+        }
+        _vm.Apps.Phone?.Shutdown();
         base.OnClosing(e);
     }
 

@@ -144,6 +144,13 @@ public sealed class MainViewModel : ObservableObject
         {
             SelfExe = () => SetupPackage.CopyableExe(Environment.ProcessPath)
         };
+        Apps.Phone = new PhoneViewModel(new PhoneOptions { Target = App.Settings.PhoneTarget ?? "", AlsoIn = App.Settings.PhoneAlsoIn ?? new() },
+            new ProcessRunner(), IsElevated,
+            o => { App.Settings.PhoneTarget = o.Target; App.Settings.PhoneAlsoIn = o.AlsoIn; App.Settings.Save(); },
+            Dialogs, a => System.Windows.Application.Current?.Dispatcher.BeginInvoke(a))
+        {
+            OpenFolder = dir => Launch("explorer.exe", $"\"{dir}\"")
+        };
         Nav.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(PageNavigation.ShowSettings) && Nav.ShowSettings) Tweaks.Refresh();

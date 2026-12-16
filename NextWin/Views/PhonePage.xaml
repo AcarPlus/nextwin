@@ -1,0 +1,168 @@
+<UserControl x:Class="NextWin.Views.PhonePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:inf="clr-namespace:NextWin.Infrastructure"
+             xmlns:vm="clr-namespace:NextWin.ViewModels"
+             xmlns:c="clr-namespace:NextWin.Controls">
+    <!-- My apps › Phone: where the gallery goes on the left, QR code or progress on the right. DataContext is PhoneViewModel. -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="18,16" />
+            <Setter Property="Background" Value="{DynamicResource TileBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PanelBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource DimBrush}" />
+        </Style>
+        <Style x:Key="StepNumber" TargetType="Border">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{DynamicResource AccentGradient}" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+        </Style>
+        <Style x:Key="StepDigit" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <DataTemplate x:Key="FolderChip" DataType="{x:Type vm:BackupFolderRow}">
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="9" Padding="9,2,3,2" Margin="0,2,6,2" ToolTip="{Binding Path}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="10" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Path}" FontSize="11.5" VerticalAlignment="Center" MaxWidth="250" TextTrimming="CharacterEllipsis" />
+                    <Button Style="{StaticResource LinkButton}" Command="{Binding RemoveCommand}" Padding="5,1" Margin="4,0,0,0"
+                            ToolTip="{Binding [BkRemoveFolder], Source={x:Static inf:Loc.Instance}}"
+                            AutomationProperties.Name="{Binding [BkRemoveFolder], Source={x:Static inf:Loc.Instance}}">
+                        <TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="8" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid Margin="4,0,6,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5*" MinWidth="340" />
+            <ColumnDefinition Width="6*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- where to + how -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,0,12,0">
+            <StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding PickTargetCommand}" Padding="12,5"
+                                    Content="{Binding [BkTargetChange], Source={x:Static inf:Loc.Instance}}" AutomationProperties.AutomationId="phoneTarget" />
+                            <TextBlock Text="{Binding [PhTarget], Source={x:Static inf:Loc.Instance}}" Style="{StaticResource Label}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding TargetText}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" ToolTip="{Binding TargetText}" />
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding AddFolderCommand}" Padding="12,5"
+                                    Content="{Binding [BkChoose], Source={x:Static inf:Loc.Instance}}" AutomationProperties.AutomationId="phoneAlsoIn" />
+                            <TextBlock Text="{Binding [PhAlsoIn], Source={x:Static inf:Loc.Instance}}" Style="{StaticResource Label}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding AlsoIn}" ItemTemplate="{StaticResource FolderChip}" Margin="0,4,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                    <StackPanel>
+                        <DockPanel>
+                            <Border Style="{StaticResource StepNumber}"><TextBlock Text="1" Style="{StaticResource StepDigit}" /></Border>
+                            <TextBlock Text="{Binding [PhStep1], Source={x:Static inf:Loc.Instance}}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <DockPanel Margin="0,10,0,0">
+                            <Border Style="{StaticResource StepNumber}"><TextBlock Text="2" Style="{StaticResource StepDigit}" /></Border>
+                            <TextBlock Text="{Binding [PhStep2], Source={x:Static inf:Loc.Instance}}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <DockPanel Margin="0,10,0,0">
+                            <Border Style="{StaticResource StepNumber}"><TextBlock Text="3" Style="{StaticResource StepDigit}" /></Border>
+                            <TextBlock Text="{Binding [PhStep3], Source={x:Static inf:Loc.Instance}}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding [PhFootnote], Source={x:Static inf:Loc.Instance}}" FontSize="11.5" TextWrapping="Wrap" Margin="0,14,0,0"
+                                   Foreground="{DynamicResource FaintBrush}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- code / progress -->
+        <Border Grid.Column="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,0"
+                           Visibility="{Binding HasMessage, Converter={StaticResource BoolVis}}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource WarnTextBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <Grid>
+                    <StackPanel inf:Fx.Show="0" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="380"
+                                Visibility="{Binding ShowIntro, Converter={StaticResource BoolVis}}">
+                        <Border Width="76" Height="76" CornerRadius="24" Background="{DynamicResource AccentGradient}" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE8EA;" Style="{StaticResource Glyph}" FontSize="34" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="{Binding [PhIntro], Source={x:Static inf:Loc.Instance}}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,16,0,0" />
+                        <TextBlock Text="{Binding [PhIntroSub], Source={x:Static inf:Loc.Instance}}" Style="{StaticResource Label}" TextAlignment="Center" Margin="0,6,0,18" />
+                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding StartCommand}" Padding="26,10" HorizontalAlignment="Center"
+                                Content="{Binding [PhStart], Source={x:Static inf:Loc.Instance}}" AutomationProperties.AutomationId="phoneStart" />
+                    </StackPanel>
+
+                    <DockPanel inf:Fx.Show="0" Visibility="{Binding ShowCode, Converter={StaticResource BoolVis}}">
+                        <StackPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,12,0,0">
+                            <TextBlock Text="{Binding [PhScan], Source={x:Static inf:Loc.Instance}}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding [PhScanSub], Source={x:Static inf:Loc.Instance}}" Style="{StaticResource Label}" TextAlignment="Center" Margin="0,3,0,10" />
+                            <Button Style="{StaticResource LinkButton}" Command="{Binding StopCommand}" Padding="18,7" HorizontalAlignment="Center"
+                                    Content="{Binding StopText}" AutomationProperties.AutomationId="phoneCancel" />
+                        </StackPanel>
+                        <c:QrImage Text="{Binding Link}" MaxWidth="380" MaxHeight="380" SnapsToDevicePixels="True"
+                                   AutomationProperties.Name="{Binding [PhScan], Source={x:Static inf:Loc.Instance}}" />
+                    </DockPanel>
+
+                    <StackPanel inf:Fx.Show="0" VerticalAlignment="Center" Visibility="{Binding ShowPhone, Converter={StaticResource BoolVis}}">
+                        <Grid Width="200" Height="200" HorizontalAlignment="Center">
+                            <c:ScoreRing Thickness="12" ShowTicks="False" Track="Transparent" Opacity="0.7" Value="{Binding Percent}" IsHitTestVisible="False">
+                                <c:ScoreRing.Effect><BlurEffect Radius="16" /></c:ScoreRing.Effect>
+                            </c:ScoreRing>
+                            <c:ScoreRing Thickness="12" ShowTicks="False" Track="{DynamicResource TrackBrush}" Value="{Binding Percent}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding PercentText}" FontSize="46" FontWeight="SemiBold" />
+                                <TextBlock Text="%" FontSize="18" Foreground="{DynamicResource DimBrush}" VerticalAlignment="Bottom" Margin="3,0,0,10" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,16,0,0" />
+                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Label}" TextAlignment="Center" Margin="0,6,0,0" />
+                        <TextBlock Text="{Binding CurrentText}" FontSize="11.5" Foreground="{DynamicResource FaintBrush}" TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   Margin="0,4,0,0" Visibility="{Binding IsCopying, Converter={StaticResource BoolVis}}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+                            <Button Style="{StaticResource LinkButton}" Command="{Binding OpenTargetCommand}" Padding="16,8" Margin="0,0,8,0"
+                                    Content="{Binding [PhOpenFolder], Source={x:Static inf:Loc.Instance}}"
+                                    Visibility="{Binding IsDone, Converter={StaticResource BoolVis}}" />
+                            <Button Style="{StaticResource LinkButton}" Command="{Binding StopCommand}" Padding="16,8" Content="{Binding StopText}"
+                                    AutomationProperties.AutomationId="phoneStop" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

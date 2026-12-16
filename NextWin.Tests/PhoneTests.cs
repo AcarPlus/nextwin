@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using NextWin.Core.Phone;
+using NextWin.ViewModels;
 
 namespace NextWin.Tests;
 
@@ -280,5 +281,65 @@ public class PhoneTests
         await using var _ = server;
         await using var main = await Phone.ConnectAsync(link, "main");
         Assert.Empty((await main.PlanAsync(photo))["need"]!.AsArray());
+    }
+
+    [Fact]
+    public async Task The_tab_asks_for_a_folder_shows_the_code_and_follows_the_phone()
+    {
+        using var dir = new TempDir();
+        string? pick = null;
+        var dialogs = new PickDialogs(() => pick);
+        var calls = new List<string>();
+        var runner = new NetshRunner(calls);
+        PhoneOptions? saved = null;
+        var vm = new ViewModels.PhoneViewModel(new PhoneOptions(), runner, true, o => saved = o, dialogs)
+        { ListenOn = IPAddress.Loopback, Addresses = () => new[] { "127.0.0.1" }, FlushDisk = _ => true };
+        await vm.StartAsync(); // the user cancelled the folder picker
+        Assert.False(vm.IsOpen);
+        Assert.Empty(calls);
+
+        pick = dir.File("Photos");
+        await vm.StartAsync();
+        Assert.Equal(pick, saved!.Target);
+        Assert.True(vm.ShowCode);
+        Assert.False(vm.CanChange);
+        Assert.Contains(calls, c => c.Contains("add rule") && c.Contains("remoteip=localsubnet") && c.Contains("localport=" + new Uri(vm.Link).Query.Split("p=")[1].Split('&')[0]));
+
+        var a = Make("i1", "DCIM/a.jpg", 50_000);
+        await using (var main = await Phone.ConnectAsync(vm.Link, "main"))
+        {
+            await main.PlanAsync(a);
+            vm.Refresh();
+            Assert.True(vm.ShowPhone);
+            Assert.Contains("Test phone", vm.Detail);
+            await main.AskAsync(new { t = "start" });
+            vm.Refresh();
+            Assert.True(vm.IsCopying);
+            await using var w = await Phone.ConnectAsync(vm.Link, "worker");
+            Assert.Equal("saved", await w.SendFileAsync(a));
+            vm.Refresh();
+            Assert.Equal(100, vm.Percent);
+            await main.AskAsync(new { t = "finish", sent = 1, failed = 0, cancelled = false });
+            vm.Refresh();
+            Assert.True(vm.IsDone);
+        }
+        calls.Clear();
+        await vm.StopAsync();
+        Assert.True(vm.CanChange);
+        Assert.Equal("", vm.Link);
+        Assert.Contains("1", vm.Message);
+        Assert.Single(calls, c => c.Contains("delete rule"));
+        Assert.True(File.Exists(Path.Combine(pick, @"DCIM\a.jpg")));
+    }
+
+    private sealed class PickDialogs(Func<string?> pick) : ViewModels.IUiDialogs
+    {
+        public bool Confirm(string message, bool warning = true) => true;
+        public string? PickFolder(string initialDir) => pick();
+    }
+
+    private sealed class NetshRunner(List<string> calls) : Core.Apps.IProcessRunner
+    {
+        public Task<int> RunAsync(string file, string args, Action<string> onLine, CancellationToken ct) { calls.Add(file + " " + args); return Task.FromResult(0); }
     }
 }

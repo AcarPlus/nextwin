@@ -584,7 +584,7 @@ public sealed class BackupViewModel : ObservableObject
             var id = BackupDisks.Mark(disk.BackupRoot, now);
             if (_options.DiskId != id) { _options.DiskId = id; _save(_options); }
             result = await Task.Run(() => BackupCopier.Run(folders, disk.BackupRoot, scan, diff, keep, now,
-                p => _post(() => { _progress = p; Raise(nameof(Percent)); Raise(nameof(ProgressText)); }),
+                p => _post(() => { KeepAwake.Touch(); _progress = p; Raise(nameof(Percent)); Raise(nameof(ProgressText)); }),
                 line => _post(() => AppendLog(line)), cts.Token));
             if (!result.DiskGone)
             {

@@ -24,12 +24,15 @@ UI languages: Turkish and English (switchable at runtime).
   saved installers with an Install button (download links for the rest). Also removes unneeded Store
   apps you pick from a curated list (nothing ticked for you, system parts never listed, reinstall
   from the Store).
-- **Back up files:** copies one or more folders to a USB disk by hand (never in the background):
+- **Back up files:** copies one or more folders to a folder you choose on a USB disk, by hand (never in the background):
   it shows what changed first and writes only new and changed files; deleted files are kept for
   30 days. Virtual environments, node_modules and build output are skipped, but every backup records
   the environment (Python versions and packages of each .venv, global packages, node projects, tool
   versions). After a reset, copy the folder back and let NextWin reinstall the missing tools,
   recreate the .venvs and run npm.
+- **Phone backup:** shows a QR code; the nextwin Android app (`mobile/`) scans it and sends the new photos and
+  videos of the gallery to a folder on the PC. Local network only, encrypted, pinned to the scanned code; nothing is
+  deleted on the phone, and pictures you deleted on the PC are not sent again.
 
 ## Build
 

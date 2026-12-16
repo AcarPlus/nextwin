@@ -214,6 +214,29 @@ public class XamlSmokeTests
             bvm.ShowChanges = true;
         }
 
+        // ---- My apps: phone gallery (start, code) ----
+        using (var pdir = new TempDir())
+        {
+            var pvm = new PhoneViewModel(new PhoneOptions { Target = pdir.File("Photos"), AlsoIn = new() { @"D:\Old photos" } }, runner, false);
+            apps.Phone = pvm;
+            apps.ShowPhone = true;
+            Shows(ap, Loc("PhStart"));
+            Shows(ap, @"D:\Old photos");
+            Shot(ap, "nextwin-telefon.png");
+            var ctx0 = System.Threading.SynchronizationContext.Current;
+            System.Threading.SynchronizationContext.SetSynchronizationContext(null);
+            // Started before it is shown: its changes arrive on another thread.
+            var open = new PhoneViewModel(new PhoneOptions { Target = pdir.File("Photos") }, runner, false)
+            { ListenOn = System.Net.IPAddress.Loopback, Addresses = () => new[] { "192.168.1.20" } };
+            try { open.StartAsync().GetAwaiter().GetResult(); }
+            finally { System.Threading.SynchronizationContext.SetSynchronizationContext(ctx0); }
+            apps.Phone = open;
+            Shows(ap, Loc("PhScan"));
+            Shot(ap, "nextwin-telefon-kod.png");
+            open.Shutdown();
+            apps.ShowBackup = true;
+        }
+
         // ---- My apps: grouped list with search + pills, setup files tab, restore with "Install" ----
         var grouped = new AppsViewModel(_ => Task.FromResult(new ScanResult(new List<AppEntry>
             {

@@ -31,6 +31,9 @@ public sealed class AppSettings
     public string? BackupTargetFolder { get; set; }
     public string? BackupExcludes { get; set; }
     public int BackupKeepDays { get; set; } = 30;
+    /// <summary>My apps › Phone: where the gallery goes, and folders whose pictures count as backed up.</summary>
+    public string? PhoneTarget { get; set; }
+    public List<string>? PhoneAlsoIn { get; set; }
 
     public static AppSettings Load()
     {

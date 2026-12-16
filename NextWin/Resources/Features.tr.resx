@@ -414,4 +414,39 @@ Araçlar winget'ten, paketler pip ve npm'den gelir. Biraz sürebilir.</value></d
   <data name="BkLeftMinutes" xml:space="preserve"><value>yaklaşık {0} dk kaldı</value></data>
   <data name="BkLeftHours" xml:space="preserve"><value>yaklaşık {0} sa {1} dk kaldı</value></data>
   <data name="BkDoneFlushed" xml:space="preserve"><value>Hepsi diske yazıldı.</value></data>
+  <data name="PhMode" xml:space="preserve"><value>Telefondan yedekle</value></data>
+  <data name="PhFolderName" xml:space="preserve"><value>Telefon</value></data>
+  <data name="PhNoTarget" xml:space="preserve"><value>Henüz seçilmedi</value></data>
+  <data name="PhTarget" xml:space="preserve"><value>Fotoğraflar buraya gelsin</value></data>
+  <data name="PhAlsoIn" xml:space="preserve"><value>Bu klasörlerdekiler de yedeklenmiş sayılsın</value></data>
+  <data name="PhStep1" xml:space="preserve"><value>Telefon ve bilgisayar aynı ağda olsun; telefondaki nextwin uygulamasını aç.</value></data>
+  <data name="PhStep2" xml:space="preserve"><value>Kodu göster'e bas, telefonla kodu okut.</value></data>
+  <data name="PhStep3" xml:space="preserve"><value>Telefonda kaç yeni fotoğraf olduğunu gör, Yedekle'ye bas.</value></data>
+  <data name="PhFootnote" xml:space="preserve"><value>Her şey yalnız yerel ağda ve şifreli gider, buluta çıkmaz. Telefondan hiçbir şey silinmez. Burada sildiğin fotoğraflar yeniden gönderilmez. Kod görünürken güvenlik duvarında yalnız yerel ağa geçici izin açılır, kapatınca silinir.</value></data>
+  <data name="PhIntro" xml:space="preserve"><value>Galerini bilgisayara al</value></data>
+  <data name="PhIntroSub" xml:space="preserve"><value>Kodu telefonla okut; yalnız yeni fotoğraf ve videolar kopyalanır.</value></data>
+  <data name="PhStart" xml:space="preserve"><value>Kodu göster</value></data>
+  <data name="PhScan" xml:space="preserve"><value>Telefonla okut</value></data>
+  <data name="PhScanSub" xml:space="preserve"><value>Kod yalnız bu oturum için geçerli.</value></data>
+  <data name="PhClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="PhOpenFolder" xml:space="preserve"><value>Klasörü aç</value></data>
+  <data name="PhNoNetwork" xml:space="preserve"><value>Bilgisayar bir ağa bağlı değil.</value></data>
+  <data name="PhStartFailed" xml:space="preserve"><value>Başlatılamadı: {0}</value></data>
+  <data name="PhFirewallAsk" xml:space="preserve"><value>Windows Güvenlik Duvarı sorarsa "İzin ver" de; yoksa telefon bağlanamaz.</value></data>
+  <data name="PhStopped" xml:space="preserve"><value>Kapatıldı. {0} dosya ({1}) bilgisayarda; kalanlar sonraki sefere.</value></data>
+  <data name="PhPhone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="PhConnected" xml:space="preserve"><value>Telefon bağlandı</value></data>
+  <data name="PhLost" xml:space="preserve"><value>Telefonun bağlantısı koptu, yeniden bağlanması bekleniyor</value></data>
+  <data name="PhListing" xml:space="preserve"><value>Galeri karşılaştırılıyor</value></data>
+  <data name="PhListed" xml:space="preserve"><value>{0} · {1} dosya</value></data>
+  <data name="PhPlanned" xml:space="preserve"><value>Telefonda Yedekle'ye bas</value></data>
+  <data name="PhPlan" xml:space="preserve"><value>{0} · {1} yeni dosya ({2}) · {3} tanesi zaten burada</value></data>
+  <data name="PhCopying" xml:space="preserve"><value>Fotoğraflar geliyor</value></data>
+  <data name="PhDone" xml:space="preserve"><value>Galeri yedeklendi</value></data>
+  <data name="PhUpToDate" xml:space="preserve"><value>Yedek zaten güncel</value></data>
+  <data name="PhDoneFailed" xml:space="preserve"><value>Bitti, {0} dosya gönderilemedi</value></data>
+  <data name="PhCancelled" xml:space="preserve"><value>Telefonda durduruldu</value></data>
+  <data name="PhDiskFull" xml:space="preserve"><value>Diskte yer kalmadı</value></data>
+  <data name="PhSaved" xml:space="preserve"><value>{0} dosya kaydedildi ({1}).</value></data>
+  <data name="CloseWhileCopyingMsg" xml:space="preserve"><value>Yedekleme sürüyor. Kapatılsın mı? Biten dosyalar kalır, gerisi sonraki yedekte tamamlanır.</value></data>
 </root>

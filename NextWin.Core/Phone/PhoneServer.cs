@@ -73,10 +73,10 @@ public sealed class PhoneServer : IAsyncDisposable
         }
     }
 
-    public void Start(IPAddress? address = null)
+    public void Start(IPAddress? address = null, int port = 0)
     {
         _store.Open();
-        _listener = new TcpListener(address ?? IPAddress.Any, 0);
+        _listener = new TcpListener(address ?? IPAddress.Any, port);
         _listener.Start(16);
         Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
         _accept = Task.Run(AcceptAsync);

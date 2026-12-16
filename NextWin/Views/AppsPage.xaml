@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:inf="clr-namespace:NextWin.Infrastructure"
              xmlns:vm="clr-namespace:NextWin.ViewModels"
+             xmlns:views="clr-namespace:NextWin.Views"
              xmlns:c="clr-namespace:NextWin.Controls">
     <!-- My apps page: build a setup package, restore from one, remove unneeded apps. DataContext is AppsViewModel. -->
     <UserControl.Resources>
@@ -569,6 +570,14 @@
                             <TextBlock Text="{Binding [BkMode], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
                         </StackPanel>
                     </ToggleButton>
+                    <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowPhone}" Margin="8,0,0,0"
+                                  Visibility="{Binding HasPhone, Converter={StaticResource BoolVis}}"
+                                  AutomationProperties.AutomationId="appsModePhone">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8EA;" Style="{StaticResource Glyph}" FontSize="11" Margin="0,0,7,0" />
+                            <TextBlock Text="{Binding [PhMode], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
                 </StackPanel>
             </Grid>
 
@@ -985,6 +994,10 @@
                         </Grid>
                     </StackPanel>
                 </Grid>
+
+                <!-- ===== Phone gallery ===== -->
+                <views:PhonePage inf:Fx.Show="0" DataContext="{Binding Phone}"
+                                 Visibility="{Binding DataContext.ShowPhone, RelativeSource={RelativeSource AncestorType={x:Type views:AppsPage}}, Converter={StaticResource BoolVis}}" />
 
                 <!-- ===== Back up files ===== -->
                 <Grid inf:Fx.Show="0" DataContext="{Binding Backup}"
