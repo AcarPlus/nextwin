@@ -26,6 +26,9 @@ public sealed class AppSettings
     /// <summary>The first folder: all that versions up to 1.3.0 know.</summary>
     public string? BackupSource { get; set; }
     public string? BackupDiskId { get; set; }
+    /// <summary>The backup folder the user chose: its drive ("D:\\") and the folder on it; null = "ProjelerYedek".</summary>
+    public string? BackupTargetRoot { get; set; }
+    public string? BackupTargetFolder { get; set; }
     public string? BackupExcludes { get; set; }
     public int BackupKeepDays { get; set; } = 30;
 

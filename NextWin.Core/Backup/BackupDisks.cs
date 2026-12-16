@@ -7,8 +7,17 @@ namespace NextWin.Core.Backup;
 public sealed record BackupDisk(string Root, string Label, long Total, long Free, bool Removable, bool HasBackup)
 {
     public string Letter => Root.TrimEnd('\\', ':');
-    /// <summary>"ProjelerYedek" on this disk: the backup lives here.</summary>
-    public string BackupRoot => BackupDisks.BackupRootOf(Root);
+    /// <summary>The backup folder on this disk, without the drive: "ProjelerYedek" unless the user chose another one.</summary>
+    public string Folder { get; init; } = BackupDisks.FolderName;
+    /// <summary>The backup lives here.</summary>
+    public string BackupRoot => Path.Combine(Root, Folder);
+
+    /// <summary>The same disk with the backup in another folder.</summary>
+    public BackupDisk In(string folder)
+    {
+        var d = this with { Folder = folder };
+        return d with { HasBackup = BackupDisks.HasMarker(d.BackupRoot) };
+    }
 }
 
 /// <summary>
@@ -44,6 +53,62 @@ public static class BackupDisks
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
         return list;
+    }
+
+    /// <summary>One disk by its root, whatever kind it is (the user picked a folder on it); null when it is not there.</summary>
+    public static BackupDisk? Probe(string root)
+    {
+        try
+        {
+            var d = new DriveInfo(root);
+            if (!d.IsReady) return null;
+            return new BackupDisk(d.RootDirectory.FullName, d.VolumeLabel ?? "", d.TotalSize, d.AvailableFreeSpace,
+                d.DriveType == DriveType.Removable, HasMarker(BackupRootOf(d.RootDirectory.FullName)));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return null; }
+    }
+
+    /// <summary>
+    /// The backup folder for a folder the user picked: the folder itself, or "ProjelerYedek" in it when it is a whole drive
+    /// (a backup is not strewn over the root). Relative to the drive.
+    /// </summary>
+    public static string FolderFor(string driveRoot, string picked)
+    {
+        var rel = Path.GetRelativePath(driveRoot, picked).Trim('\\');
+        return rel.Length == 0 || rel == "." ? FolderName : rel;
+    }
+
+    /// <summary>Names of the backup's folders that are in a folder which is not a backup yet: somebody else's files.</summary>
+    public static IReadOnlyList<string> ForeignFolders(string backupRoot, IEnumerable<string> targets) =>
+        HasMarker(backupRoot) ? Array.Empty<string>()
+            : targets.Where(t => Directory.Exists(Path.Combine(backupRoot, t)) && Directory.EnumerateFileSystemEntries(Path.Combine(backupRoot, t)).Any()).ToList();
+
+    /// <summary>True when the backup can move by renaming: same drive, neither folder inside the other, no name in the way.</summary>
+    public static bool CanMove(string from, string to)
+    {
+        if (!HasMarker(from) || HasMarker(to)) return false;
+        if (!string.Equals(Path.GetPathRoot(Path.GetFullPath(from)), Path.GetPathRoot(Path.GetFullPath(to)), StringComparison.OrdinalIgnoreCase)) return false;
+        if (BackupFolders.Contains(from, to) || BackupFolders.Contains(to, from)) return false;
+        return !Directory.Exists(to) || Directory.EnumerateFileSystemEntries(from).All(e => !Path.Exists(Path.Combine(to, Path.GetFileName(e))));
+    }
+
+    /// <summary>
+    /// Moves a backup to another folder of the same drive (renames only, nothing is copied). The marker goes last: until then
+    /// the old folder still counts as the backup.
+    /// </summary>
+    public static void Move(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var e in Directory.EnumerateFileSystemEntries(from).ToList())
+        {
+            var name = Path.GetFileName(e);
+            if (name.Equals(MarkerName, StringComparison.OrdinalIgnoreCase)) continue;
+            if (Directory.Exists(e)) Directory.Move(e, Path.Combine(to, name));
+            else File.Move(e, Path.Combine(to, name));
+        }
+        File.Move(Path.Combine(from, MarkerName), Path.Combine(to, MarkerName));
+        try { if (!Directory.EnumerateFileSystemEntries(from).Any()) Directory.Delete(from); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     public static string? ReadId(string backupRoot)

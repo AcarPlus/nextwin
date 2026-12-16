@@ -402,4 +402,16 @@ Tools come from winget, packages from pip and npm. This can take a while.</value
   <data name="BkExcludesSaved" xml:space="preserve"><value>Saved. Scan again to see what it changes.</value></data>
   <data name="BkRestoreFile" xml:space="preserve"><value>RESTORE.txt</value></data>
   <data name="BkRestoreText" xml:space="preserve"><value>After a PC reset:\n\n1) Copy the folders from here back to where they were:\n{0}\n2) Start NextWin.exe from here: My apps &gt; Back up files &gt; Environment &gt; Install missing.\n   It installs Python, Node, .NET, Git and each project's .venv and node_modules from the record.\n\n_Silinenler: files deleted on the PC wait here for {1} days.\n</value></data>
+  <data name="BkTarget" xml:space="preserve"><value>Backup folder</value></data>
+  <data name="BkTargetChange" xml:space="preserve"><value>Change</value></data>
+  <data name="BkTargetNeeded" xml:space="preserve"><value>Choose the folder for the backup first; the scan starts after that.</value></data>
+  <data name="BkTargetNoDrive" xml:space="preserve"><value>This folder is not on a drive. Choose a folder on a disk with a letter.</value></data>
+  <data name="BkTargetForeign" xml:space="preserve"><value>{0} already contains: {1}.\n\nTreat these as part of the backup? (Yes: files with the same name are updated, files missing on this PC move to _Silinenler.)\n\nNo creates a new {2} folder inside.</value></data>
+  <data name="BkTargetMove" xml:space="preserve"><value>This disk already has a backup:\n{0}\n\nMove it to the new folder?\n{1}\n\nYes: it only changes place, nothing is copied again. No: the new folder gets a full backup, the old one stays.</value></data>
+  <data name="BkTargetMoved" xml:space="preserve"><value>Backup moved: {0}</value></data>
+  <data name="BkTargetMoveFailed" xml:space="preserve"><value>The backup could not be moved: {0}</value></data>
+  <data name="BkLeftSoon" xml:space="preserve"><value>less than a minute left</value></data>
+  <data name="BkLeftMinutes" xml:space="preserve"><value>about {0} min left</value></data>
+  <data name="BkLeftHours" xml:space="preserve"><value>about {0} h {1} min left</value></data>
+  <data name="BkDoneFlushed" xml:space="preserve"><value>Everything is on the disk.</value></data>
 </root>

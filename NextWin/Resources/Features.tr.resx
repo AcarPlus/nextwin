@@ -402,4 +402,16 @@ Araçlar winget'ten, paketler pip ve npm'den gelir. Biraz sürebilir.</value></d
   <data name="BkExcludesSaved" xml:space="preserve"><value>Kaydedildi. Etkisini görmek için yeniden tara.</value></data>
   <data name="BkRestoreFile" xml:space="preserve"><value>GERİ YÜKLEME.txt</value></data>
   <data name="BkRestoreText" xml:space="preserve"><value>Bilgisayar sıfırlandıktan sonra:\n\n1) Buradaki klasörleri eski yerlerine geri kopyala:\n{0}\n2) Buradaki NextWin.exe'yi aç: Uygulamalarım &gt; Dosyaları yedekle &gt; Ortam &gt; Eksikleri kur.\n   Python, Node, .NET, Git ve her projenin .venv ile node_modules'ı kayda göre kurulur.\n\n_Silinenler: bilgisayardan silinen dosyalar burada {1} gün bekler.\n</value></data>
+  <data name="BkTarget" xml:space="preserve"><value>Yedek klasörü</value></data>
+  <data name="BkTargetChange" xml:space="preserve"><value>Değiştir</value></data>
+  <data name="BkTargetNeeded" xml:space="preserve"><value>Yedeğin yazılacağı klasörü seçmeden tarama başlamaz.</value></data>
+  <data name="BkTargetNoDrive" xml:space="preserve"><value>Bu klasör bir sürücüde değil. Harfi olan bir diskte klasör seç.</value></data>
+  <data name="BkTargetForeign" xml:space="preserve"><value>{0} içinde zaten şu klasörler var: {1}.\n\nBunlar yedeğin parçası sayılsın mı? (Evet: aynı adlı dosyalar güncellenir, bilgisayarda olmayanlar _Silinenler'e taşınır.)\n\nHayır dersen içinde yeni bir {2} klasörü açılır.</value></data>
+  <data name="BkTargetMove" xml:space="preserve"><value>Bu diskte zaten bir yedek var:\n{0}\n\nYeni klasöre taşınsın mı?\n{1}\n\nEvet: yalnız yeri değişir, yeniden kopyalanmaz. Hayır: yeni klasörde baştan yedek alınır, eskisi yerinde kalır.</value></data>
+  <data name="BkTargetMoved" xml:space="preserve"><value>Yedek taşındı: {0}</value></data>
+  <data name="BkTargetMoveFailed" xml:space="preserve"><value>Yedek taşınamadı: {0}</value></data>
+  <data name="BkLeftSoon" xml:space="preserve"><value>1 dakikadan az kaldı</value></data>
+  <data name="BkLeftMinutes" xml:space="preserve"><value>yaklaşık {0} dk kaldı</value></data>
+  <data name="BkLeftHours" xml:space="preserve"><value>yaklaşık {0} sa {1} dk kaldı</value></data>
+  <data name="BkDoneFlushed" xml:space="preserve"><value>Hepsi diske yazıldı.</value></data>
 </root>

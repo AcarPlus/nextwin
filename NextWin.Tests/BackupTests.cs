@@ -302,8 +302,134 @@ public class BackupTests
     private sealed class YesDialogs : IUiDialogs
     {
         public List<string> Asked { get; } = new();
-        public bool Confirm(string message, bool warning = true) { Asked.Add(message); return true; }
-        public string? PickFolder(string initialDir) => null;
+        public bool Confirm(string message, bool warning = true) { Asked.Add(message); return Answer?.Invoke(message) ?? true; }
+        public string? PickFolder(string initialDir) { Picks++; return Pick == null ? initialDir : Pick(initialDir); }
+        public int Picks { get; private set; }
+        public Func<string, string?>? Pick { get; init; }
+        public Func<string, bool>? Answer { get; init; }
+    }
+
+    [Fact]
+    public async Task The_first_backup_asks_for_the_folder_and_a_later_change_moves_the_backup()
+    {
+        using var dir = new TempDir();
+        var src = dir.File("Projects");
+        Projects(src);
+        var diskRoot = dir.File("usb") + "\\";
+        Directory.CreateDirectory(diskRoot);
+        var disks = () => (IReadOnlyList<BackupDisk>)new[] { new BackupDisk(diskRoot, "", 1L << 40, 1L << 40, true, BackupDisks.HasMarker(BackupDisks.BackupRootOf(diskRoot))) };
+        string? pick = null;
+        bool answer = true;
+        var dialogs = new YesDialogs { Pick = _ => pick, Answer = _ => answer };
+        var options = new BackupOptions { Source = src };
+        var vm = new BackupViewModel(disks, NewPc(new List<string>()), options, null, dialogs) { FlushDisk = _ => true };
+        await vm.EnsureStartedAsync();
+
+        // cancelled: nothing is scanned, nothing is written
+        await vm.ScanAsync();
+        Assert.Equal(1, dialogs.Picks);
+        Assert.False(vm.HasScanned);
+        Assert.False(Directory.Exists(BackupDisks.BackupRootOf(diskRoot)));
+
+        // chosen: the backup goes right there and it is not asked again
+        pick = Path.Combine(diskRoot, @"Backups\PC");
+        Directory.CreateDirectory(pick);
+        await vm.ScanAsync();
+        Assert.Equal(pick, vm.TargetText);
+        await vm.BackupAsync();
+        Assert.True(File.Exists(Path.Combine(pick, @"Projects\app\main.py")));
+        Assert.False(Directory.Exists(BackupDisks.BackupRootOf(diskRoot)));
+        Assert.EndsWith(Infrastructure.Loc.Instance["BkDoneFlushed"], vm.Message);
+        await vm.ScanAsync();
+        Assert.Equal(2, dialogs.Picks);
+        Assert.True(vm.ShowUpToDate);
+
+        // a fresh start finds it again
+        var vm2 = new BackupViewModel(disks, NewPc(new List<string>()), options, null, dialogs);
+        await vm2.EnsureStartedAsync();
+        Assert.True(vm2.ShowUpToDate);
+
+        // another folder on the same disk: the backup moves along, nothing is left to copy
+        var old = pick;
+        pick = Path.Combine(diskRoot, "Yeni");
+        vm2.ChangeTargetCommand.Execute(null);
+        Assert.Single(dialogs.Asked);
+        Assert.Equal(pick, vm2.TargetText);
+        Assert.True(BackupDisks.HasMarker(pick));
+        Assert.False(Directory.Exists(old));
+        await vm2.ScanAsync();
+        Assert.True(vm2.ShowUpToDate);
+
+        // somebody else's "Projects" in the picked folder and "no": a folder of our own inside it
+        answer = false;
+        pick = Path.Combine(diskRoot, "Baska");
+        Write(pick, @"Projects\mine.txt", "x");
+        vm2.ChangeTargetCommand.Execute(null);
+        Assert.Equal(Path.Combine(pick, BackupDisks.FolderName), vm2.TargetText);
+        Assert.True(File.Exists(Path.Combine(pick, @"Projects\mine.txt")));
+
+        // a whole drive: the usual folder name, not the bare root
+        pick = diskRoot;
+        vm2.ChangeTargetCommand.Execute(null);
+        Assert.Equal(BackupDisks.BackupRootOf(diskRoot), vm2.TargetText);
+
+        // a folder inside the source is refused
+        var before = vm2.TargetText;
+        pick = Path.Combine(src, "app");
+        vm2.ChangeTargetCommand.Execute(null);
+        Assert.True(vm2.MessageIsError);
+        Assert.Equal(before, vm2.TargetText);
+    }
+
+    [Fact]
+    public void Copy_keeps_times_and_attributes_of_small_and_large_files_and_empty_ones()
+    {
+        using var dir = new TempDir();
+        var src = dir.File("Projects");
+        var root = BackupDisks.BackupRootOf(dir.File("disk"));
+        for (int i = 0; i < 300; i++) Write(src, $@"d{i % 7}\f{i}.txt", new string('a', i), T0.AddMinutes(i));
+        Write(src, "large.bin", new string('b', 5_000_000), T0);
+        var ro = Path.Combine(src, @"d0\f0.txt");
+        File.SetCreationTimeUtc(ro, T0.AddDays(-9));
+        File.SetAttributes(ro, FileAttributes.ReadOnly | FileAttributes.Hidden);
+        BackupDisks.Mark(root, DateTime.Now);
+        var folders = new[] { new BackupFolder(src, "Projects") };
+        var scan = BackupScanner.ScanFolders(folders, BackupExcludes.Default);
+        BackupResult Go(BackupDiff d) => BackupCopier.Run(folders, root, scan, d, 30, DateTime.Now);
+        var r = Go(BackupScanner.Diff(scan, new Dictionary<string, FileStamp>()));
+        Assert.Equal((301, 0, scan.TotalBytes), (r.Copied, r.Failed, r.Bytes));
+        Assert.True(BackupScanner.Diff(scan, BackupScanner.ScanTargets(root, folders)).IsEmpty);
+        foreach (var rel in scan.Files.Keys)
+            Assert.Equal(File.ReadAllBytes(Path.Combine(src, rel["Projects\\".Length..])), File.ReadAllBytes(Path.Combine(root, rel)));
+        var copy = new FileInfo(Path.Combine(root, @"Projects\d0\f0.txt"));
+        Assert.Equal(T0.AddDays(-9), copy.CreationTimeUtc);
+        Assert.Equal(FileAttributes.ReadOnly | FileAttributes.Hidden, copy.Attributes & (FileAttributes.ReadOnly | FileAttributes.Hidden));
+
+        // a read-only copy is replaced by the newer file
+        File.SetAttributes(ro, FileAttributes.Normal);
+        Write(src, @"d0\f0.txt", "new", T0.AddDays(1));
+        scan = BackupScanner.ScanFolders(folders, BackupExcludes.Default);
+        r = Go(BackupScanner.Diff(scan, BackupScanner.ScanTargets(root, folders)));
+        Assert.Equal((1, 0), (r.Copied, r.Failed));
+        Assert.Equal("new", File.ReadAllText(copy.FullName));
+
+        // a half-written new file (pulled disk) has the wrong time: the next backup takes it again
+        File.WriteAllText(Path.Combine(root, @"Projects\d1\f1.txt"), "?");
+        Assert.Single(BackupScanner.Diff(scan, BackupScanner.ScanTargets(root, folders)).Changed);
+        foreach (var f in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)) File.SetAttributes(f, FileAttributes.Normal);
+    }
+
+    [Fact]
+    public void Time_left_counts_small_files_by_number_and_large_ones_by_size()
+    {
+        var eta = new BackupEta(1000, 800_000_000);
+        Assert.Null(eta.Remaining(TimeSpan.FromSeconds(1)));
+        for (int i = 0; i < 500; i++) eta.SmallDone();
+        Assert.Equal(20, eta.Remaining(TimeSpan.FromSeconds(10))!.Value.TotalSeconds, 1); // 10 s of small files + 10 s at 80 MB/s
+        for (int i = 0; i < 500; i++) eta.SmallDone();
+        eta.LargePhase(TimeSpan.FromSeconds(20));
+        eta.LargeBytes(400_000_000);
+        Assert.Equal(10, eta.Remaining(TimeSpan.FromSeconds(30))!.Value.TotalSeconds, 1); // measured: 40 MB/s
     }
 
     [Fact]

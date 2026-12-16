@@ -18,6 +18,9 @@ public sealed class BackupOptions
     /// <summary>The single folder of earlier versions; starts the list when that is empty.</summary>
     public string Source { get; set; } = "";
     public string? DiskId { get; set; }
+    /// <summary>The backup folder the user chose: its drive and the folder on it; null = "ProjelerYedek" on any disk.</summary>
+    public string? TargetRoot { get; set; }
+    public string? TargetFolder { get; set; }
     /// <summary>The skip list text; null = the default list.</summary>
     public string? Excludes { get; set; }
     public int KeepDays { get; set; } = 30;
@@ -153,6 +156,7 @@ public sealed class BackupViewModel : ObservableObject
         {
             if (_dialogs?.PickFolders(_options.Folders.LastOrDefault()?.Path ?? "") is { Count: > 0 } picked) AddFolders(picked);
         }, _ => !IsBusy);
+        ChangeTargetCommand = new RelayCommand(_ => ChangeTarget(), _ => !IsBusy && SelectedDisk != null);
         ScanCommand = new RelayCommand(async _ => await ScanAsync(), _ => !IsBusy && SelectedDisk != null && HasFolders);
         BackupCommand = new RelayCommand(async _ => await BackupAsync(), _ => !IsBusy && SelectedDisk != null && _diff is { IsEmpty: false });
         CancelCommand = new RelayCommand(_ => _cts?.Cancel(), _ => IsBusy);
@@ -188,7 +192,7 @@ public sealed class BackupViewModel : ObservableObject
             _envRecord = null; _envChecked = false;
             EnvRows.Clear();
             RaiseEnv();
-            Raise(nameof(LastBackupText));
+            Raise(nameof(LastBackupText)); Raise(nameof(TargetText)); Raise(nameof(HasTarget));
             if (_view == BackupView.Env && value != null) _ = CheckEnvAsync();
         }
     }
@@ -207,7 +211,7 @@ public sealed class BackupViewModel : ObservableObject
     public void RefreshDisks()
     {
         IReadOnlyList<BackupDisk> list;
-        try { list = _listDisks(); }
+        try { list = WithChosenFolder(_listDisks()); }
         catch (Exception) { list = Array.Empty<BackupDisk>(); }
         var keep = _selected?.Disk.Root;
         _disks = list;
@@ -215,11 +219,101 @@ public sealed class BackupViewModel : ObservableObject
         foreach (var d in list) Disks.Add(new BackupDiskRow(d));
         var pick = Disks.FirstOrDefault(r => r.Disk.Root == keep)
                    ?? (BackupDisks.Preferred(list, _options.DiskId) is { } p ? Disks.First(r => r.Disk == p) : null)
+                   ?? (_options.TargetFolder != null ? Disks.FirstOrDefault(r => SameRoot(r.Disk.Root, _options.TargetRoot)) : null)
                    ?? (Disks.Count == 1 ? Disks[0] : null);
         if (pick != _selected) SelectedDisk = pick;
-        else Raise(nameof(LastBackupText));
+        else { Raise(nameof(LastBackupText)); Raise(nameof(TargetText)); }
         Raise(nameof(HasDisks)); Raise(nameof(NoDisks));
         CommandManager.InvalidateRequerySuggested();
+    }
+
+    // ---- backup folder on the disk ----
+    public ICommand ChangeTargetCommand { get; }
+    public bool HasTarget => _selected != null;
+    public string TargetText => _selected?.Disk.BackupRoot ?? "";
+
+    /// <summary>One disk by its root (the folder picker also reaches drives the disk list leaves out).</summary>
+    public Func<string, BackupDisk?> ProbeDisk { get; set; } = BackupDisks.Probe;
+
+    private static bool SameRoot(string a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Puts the chosen folder on its disk. The drive letter may have changed since: a disk that carries a backup in that
+    /// folder counts too. A drive the list leaves out (the Windows disk) joins it when the folder was chosen there.
+    /// </summary>
+    private IReadOnlyList<BackupDisk> WithChosenFolder(IReadOnlyList<BackupDisk> disks)
+    {
+        if (_options.TargetFolder is not { Length: > 0 } folder) return disks;
+        var list = disks.Select(d => SameRoot(d.Root, _options.TargetRoot) || d.In(folder).HasBackup ? d.In(folder) : d).ToList();
+        if (_options.TargetRoot is { } root && !list.Any(d => SameRoot(d.Root, root)) && !list.Any(d => d.HasBackup && d.Folder == folder)
+            && ProbeDisk(root) is { } extra) list.Add(extra.In(folder));
+        return list;
+    }
+
+    /// <summary>Asks for the backup folder. An existing backup on the same drive can move along (renamed, not copied).</summary>
+    private bool ChangeTarget()
+    {
+        if (_selected == null || _dialogs == null) return false;
+        var old = _selected.Disk;
+        var start = Directory.Exists(old.BackupRoot) ? old.BackupRoot : old.Root;
+        if (_dialogs.PickFolder(start) is not { Length: > 0 } picked) return false;
+        // Not the drive's root but the disk's: test disks are plain folders.
+        var root = BackupFolders.Contains(old.Root, picked) ? old.Root : Path.GetPathRoot(Path.GetFullPath(picked)) ?? "";
+        if (root.Length < 3 || root.StartsWith(@"\\")) { SetMessage(() => L["BkTargetNoDrive"], true); return false; }
+        if (_options.Folders.FirstOrDefault(f => BackupFolders.Contains(f.Path, picked)) is { } own)
+        {
+            SetMessage(() => L.Format("BkFolderOnDisk", own.Path), true);
+            return false;
+        }
+        var folder = BackupDisks.FolderFor(root, picked);
+        // The folder holds something called like one of our folders and is not a backup: use a new folder in it unless told otherwise.
+        if (BackupDisks.ForeignFolders(Path.Combine(root, folder), _options.Folders.Select(f => f.Target)) is { Count: > 0 } foreign
+            && !_dialogs.Confirm(Lines("BkTargetForeign", Path.Combine(root, folder), string.Join(", ", foreign), BackupDisks.FolderName)))
+            folder = Path.Combine(folder, BackupDisks.FolderName);
+        var to = Path.Combine(root, folder);
+        if (string.Equals(to, old.BackupRoot, StringComparison.OrdinalIgnoreCase)) { SaveTarget(root, folder); return true; }
+
+        Func<string>? message = null;
+        bool error = false;
+        if (old.HasBackup && BackupDisks.CanMove(old.BackupRoot, to)
+            && _dialogs.Confirm(Lines("BkTargetMove", old.BackupRoot, to), false))
+        {
+            try { BackupDisks.Move(old.BackupRoot, to); message = () => L.Format("BkTargetMoved", to); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                var m = e.Message;
+                message = () => L.Format("BkTargetMoveFailed", m);
+                error = true;
+                to = old.BackupRoot; folder = old.Folder; root = old.Root;
+            }
+        }
+        SaveTarget(root, folder);
+        if (message != null) SetMessage(message, error); else SetMessage(null);
+        return !error;
+    }
+
+    /// <summary>A text with \\n line breaks; the arguments go in afterwards (a path like C:\\new is not a line break).</summary>
+    private static string Lines(string key, params object[] args) => string.Format(L.Culture, L[key].Replace("\\n", "\n"), args);
+
+    private void SaveTarget(string root, string folder)
+    {
+        _options.TargetRoot = root;
+        _options.TargetFolder = folder;
+        _save(_options);
+        ResetScan();
+        SelectedDisk = null;
+        RefreshDisks();
+        SelectedDisk = Disks.FirstOrDefault(r => SameRoot(r.Disk.Root, root));
+    }
+
+    /// <summary>The first backup to a disk asks where it goes; later ones know. False when the user cancelled.</summary>
+    private bool EnsureTarget()
+    {
+        if (_selected == null || _dialogs == null || _selected.Disk.HasBackup) return true;
+        if (_options.TargetFolder != null && SameRoot(_selected.Disk.Root, _options.TargetRoot)) return true;
+        if (ChangeTarget()) return _selected != null;
+        if (!MessageIsError) SetMessage(() => L["BkTargetNeeded"]);
+        return false;
     }
 
     /// <summary>First visit: list the disks and, when the backup disk is plugged in, show what changed (read-only).</summary>
@@ -385,7 +479,7 @@ public sealed class BackupViewModel : ObservableObject
     /// <summary>Walks the folders and their backup on the disk and lists what a backup would write (nothing is written).</summary>
     public async Task ScanAsync()
     {
-        if (IsBusy || _selected == null || !HasFolders) return;
+        if (IsBusy || _selected == null || !HasFolders || !EnsureTarget()) return;
         var disk = _selected.Disk;
         if (_options.Folders.FirstOrDefault(f => BackupFolders.Contains(f.Path, disk.BackupRoot) || BackupFolders.Contains(disk.BackupRoot, f.Path)) is { } own)
         {
@@ -408,9 +502,10 @@ public sealed class BackupViewModel : ObservableObject
         {
             var (scan, diff) = await Task.Run(() =>
             {
+                // Two different disks: read both at the same time.
+                var target = Task.Run(() => BackupScanner.ScanTargets(disk.BackupRoot, folders, cts.Token), cts.Token);
                 var s = BackupScanner.ScanFolders(folders, excludes, cts.Token);
-                var t = BackupScanner.ScanTargets(disk.BackupRoot, folders, cts.Token);
-                return (s, BackupScanner.Diff(s, t));
+                return (s, BackupScanner.Diff(s, target.GetAwaiter().GetResult()));
             }, cts.Token);
             _scan = scan; _diff = diff; _scanFolders = folders;
             _rows = diff.New.Select(r => new BackupChangeRow(ChangeKind.New, r, scan.Files[r].Size))
@@ -448,10 +543,15 @@ public sealed class BackupViewModel : ObservableObject
             if (_isEnvBusy) return _envNow.Length > 0 ? L.Format("BkEnvNow", _envDone, _envTotal, _envNow) : "";
             if (!_isCopying || _progress is not { } p) return "";
             var speed = p.Elapsed.TotalSeconds > 0.5 ? p.Bytes / p.Elapsed.TotalSeconds : 0;
-            return L.Format("BkProgress", p.FileIndex.ToString("N0", L.Culture), p.FileCount.ToString("N0", L.Culture),
+            var text = L.Format("BkProgress", p.FileIndex.ToString("N0", L.Culture), p.FileCount.ToString("N0", L.Culture),
                 SizeText(p.Bytes), SizeText(p.TotalBytes), SizeText((long)speed));
+            return p.Remaining is { } left ? text + "  ·  " + LeftText(left) : text;
         }
     }
+
+    internal static string LeftText(TimeSpan left) => left.TotalSeconds < 60 ? L["BkLeftSoon"]
+        : left.TotalMinutes < 60 ? L.Format("BkLeftMinutes", (int)Math.Ceiling(left.TotalMinutes))
+        : L.Format("BkLeftHours", (int)left.TotalHours, left.Minutes);
 
     /// <summary>Copies the listed files to the disk (after the space check), then writes the environment record.</summary>
     public async Task BackupAsync()
@@ -478,6 +578,7 @@ public sealed class BackupViewModel : ObservableObject
         _progress = new BackupProgress();
         IsCopying = true;
         BackupResult result;
+        bool flushed = false;
         try
         {
             var id = BackupDisks.Mark(disk.BackupRoot, now);
@@ -491,6 +592,8 @@ public sealed class BackupViewModel : ObservableObject
                 WriteRestoreNote(disk.BackupRoot, keep);
                 _pendingRecord?.Save(Path.Combine(disk.BackupRoot, BackupDisks.EnvName));
                 CopySelf(disk.BackupRoot);
+                // "Done" must mean on the disk, not in Windows' write cache: people unplug right after it.
+                flushed = await Task.Run(() => FlushDisk(disk.BackupRoot));
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -509,7 +612,8 @@ public sealed class BackupViewModel : ObservableObject
         long bytes = result.Bytes;
         if (result.DiskGone) SetMessage(() => L["BkDiskGone"], true);
         else if (result.Stopped) SetMessage(() => L.Format("BkStopped", copied.ToString("N0", L.Culture), SizeText(bytes)), false);
-        else SetMessage(() => L.Format("BkDone", copied.ToString("N0", L.Culture), SizeText(bytes), moved, failed), failed > 0);
+        else SetMessage(() => L.Format("BkDone", copied.ToString("N0", L.Culture), SizeText(bytes), moved, failed)
+            + (flushed ? " " + L["BkDoneFlushed"] : ""), failed > 0);
 
         // The list is what was there before the copy: start over (the next Scan shows what is left, if anything).
         RefreshDisks();
@@ -518,6 +622,9 @@ public sealed class BackupViewModel : ObservableObject
 
     /// <summary>Free bytes on a disk right now (the list may be minutes old).</summary>
     public Func<string, long> FreeSpace { get; set; } = root => new DriveInfo(root).AvailableFreeSpace;
+
+    /// <summary>Makes Windows write what it still holds in memory for the disk.</summary>
+    public Func<string, bool> FlushDisk { get; set; } = BackupCopier.FlushDisk;
 
     /// <summary>Copies the running nextwin.exe next to the backup, so the new PC can start right from the disk.</summary>
     public Func<string?> SelfExe { get; set; } = () => null;

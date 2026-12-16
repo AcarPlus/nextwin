@@ -1006,8 +1006,9 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <Border Grid.RowSpan="2" Style="{StaticResource CardIcon}" VerticalAlignment="Center">
+                            <Border Grid.RowSpan="3" Style="{StaticResource CardIcon}" VerticalAlignment="Center">
                                 <TextBlock Text="&#xE88E;" Style="{StaticResource Glyph}" FontSize="16" Foreground="White" />
                             </Border>
                             <TextBlock Grid.Column="1" Text="{Binding [BkDiskLabel], Source={x:Static inf:Loc.Instance}}" FontSize="12"
@@ -1027,9 +1028,24 @@
                                 <TextBlock Text="{Binding [BkNoDisk], Source={x:Static inf:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource WarnTextBrush}"
                                            VerticalAlignment="Center" TextWrapping="Wrap" Visibility="{Binding NoDisks, Converter={StaticResource BoolVis}}" />
                             </DockPanel>
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding [BkSource], Source={x:Static inf:Loc.Instance}}" FontSize="12"
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding [BkTarget], Source={x:Static inf:Loc.Instance}}" FontSize="12"
+                                       Foreground="{DynamicResource DimBrush}" VerticalAlignment="Center" Margin="0,8,12,0"
+                                       Visibility="{Binding HasTarget, Converter={StaticResource BoolVis}}" />
+                            <DockPanel Grid.Row="1" Grid.Column="2" Margin="0,8,0,0" Visibility="{Binding HasTarget, Converter={StaticResource BoolVis}}">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding ChangeTargetCommand}" Margin="8,0,0,0" Padding="10,4"
+                                        AutomationProperties.AutomationId="backupChangeTarget"
+                                        AutomationProperties.Name="{Binding [BkTargetChange], Source={x:Static inf:Loc.Instance}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE8B7;" Style="{StaticResource Glyph}" FontSize="10" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding [BkTargetChange], Source={x:Static inf:Loc.Instance}}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Text="{Binding TargetText}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding TargetText}" AutomationProperties.AutomationId="backupTarget" />
+                            </DockPanel>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding [BkSource], Source={x:Static inf:Loc.Instance}}" FontSize="12"
                                        Foreground="{DynamicResource DimBrush}" VerticalAlignment="Center" Margin="0,8,12,0" />
-                            <DockPanel Grid.Row="1" Grid.Column="2" Margin="0,8,0,0">
+                            <DockPanel Grid.Row="2" Grid.Column="2" Margin="0,8,0,0">
                                 <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding AddFolderCommand}" Margin="8,0,0,0" Padding="10,4"
                                         VerticalAlignment="Top" AutomationProperties.AutomationId="backupAddFolder"
                                         AutomationProperties.Name="{Binding [BkChoose], Source={x:Static inf:Loc.Instance}}">

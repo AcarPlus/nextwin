@@ -130,11 +130,13 @@ public sealed class MainViewModel : ObservableObject
             {
                 Folders = App.Settings.BackupFolders ?? new(),
                 Source = App.Settings.BackupSource ?? (Directory.Exists(projects) ? projects : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)),
-                DiskId = App.Settings.BackupDiskId, Excludes = App.Settings.BackupExcludes, KeepDays = App.Settings.BackupKeepDays
+                DiskId = App.Settings.BackupDiskId, TargetRoot = App.Settings.BackupTargetRoot, TargetFolder = App.Settings.BackupTargetFolder,
+                Excludes = App.Settings.BackupExcludes, KeepDays = App.Settings.BackupKeepDays
             },
             o =>
             {
                 App.Settings.BackupFolders = o.Folders; App.Settings.BackupSource = o.Source; App.Settings.BackupDiskId = o.DiskId;
+                App.Settings.BackupTargetRoot = o.TargetRoot; App.Settings.BackupTargetFolder = o.TargetFolder;
                 App.Settings.BackupExcludes = o.Excludes; App.Settings.BackupKeepDays = o.KeepDays;
                 App.Settings.Save();
             },
