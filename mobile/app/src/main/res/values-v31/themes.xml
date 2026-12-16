@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Nextwin" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+        <item name="android:windowSplashScreenBackground">@color/window</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#FF14183A</item>
+    </style>
+</resources>
