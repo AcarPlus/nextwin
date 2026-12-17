@@ -67,6 +67,8 @@ class BackupClient(
     private val connector = Connector(link, device, deviceName, makers, config.connectTimeout)
     private val sentRaw = AtomicLong()
     private val speed = SpeedMeter()
+    /** The furthest progress shown: a lost connection does not turn it back, the PC keeps what it has. */
+    private var furthest = 0L
 
     @Volatile private var main: Main? = null
     @Volatile private var queue: TransferQueue? = null
@@ -294,8 +296,11 @@ class BackupClient(
         val crew = workers
         val totals = files.totals()
         val all = totals.doneBytes + totals.openBytes
-        val done = minOf(all, totals.doneBytes + crew.sumOf { it.position })
-        val rate = synchronized(speed) { speed.update(now(), sentRaw.get()) }
+        val sent = totals.doneBytes + crew.sumOf { it.position }
+        val (done, rate) = synchronized(speed) {
+            furthest = minOf(all, maxOf(furthest, sent))
+            furthest to speed.update(now(), sentRaw.get())
+        }
         return Progress(
             doneBytes = done,
             totalBytes = all,

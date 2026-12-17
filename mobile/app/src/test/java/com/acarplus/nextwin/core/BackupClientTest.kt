@@ -106,7 +106,14 @@ class BackupClientTest {
         pc.dropAt["v1"] = 300_000
         val client = client(pc)
         client.connect()
-        val outcome = client.transfer(client.plan(items))
+        val plan = client.plan(items)
+        val shown = ArrayList<Long>()
+        var running = true
+        val watcher = thread { while (running) { shown += client.progress().doneBytes; Thread.sleep(1) } }
+        val outcome = client.transfer(plan)
+        running = false
+        watcher.join()
+        assertEquals("progress never goes back", shown.sorted(), shown)
         assertNull(outcome.trouble)
         assertEquals(2, outcome.saved)
         assertTrue("continued from an offset", pc.offsets.any { it >= 300_000 })

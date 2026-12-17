@@ -226,6 +226,43 @@ public class PhoneTests
     }
 
     [Fact]
+    public async Task A_new_list_after_a_lost_connection_keeps_the_totals()
+    {
+        using var dir = new TempDir();
+        var photo = Make("i1", "DCIM/a.jpg", 50_000);
+        var video = Make("v1", "Movies/long.mp4", 12_000_000);
+        var (server, link) = Start(dir.File("Photos"));
+        await using var _ = server;
+        await using (var main = await Phone.ConnectAsync(link, "main"))
+        {
+            await main.PlanAsync(photo, video);
+            await main.AskAsync(new { t = "start" });
+            await using var w = await Phone.ConnectAsync(link, "worker");
+            Assert.Equal("saved", await w.SendFileAsync(photo));
+            await w.AskAsync(video.Message);
+            await w.RawAsync(video.Data.AsMemory(0, 9_000_000));
+            await WaitAsync(() => server.Status.Bytes >= 8_000_000);
+        }
+        await WaitAsync(() => !server.Status.Connected);
+        await Task.Delay(200);
+        Assert.InRange(server.Status.Bytes, 8_000_000, 9_050_000); // what is kept stays counted
+
+        await using var back = await Phone.ConnectAsync(link, "main");
+        Assert.Equal("v1", (string)(await back.PlanAsync(video))["need"]!.AsArray().Single()!);
+        Assert.Equal(1, server.Status.Need);
+        await back.AskAsync(new { t = "start" });
+        Assert.Equal((2, 1, 12_050_000L), (server.Status.Need, server.Status.Saved, server.Status.NeedBytes));
+        await using var again = await Phone.ConnectAsync(link, "worker");
+        Assert.Equal("saved", await again.SendFileAsync(video));
+        await back.AskAsync(new { t = "finish", sent = 2, failed = 0, cancelled = false });
+        Assert.Equal((PhonePhase.Done, 2, 12_050_000L), (server.Status.Phase, server.Status.Saved, server.Status.Bytes));
+
+        // a finished backup is over: the next list starts from zero
+        await back.PlanAsync(photo, video);
+        Assert.Equal((0, 0, 0L), (server.Status.Need, server.Status.Saved, server.Status.Bytes));
+    }
+
+    [Fact]
     public async Task Only_the_first_phone_with_the_right_key_gets_in()
     {
         using var dir = new TempDir();

@@ -43,8 +43,15 @@ public sealed class PhoneServer : IAsyncDisposable
     private string? _device;
     private string _deviceName = "", _current = "";
     private int _listed, _need, _have, _saved, _failed, _badHellos;
-    private long _needBytes, _bytes;
-    private bool _diskFull;
+    private long _needBytes, _bytes, _savedBytes;
+    /// <summary>What was saved before a lost connection: the phone then lists only the rest, the totals stay those of the whole backup.</summary>
+    private int _earlier;
+    private long _earlierBytes;
+    /// <summary>Bytes kept of files whose connection broke, by part file; they stay counted until the file goes on.</summary>
+    private readonly Dictionary<string, long> _half = new();
+    private bool _diskFull, _unfinished;
+    /// <summary>Counts the plans: a file still hanging from before a new plan no longer changes the numbers.</summary>
+    private int _round;
     private DateTime _copyStart;
     private TimeSpan _elapsed;
 
@@ -270,7 +277,7 @@ public sealed class PhoneServer : IAsyncDisposable
         lock (_lock)
         {
             if (_phase == PhonePhase.Copying && phase != PhonePhase.Copying) _elapsed = DateTime.UtcNow - _copyStart;
-            if (phase == PhonePhase.Copying && _phase != PhonePhase.Copying) _copyStart = DateTime.UtcNow;
+            if (phase == PhonePhase.Copying && _phase != PhonePhase.Copying) _copyStart = DateTime.UtcNow - _elapsed;
             _phase = phase;
         }
         Changed?.Invoke();
@@ -297,14 +304,22 @@ public sealed class PhoneServer : IAsyncDisposable
                     int have = items.Count - missing.Count;
                     lock (_lock)
                     {
+                        if (_unfinished) { _earlier += _saved; _earlierBytes += _savedBytes; }
+                        else { _earlier = 0; _earlierBytes = 0; _elapsed = default; }
                         _listed = items.Count; _need = missing.Count; _needBytes = bytes; _have = have;
-                        _saved = 0; _failed = 0; _bytes = 0; _current = ""; _diskFull = false; _elapsed = default;
+                        _saved = 0; _failed = 0; _bytes = 0; _savedBytes = 0; _half.Clear(); _round++; _current = ""; _diskFull = false;
                     }
                     items = new List<PhoneItem>();
                     SetPhase(PhonePhase.Planned);
                     await c.SendAsync(new { t = "plan", need = missing.Select(i => i.Id), needBytes = bytes, have, free = Free() });
                     break;
                 case "start":
+                    lock (_lock)
+                    {
+                        _need += _earlier; _saved += _earlier; _earlier = 0;
+                        _needBytes += _earlierBytes; _bytes += _earlierBytes; _savedBytes += _earlierBytes; _earlierBytes = 0;
+                        _unfinished = true;
+                    }
                     SetPhase(PhonePhase.Copying);
                     await c.SendAsync(new { t = "ok" });
                     break;
@@ -312,7 +327,7 @@ public sealed class PhoneServer : IAsyncDisposable
                     await c.SendAsync(new { t = "pong" });
                     break;
                 case "finish":
-                    lock (_lock) _failed = (int)Math.Clamp(Num(m, "failed"), 0, int.MaxValue);
+                    lock (_lock) { _failed = (int)Math.Clamp(Num(m, "failed"), 0, int.MaxValue); _unfinished = false; _bytes -= _half.Values.Sum(); _half.Clear(); }
                     SetPhase(m["cancelled"] is JsonValue v && v.TryGetValue<bool>(out var off) && off ? PhonePhase.Cancelled : PhonePhase.Done);
                     await c.SendAsync(new { t = "bye" });
                     break;
@@ -353,7 +368,8 @@ public sealed class PhoneServer : IAsyncDisposable
             await old.Done.WaitAsync(c.Cts.Token);
         }
         long counted = 0;
-        bool saved = false;
+        int round = 0;
+        bool saved = false, kept = false;
         try
         {
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -370,7 +386,8 @@ public sealed class PhoneServer : IAsyncDisposable
             string sum;
             using (file)
             {
-                lock (_lock) { _current = item.Path; _bytes += at; counted = at; }
+                lock (_lock) { round = _round; _current = item.Path; if (_half.Remove(part, out var half)) _bytes -= half; _bytes += at; counted = at; }
+                kept = true;
                 await c.SendAsync(new { t = "go", offset = at });
                 while (at < item.Size)
                 {
@@ -395,7 +412,7 @@ public sealed class PhoneServer : IAsyncDisposable
                             hash.AppendData(buffer, 0, n);
                             file.Write(buffer, 0, n);
                             at += n;
-                            lock (_lock) { _bytes += n; counted += n; }
+                            lock (_lock) { if (round == _round) _bytes += n; counted += n; }
                         }
                     }
                     if (n < want) return;
@@ -405,6 +422,7 @@ public sealed class PhoneServer : IAsyncDisposable
             if (await c.ReadAsync(IdleTimeout) is not { } end || Str(end, "t") != "done") return;
             if (!string.Equals(Str(end, "sha256"), sum, StringComparison.OrdinalIgnoreCase))
             {
+                kept = false;
                 File.Delete(part);
                 await c.SendAsync(new { t = "bad" });
                 return;
@@ -412,12 +430,20 @@ public sealed class PhoneServer : IAsyncDisposable
             try { _store.Commit(part, item); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { await c.ErrorAsync("io"); return; }
             saved = true;
-            lock (_lock) _saved++;
+            lock (_lock) if (round == _round) { _saved++; _savedBytes += item.Size; }
             await c.SendAsync(new { t = "saved" });
         }
         finally
         {
-            lock (_lock) { if (!saved) _bytes -= counted; _receiving.Remove(part); }
+            lock (_lock)
+            {
+                if (!saved && round == _round)
+                {
+                    if (kept && _unfinished && counted >= PhoneStore.ResumeFrom) _half[part] = counted;
+                    else _bytes -= counted;
+                }
+                _receiving.Remove(part);
+            }
             done.TrySetResult();
         }
     }
