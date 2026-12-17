@@ -132,7 +132,7 @@ public sealed class PhoneViewModel : ObservableObject
             {
                 int port = FreePort();
                 _firewallOpen = _elevated && await PhoneFirewall.OpenAsync(_runner, port, Environment.ProcessPath);
-                var server = new PhoneServer(new PhoneStore(target, _options.AlsoIn.ToList()), Environment.MachineName);
+                var server = new PhoneServer(new PhoneStore(target, _options.AlsoIn.ToList(), L["PhVideoFolder"]), Environment.MachineName);
                 try
                 {
                     await Task.Run(() => server.Start(ListenOn, port));

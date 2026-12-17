@@ -32,7 +32,8 @@ UI languages: Turkish and English (switchable at runtime).
   recreate the .venvs and run npm.
 - **Phone backup:** shows a QR code; the nextwin Android app (`mobile/`) scans it and sends the new photos and
   videos of the gallery to a folder on the PC. Local network only, encrypted, pinned to the scanned code; nothing is
-  deleted on the phone, and pictures you deleted on the PC are not sent again.
+  deleted on the phone, and pictures you deleted on the PC are not sent again. Photos lie side by side, named by
+  the moment they were taken (`2024-08-12_18-56-47.jpg`); videos keep their names in a folder of their own.
 
 ## Build
 

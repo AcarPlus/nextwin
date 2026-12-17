@@ -10,7 +10,8 @@ public sealed record PhoneItem(string Id, string Path, long Size, long Time, lon
 /// <summary>
 /// The folder the phone's gallery goes to and the record of what already came. The record outlives the files: a photo the
 /// user deleted on the PC is not sent again. Files that are in the folder (or in one of the extra folders) under the same
-/// name with the same size count as backed up wherever they were sorted to.
+/// name with the same size count as backed up wherever they were sorted to; so do photos that carry their date as their name
+/// (<see cref="PhoneNames"/>) with the same size.
 /// </summary>
 public sealed class PhoneStore
 {
@@ -22,9 +23,15 @@ public sealed class PhoneStore
     private readonly IReadOnlyList<string> _alsoIn;
     private readonly object _lock = new();
     private HashSet<string> _record = new(StringComparer.OrdinalIgnoreCase);
+    private HashSet<string>? _stems;
+    private readonly string _videos;
 
-    public PhoneStore(string target, IReadOnlyList<string>? alsoIn = null)
+    private static readonly string[] VideoFolders = { "Videolar", "Videos" };
+
+    /// <param name="videos">The folder for videos inside the target; one that is there already in another language is kept.</param>
+    public PhoneStore(string target, IReadOnlyList<string>? alsoIn = null, string videos = "Videos")
     {
+        _videos = videos;
         Target = Path.GetFullPath(target);
         _alsoIn = alsoIn ?? Array.Empty<string>();
     }
@@ -62,7 +69,9 @@ public sealed class PhoneStore
             foreach (var f in new DirectoryInfo(root).EnumerateFiles("*", options))
             {
                 ct.ThrowIfCancellationRequested();
-                if (!f.FullName.Contains("\\" + DataName + "\\", StringComparison.OrdinalIgnoreCase)) here.Add(NameKey(f.Name, f.Length));
+                if (f.FullName.Contains("\\" + DataName + "\\", StringComparison.OrdinalIgnoreCase)) continue;
+                here.Add(NameKey(f.Name, f.Length));
+                if (PhoneNames.DateOf(Path.GetFileNameWithoutExtension(f.Name)) is { } date) here.Add(NameKey(date + f.Extension, f.Length));
             }
         var missing = new List<PhoneItem>();
         var found = new List<string>();
@@ -73,7 +82,11 @@ public sealed class PhoneStore
                 var key = KeyOf(i);
                 if (_record.Contains(key)) continue;
                 var name = SafeName(i.Path[(i.Path.LastIndexOf('/') + 1)..]);
-                if (here.Contains(NameKey(name, i.Size))) { if (_record.Add(key)) found.Add(key); }
+                if (here.Contains(NameKey(name, i.Size)) ||
+                    (!PhoneNames.IsVideo(i) && PhoneNames.PossibleStems(i).Any(s => here.Contains(NameKey(s + Path.GetExtension(name), i.Size)))))
+                {
+                    if (_record.Add(key)) found.Add(key);
+                }
                 else missing.Add(i);
             }
             if (found.Count > 0) File.AppendAllLines(RecordFile, found, Encoding.UTF8);
@@ -86,11 +99,10 @@ public sealed class PhoneStore
     internal string PartFile(PhoneItem item) =>
         Path.Combine(PartDir, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(KeyOf(item))))[..32] + ".part");
 
-    /// <summary>Puts a complete file under its real name with the phone's times and records it. Returns the path.</summary>
+    /// <summary>Puts a complete file in its place (<see cref="PhoneNames"/>) with the phone's times and records it. Returns the path.</summary>
     internal string Commit(string part, PhoneItem item)
     {
-        var path = Path.Combine(Target, SafePath(item.Path));
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        string path;
         static DateTime? Utc(long ms) => ms is > 0 and < 253402300799999 ? DateTimeOffset.FromUnixTimeMilliseconds(ms).UtcDateTime : null;
         try
         {
@@ -100,12 +112,35 @@ public sealed class PhoneStore
         catch (Exception e) when (e is IOException or ArgumentOutOfRangeException) { } // a date Windows cannot keep
         lock (_lock)
         {
-            path = FreeName(path);
+            path = PhoneNames.IsVideo(item) ? VideoPath(item) : PhotoPath(item);
             File.Move(part, path);
             var key = KeyOf(item);
             if (_record.Add(key)) File.AppendAllLines(RecordFile, new[] { key }, Encoding.UTF8);
         }
         return path;
+    }
+
+    private static string NameOf(PhoneItem item) => SafeName(item.Path[(item.Path.LastIndexOf('/') + 1)..]);
+
+    private string VideoPath(PhoneItem item)
+    {
+        var dir = Path.Combine(Target, VideoFolders.FirstOrDefault(v => Directory.Exists(Path.Combine(Target, v))) ?? _videos);
+        Directory.CreateDirectory(dir);
+        return FreeName(Path.Combine(dir, NameOf(item)));
+    }
+
+    /// <summary>"2024-08-12_18-56-47.jpg"; "…_2.jpg" when that moment is taken, whatever the format. Only the day known: "2024-08-12_001.jpg".</summary>
+    private string PhotoPath(PhoneItem item)
+    {
+        _stems ??= Directory.EnumerateFiles(Target).Select(f => Path.GetFileNameWithoutExtension(f)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var (date, dayOnly) = PhoneNames.Stem(item);
+        var ext = Path.GetExtension(NameOf(item)).ToLowerInvariant();
+        for (int i = 1; ; i++)
+        {
+            var stem = dayOnly ? $"{date}_{i:000}" : i == 1 ? date : $"{date}_{i}";
+            var path = Path.Combine(Target, stem + ext);
+            if (_stems.Add(stem) && !Path.Exists(path)) return path;
+        }
     }
 
     /// <summary>"IMG.jpg", or "IMG (2).jpg" when another picture has that name: nothing is ever overwritten.</summary>
@@ -122,15 +157,8 @@ public sealed class PhoneStore
 
     private static readonly HashSet<char> Invalid = new(Path.GetInvalidFileNameChars());
 
-    /// <summary>The phone's folder and name as a relative Windows path that cannot leave the target folder.</summary>
-    public static string SafePath(string path)
-    {
-        var parts = path.Split('/', '\\').Where(p => p.Trim().Length > 0 && p != ".").Select(SafeName).ToList();
-        if (parts.Count == 0) parts.Add("_");
-        return string.Join('\\', parts);
-    }
-
-    private static string SafeName(string name)
+    /// <summary>The phone's file name as a Windows file name: one that cannot lead into another folder.</summary>
+    public static string SafeName(string name)
     {
         var s = new string(name.Select(c => Invalid.Contains(c) ? '_' : c).ToArray()).TrimEnd('.', ' ');
         if (s.Length == 0) return "_";

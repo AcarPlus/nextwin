@@ -424,6 +424,7 @@ Araçlar winget'ten, paketler pip ve npm'den gelir. Biraz sürebilir.</value></d
   <data name="BkLeftHours" xml:space="preserve"><value>yaklaşık {0} sa {1} dk kaldı</value></data>
   <data name="BkDoneFlushed" xml:space="preserve"><value>Hepsi diske yazıldı.</value></data>
   <data name="PhMode" xml:space="preserve"><value>Telefondan yedekle</value></data>
+  <data name="PhVideoFolder" xml:space="preserve"><value>Videolar</value></data>
   <data name="PhFolderName" xml:space="preserve"><value>Telefon</value></data>
   <data name="PhNoTarget" xml:space="preserve"><value>Henüz seçilmedi</value></data>
   <data name="PhTarget" xml:space="preserve"><value>Fotoğraflar buraya gelsin</value></data>
@@ -433,7 +434,7 @@ Araçlar winget'ten, paketler pip ve npm'den gelir. Biraz sürebilir.</value></d
   <data name="PhStep3" xml:space="preserve"><value>Telefonda kaç yeni fotoğraf olduğunu gör, Yedekle'ye bas.</value></data>
   <data name="PhFootnote" xml:space="preserve"><value>Her şey yalnız yerel ağda ve şifreli gider, buluta çıkmaz. Telefondan hiçbir şey silinmez. Burada sildiğin fotoğraflar yeniden gönderilmez. Kod görünürken güvenlik duvarında yalnız yerel ağa geçici izin açılır, kapatınca silinir.</value></data>
   <data name="PhIntro" xml:space="preserve"><value>Galerini bilgisayara al</value></data>
-  <data name="PhIntroSub" xml:space="preserve"><value>Kodu telefonla okut; yalnız yeni fotoğraf ve videolar kopyalanır.</value></data>
+  <data name="PhIntroSub" xml:space="preserve"><value>Kodu telefonla okut; yalnız yeni fotoğraf ve videolar kopyalanır. Fotoğraflar çekim tarihiyle adlandırılır (2024-08-12_18-56-47.jpg), videolar Videolar klasörüne gider.</value></data>
   <data name="PhStart" xml:space="preserve"><value>Kodu göster</value></data>
   <data name="PhScan" xml:space="preserve"><value>Telefonla okut</value></data>
   <data name="PhScanSub" xml:space="preserve"><value>Kod yalnız bu oturum için geçerli.</value></data>

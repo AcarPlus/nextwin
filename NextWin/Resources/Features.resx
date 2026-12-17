@@ -424,6 +424,7 @@ Tools come from winget, packages from pip and npm. This can take a while.</value
   <data name="BkLeftHours" xml:space="preserve"><value>about {0} h {1} min left</value></data>
   <data name="BkDoneFlushed" xml:space="preserve"><value>Everything is on the disk.</value></data>
   <data name="PhMode" xml:space="preserve"><value>Phone backup</value></data>
+  <data name="PhVideoFolder" xml:space="preserve"><value>Videos</value></data>
   <data name="PhFolderName" xml:space="preserve"><value>Phone</value></data>
   <data name="PhNoTarget" xml:space="preserve"><value>Not chosen yet</value></data>
   <data name="PhTarget" xml:space="preserve"><value>Put the photos here</value></data>
@@ -433,7 +434,7 @@ Tools come from winget, packages from pip and npm. This can take a while.</value
   <data name="PhStep3" xml:space="preserve"><value>See how many new photos there are on the phone and press Back up.</value></data>
   <data name="PhFootnote" xml:space="preserve"><value>Everything stays on the local network, encrypted, never in the cloud. Nothing is deleted from the phone. Photos you delete here are not sent again. While the code is shown the firewall lets the local network in; the rule goes away when you close it.</value></data>
   <data name="PhIntro" xml:space="preserve"><value>Bring your gallery to the PC</value></data>
-  <data name="PhIntroSub" xml:space="preserve"><value>Scan the code with the phone; only new photos and videos are copied.</value></data>
+  <data name="PhIntroSub" xml:space="preserve"><value>Scan the code with the phone; only new photos and videos are copied. Photos are named by the date they were taken (2024-08-12_18-56-47.jpg), videos go to the Videos folder.</value></data>
   <data name="PhStart" xml:space="preserve"><value>Show code</value></data>
   <data name="PhScan" xml:space="preserve"><value>Scan with the phone</value></data>
   <data name="PhScanSub" xml:space="preserve"><value>The code is only good for this session.</value></data>

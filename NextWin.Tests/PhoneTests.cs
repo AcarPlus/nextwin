@@ -44,15 +44,81 @@ public class PhoneTests
     // ---- names ----
 
     [Theory]
-    [InlineData("DCIM/Camera/IMG_1.jpg", @"DCIM\Camera\IMG_1.jpg")]
-    [InlineData("../../Windows/x.dll", @"_\_\Windows\x.dll")]
-    [InlineData("/C:/a", @"C_\a")]
-    [InlineData(@"a\..\..\b.jpg", @"a\_\_\b.jpg")]
-    [InlineData("Pictures/CON.jpg", @"Pictures\_CON.jpg")]
-    [InlineData("x/12:30?.jpg ", @"x\12_30_.jpg")]
-    [InlineData(".nextwin-telefon/kayit.txt", @"_.nextwin-telefon\kayit.txt")]
-    [InlineData("//", "_")]
-    public void Phone_paths_stay_inside_the_folder(string phone, string expected) => Assert.Equal(expected, PhoneStore.SafePath(phone));
+    [InlineData("VID_1.mp4", "VID_1.mp4")]
+    [InlineData("..", "_")]
+    [InlineData(@"..\..\Windows\x.dll", ".._.._Windows_x.dll")]
+    [InlineData("C:", "C_")]
+    [InlineData("CON.mp4", "_CON.mp4")]
+    [InlineData("12:30?.mp4 ", "12_30_.mp4")]
+    [InlineData(".nextwin-telefon", "_.nextwin-telefon")]
+    [InlineData("", "_")]
+    public void Phone_names_stay_inside_the_folder(string phone, string expected) => Assert.Equal(expected, PhoneStore.SafeName(phone));
+
+    private static long Ms(string local) => new DateTimeOffset(DateTime.Parse(local, System.Globalization.CultureInfo.InvariantCulture)).ToUnixTimeMilliseconds();
+
+    [Theory]
+    [InlineData("IMG_20240812_185647.jpg", "2020-01-01 10:00:00", "2024-08-12_18-56-47")]
+    [InlineData("Screenshot_2024-08-12-18-56-47-123_com.app.jpg", null, "2024-08-12_18-56-47")]
+    [InlineData("P10621-162226.jpg", null, "2021-06-21_16-22-26")]
+    [InlineData("CamScanner 12.08.2024 18.56.jpg", null, "2024-08-12_18-56-00")]
+    [InlineData("foto.heic", "2023-05-06 07:08:09", "2023-05-06_07-08-09")]
+    [InlineData("IMG-20250304-WA0006.jpg", null, "2025-03-04_11-12-13")] // the file is from that day
+    [InlineData("IMG-20240503-WA0006.jpg", null, "2024-05-03")]          // it is not: only the day is known
+    [InlineData("IMG-20240503-WA0006.jpg", "2024-05-02 09:00:00", "2024-05-02_09-00-00")]
+    [InlineData("12345678.jpg", null, "2025-03-04_11-12-13")]
+    [InlineData("IMG_20249999_996699.jpg", null, "2025-03-04_11-12-13")]
+    public void Photos_are_named_by_the_moment_they_were_taken(string name, string? taken, string expected)
+    {
+        var item = new PhoneItem("i1", "DCIM/Camera/" + name, 1, Ms("2025-03-04 11:12:13"), taken == null ? 0 : Ms(taken));
+        Assert.Equal((expected, expected.Length == 10), PhoneNames.Stem(item));
+        Assert.Equal((expected, expected.Length == 10), PhoneNames.Stem(item with { Taken = taken == null ? item.Time : item.Taken })); // some phones repeat the file's time
+    }
+
+    [Fact]
+    public void Photos_lie_side_by_side_and_videos_in_their_folder()
+    {
+        using var t = new TempDir();
+        var target = t.File("Telefon");
+        Directory.CreateDirectory(Path.Combine(target, "Videolar")); // there already, in another language than asked for
+        File.WriteAllBytes(Path.Combine(target, "2024-08-12_18-56-47.png"), new byte[3]);
+        var store = new PhoneStore(target, null, "Videos");
+        store.Open();
+        string Put(string id, string path)
+        {
+            var part = t.File(Guid.NewGuid().ToString("N"));
+            File.WriteAllBytes(part, new byte[10]);
+            return Path.GetRelativePath(target, store.Commit(part, new PhoneItem(id, path, 10, Ms("2025-03-04 11:12:13"), 0)));
+        }
+        Assert.Equal("2024-08-12_18-56-47_2.jpg", Put("i1", "DCIM/Camera/IMG_20240812_185647.JPG")); // another format has that moment
+        Assert.Equal("2024-08-12_18-56-47_3.heic", Put("i2", "Pictures/20240812_185647.HEIC"));
+        Assert.Equal("2024-05-03_001.jpg", Put("i3", "WhatsApp Images/IMG-20240503-WA0006.jpg"));
+        Assert.Equal("2024-05-03_002.jpg", Put("i4", "WhatsApp Images/IMG-20240503-WA0007.jpg"));
+        Assert.Equal(@"Videolar\VID_20240812_185647.mp4", Put("v5", "DCIM/Camera/VID_20240812_185647.mp4"));
+        Assert.Equal(@"Videolar\VID_20240812_185647 (2).mp4", Put("v6", "Movies/VID_20240812_185647.mp4"));
+    }
+
+    [Fact]
+    public void Photos_renamed_to_their_date_are_not_sent_again()
+    {
+        using var t = new TempDir();
+        var target = t.File("Telefon");
+        Directory.CreateDirectory(target);
+        File.WriteAllBytes(Path.Combine(target, "2024-08-12_18-56-47_2.jpg"), new byte[10]);
+        File.WriteAllBytes(Path.Combine(target, "2024-05-03_014.jpg"), new byte[20]);
+        File.WriteAllBytes(Path.Combine(target, "2025-03-04_11-12-13.heic"), new byte[30]);
+        var store = new PhoneStore(target);
+        store.Open();
+        long time = Ms("2025-03-04 11:12:13");
+        var missing = store.Missing(new[]
+        {
+            new PhoneItem("i1", "DCIM/IMG_20240812_185647.jpg", 10, time, 0),
+            new PhoneItem("i2", "WhatsApp/IMG-20240503-WA0006.jpg", 20, time, 0),
+            new PhoneItem("i3", "Pictures/foto.HEIC", 30, time, Ms("2025-03-04 08:00:00")),
+            new PhoneItem("i4", "DCIM/IMG_20240812_185647.jpg", 11, time, 0), // another size: another picture
+            new PhoneItem("i5", "DCIM/IMG_20240812_185648.jpg", 10, time, 0), // another moment
+        });
+        Assert.Equal(new[] { "i4", "i5" }, missing.Select(m => m.Id));
+    }
 
     // ---- a phone ----
 
@@ -118,6 +184,9 @@ public class PhoneTests
         public object Message => new { t = "file", id = Id, path = Path, size = Data.Length, time = Time, taken = Taken };
     }
 
+    private static string Dated(Photo p) =>
+        DateTimeOffset.FromUnixTimeMilliseconds(p.Taken > 0 ? p.Taken : p.Time).LocalDateTime.ToString("yyyy-MM-dd_HH-mm-ss") + Path.GetExtension(p.Path);
+
     private static Photo Make(string id, string path, int size, long time = 1765000000000, long taken = 0)
     {
         var data = new byte[size];
@@ -173,12 +242,12 @@ public class PhoneTests
             Assert.Equal((PhonePhase.Done, 3, 0, "Test phone"), (st.Phase, st.Saved, st.Failed, st.Device));
             Assert.Equal(st.NeedBytes, st.Bytes);
         }
-        var photo = new FileInfo(Path.Combine(target, @"DCIM\Camera\IMG_1.jpg"));
+        var photo = new FileInfo(Path.Combine(target, Dated(a)));
         Assert.Equal(a.Data, File.ReadAllBytes(photo.FullName));
         Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(a.Time).UtcDateTime, photo.LastWriteTimeUtc);
         Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(a.Taken).UtcDateTime, photo.CreationTimeUtc);
-        Assert.Equal(b.Data, File.ReadAllBytes(Path.Combine(target, @"DCIM\Camera\VID_2.mp4")));
-        Assert.True(File.Exists(Path.Combine(target, @"Pictures\Tr ğüşİ\boş.png")));
+        Assert.Equal(b.Data, File.ReadAllBytes(Path.Combine(target, @"Videos\VID_2.mp4")));
+        Assert.True(File.Exists(Path.Combine(target, Dated(empty))));
         Assert.Empty(Directory.GetFiles(Path.Combine(target, PhoneStore.DataName, "yarim")));
 
         // the user deletes pictures on the PC (a new one and one that was there before): they do not come back
@@ -219,9 +288,9 @@ public class PhoneTests
         await w.RawAsync(video.Data.AsMemory((int)offset));
         Assert.Equal("bad", (string)(await w.AskAsync(new { t = "done", sha256 = new string('0', 64) }))["t"]!);
         Assert.Equal(0, server.Status.Bytes);
-        Assert.False(File.Exists(Path.Combine(target, @"Movies\long.mp4")));
+        Assert.False(File.Exists(Path.Combine(target, @"Videos\long.mp4")));
         Assert.Equal("saved", await w.SendFileAsync(video));
-        Assert.Equal(video.Data, File.ReadAllBytes(Path.Combine(target, @"Movies\long.mp4")));
+        Assert.Equal(video.Data, File.ReadAllBytes(Path.Combine(target, @"Videos\long.mp4")));
         Assert.Equal(video.Data.Length, server.Status.Bytes);
     }
 
@@ -366,7 +435,7 @@ public class PhoneTests
         Assert.Equal("", vm.Link);
         Assert.Contains("1", vm.Message);
         Assert.Single(calls, c => c.Contains("delete rule"));
-        Assert.True(File.Exists(Path.Combine(pick, @"DCIM\a.jpg")));
+        Assert.True(File.Exists(Path.Combine(pick, Dated(a))));
     }
 
     private sealed class PickDialogs(Func<string?> pick) : ViewModels.IUiDialogs

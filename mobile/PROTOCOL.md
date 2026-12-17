@@ -57,7 +57,7 @@ After `start` was answered, any number of times:
     < {"t":"go","offset":0}          offset > 0: the PC kept that many bytes from an interrupted try
     > raw bytes from offset to size
     > {"t":"done","sha256":"<lower-case hex over the WHOLE file, skipped part included>"}
-    < {"t":"saved"}                  the file is complete on the disk under its real name
+    < {"t":"saved"}                  the file is complete on the disk (photos are named by date, videos keep their name)
     < {"t":"bad"}                    hash mismatch; the PC threw its copy away; try again (at most once more)
 
 Instead of `go`: `{"t":"skip"}` (already there) or `{"t":"error","code":"space"|"io"|"state"|"path"}`.
