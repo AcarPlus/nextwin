@@ -319,6 +319,15 @@ Hepsi geri alınabilir: ayarlar Ayarlar sayfasından, uygulamalar Windows Ayarla
   <data name="SuZipSub" xml:space="preserve"><value>Taşıması kolay tek dosya</value></data>
   <data name="SuChoose" xml:space="preserve"><value>Klasör seç…</value></data>
   <data name="SuBadFolder" xml:space="preserve"><value>Tam bir klasör yolu seç (sürücü kökü olmaz).</value></data>
+  <data name="SuArchive" xml:space="preserve"><value>arşiv olarak dağıtılıyor, kurulum dosyası yok; winget ile kurulur</value></data>
+  <data name="SuChecking" xml:space="preserve"><value>Dosyalar winget'e soruluyor… {0} / {1}</value></data>
+  <data name="SuZipping" xml:space="preserve"><value>Zip hazırlanıyor… {0} / {1}</value></data>
+  <data name="SuDownloading" xml:space="preserve"><value>{0} / {1} · iniyor: {2}</value></data>
+  <data name="SuOf" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="SuOfAll" xml:space="preserve"><value>toplam {0} / {1}</value></data>
+  <data name="SuSpeed" xml:space="preserve"><value>{0}/sn</value></data>
+  <data name="SuKept" xml:space="preserve"><value>İnen kurulumlar bir sonraki paket için saklanıyor: {0}</value></data>
+  <data name="SuKeptClear" xml:space="preserve"><value>Sil</value></data>
   <data name="BkMode" xml:space="preserve"><value>Dosyaları yedekle</value></data>
   <data name="BkDiskLabel" xml:space="preserve"><value>Yedek diski</value></data>
   <data name="BkDiskItem" xml:space="preserve"><value>{0} ({1}) · {2} boş</value></data>

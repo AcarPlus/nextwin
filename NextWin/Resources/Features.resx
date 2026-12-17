@@ -319,6 +319,15 @@ A restore point is made first. You can install them again from the Microsoft Sto
   <data name="SuZipSub" xml:space="preserve"><value>One file, easy to carry</value></data>
   <data name="SuChoose" xml:space="preserve"><value>Choose folder…</value></data>
   <data name="SuBadFolder" xml:space="preserve"><value>Pick a full folder path (not a drive root).</value></data>
+  <data name="SuArchive" xml:space="preserve"><value>comes as an archive, there is no setup file; winget can install it</value></data>
+  <data name="SuChecking" xml:space="preserve"><value>Asking winget for the files… {0} / {1}</value></data>
+  <data name="SuZipping" xml:space="preserve"><value>Packing the zip… {0} / {1}</value></data>
+  <data name="SuDownloading" xml:space="preserve"><value>{0} / {1} · downloading {2}</value></data>
+  <data name="SuOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="SuOfAll" xml:space="preserve"><value>all: {0} of {1}</value></data>
+  <data name="SuSpeed" xml:space="preserve"><value>{0}/s</value></data>
+  <data name="SuKept" xml:space="preserve"><value>Downloaded setup files are kept for the next package: {0}</value></data>
+  <data name="SuKeptClear" xml:space="preserve"><value>Delete them</value></data>
   <data name="BkMode" xml:space="preserve"><value>Back up files</value></data>
   <data name="BkDiskLabel" xml:space="preserve"><value>Backup disk</value></data>
   <data name="BkDiskItem" xml:space="preserve"><value>{0} ({1}) · {2} free</value></data>

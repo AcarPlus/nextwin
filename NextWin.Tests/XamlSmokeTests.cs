@@ -264,8 +264,15 @@ public class XamlSmokeTests
             grouped.Setups.Runner = new FakeProcessRunner((_, _, _) => 1);
             grouped.Setups.ProfileJson = grouped.ProfileJson;
             grouped.Setups.SelfExe = () => typeof(XamlSmokeTests).Assembly.Location;
+            var kept = new SetupCache(Path.Combine(Path.GetTempPath(), "nextwin-kept-" + Guid.NewGuid().ToString("N")));
+            Directory.CreateDirectory(kept.Root);
+            File.WriteAllBytes(Path.Combine(kept.Root, "a.exe"), new byte[5_000_000]);
+            grouped.Setups.Downloads = new SetupDownloader(new FakeProcessRunner((_, _, _) => 1), kept);
             grouped.Setups.ScanAsync().GetAwaiter().GetResult();
             Assert.True(grouped.ShowSetups); // the first tab
+            Shows(gp, grouped.Setups.KeptText);
+            Shows(gp, Loc("SuKeptClear"));
+            kept.Clear();
             Assert.True(grouped.Setups.ShowWingetGroup && grouped.Setups.ShowFoundGroup && grouped.Setups.ShowMissingGroup);
             grouped.Setups.WingetItems[0].Selected = false;
             Shows(gp, grouped.Setups.WingetHeaderText);

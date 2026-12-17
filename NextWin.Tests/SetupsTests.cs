@@ -443,6 +443,32 @@ public class SetupsTests
     }
 
     [Fact]
+    public async Task Tab_tells_sizes_while_downloading_and_shows_what_is_kept()
+    {
+        using var d = new SetupDownloadTests.Rig();
+        using var r = new Rig();
+        var app = d.App("Git.Git", new byte[2_000_000]);
+        r.Vm.WingetApps = () => Task.FromResult<IReadOnlyList<AppEntry>>(new[] { app });
+        r.Vm.Runner = d.Runner;
+        r.Vm.Downloads = d.Downloads;
+        await r.Vm.ScanAsync();
+        Assert.False(r.Vm.HasKept);
+        r.Vm.IncludeWinget = true;
+        var texts = new List<string>();
+        r.Vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(r.Vm.ProgressText)) lock (texts) texts.Add(r.Vm.ProgressText); };
+        await r.Vm.CollectAsync();
+        Assert.False(r.Vm.MessageIsError, r.Vm.Message);
+        const string size = " MB";
+        Assert.Contains(texts, t => t.Contains("Git.Git") && t.Contains(size));
+        Assert.Equal("", r.Vm.ProgressText);
+        Assert.True(r.Vm.HasKept);
+        Assert.Contains(size, r.Vm.KeptText);
+        r.Vm.ClearKeptCommand.Execute(null);
+        for (int i = 0; i < 100 && r.Vm.HasKept; i++) await Task.Delay(20);
+        Assert.False(r.Vm.HasKept);
+    }
+
+    [Fact]
     public async Task Tab_downloads_only_the_ticked_winget_apps()
     {
         using var r = new Rig();

@@ -118,6 +118,7 @@ public sealed class MainViewModel : ObservableObject
         Apps.SetupTempDir = Path.Combine(AppPaths.Root, "tmp", "setups");
         Apps.Setups.WingetApps = Apps.WingetAppsAsync;
         Apps.Setups.Runner = new ProcessRunner();
+        Apps.Setups.Downloads = new SetupDownloader(new ProcessRunner(), new SetupCache(Path.Combine(AppPaths.Root, "installers")));
         Apps.Setups.WingetAvailable = SystemProbe.WingetExists;
         Apps.Setups.ProfileJson = Apps.ProfileJson;
         Apps.Setups.SelfExe = () => SetupPackage.CopyableExe(Environment.ProcessPath);

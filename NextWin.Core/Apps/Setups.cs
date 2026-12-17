@@ -238,8 +238,10 @@ public sealed record SetupPick(AppEntry App, string SourcePath, long Size);
 /// <summary>
 /// Optional extras for a collection: winget apps whose installers winget downloads, a profile file, and nextwin itself
 /// (the running single-file exe), so the new PC only has to start NextWin.exe from the folder.
+/// With <see cref="Downloads"/> nextwin downloads the winget installers itself and keeps them; winget only steps in where that fails.
 /// </summary>
-public sealed record CollectExtras(IReadOnlyList<AppEntry> WingetApps, IProcessRunner? Runner, string? ProfileJson, string? SelfExe = null);
+public sealed record CollectExtras(IReadOnlyList<AppEntry> WingetApps, IProcessRunner? Runner, string? ProfileJson, string? SelfExe = null,
+    SetupDownloader? Downloads = null, Action<CollectStatus>? Status = null, string? ArchiveText = null);
 public sealed record CollectResult(string Output, int Copied, int Failed, long Bytes, bool Zipped);
 
 /// <summary>Copies the chosen installers into one dated folder with a manifest (and the app list), optionally zips it.</summary>
@@ -252,10 +254,10 @@ public static class SetupCollector
     public const string ProfileName = "nextwin-profil.json";
     public const string SelfName = "NextWin.exe";
 
-    /// <summary>"winget download" arguments for one package (exact id, winget source, no prompts).</summary>
+    /// <summary>"winget download" arguments for one package (exact id, winget source, no prompts, only the package itself).</summary>
     public static string WingetDownloadArgs(string id, string dir) =>
         $"download --id \"{id}\" --exact --source winget --download-directory \"{dir.TrimEnd('\\')}\" " +
-        "--accept-source-agreements --accept-package-agreements --disable-interactivity";
+        "--skip-dependencies --accept-source-agreements --accept-package-agreements --disable-interactivity";
 
     public static async Task<CollectResult> CollectAsync(IReadOnlyList<SetupPick> picks, string folder, bool zip, string? appListJson,
         Action<int, int, string> progress, Action<string> log, CancellationToken ct, CollectExtras? extras = null)
@@ -263,19 +265,49 @@ public static class SetupCollector
         Directory.CreateDirectory(folder);
         var wingetApps = extras?.Runner == null ? new List<AppEntry>()
             : extras.WingetApps.Where(a => a.Source == AppSource.Winget && a.PackageId != null && AppRules.IsSafePackageId(a.PackageId)).ToList();
-        int grand = picks.Count + wingetApps.Count;
-        var outerProgress = progress;
-        progress = (d, _, n) => outerProgress(d, grand, n);
+        int grand = picks.Count + wingetApps.Count, done = 0;
         var manifest = new SetupManifest();
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var f in Directory.EnumerateFiles(folder)) used.Add(Path.GetFileName(f));
         int copied = 0, failed = 0;
-        long bytes = 0;
-        for (int i = 0; i < picks.Count; i++)
+        long bytes = 0, doneBytes = 0, totalBytes = picks.Sum(p => p.Size);
+
+        var speed = new SpeedWindow();
+        long fetched = 0, told = 0;
+        void Tell(CollectStage stage, string name, long at = 0, long size = 0, bool now = true)
+        {
+            if (extras?.Status == null || (!now && Environment.TickCount64 - told < 250)) return;
+            told = Environment.TickCount64;
+            extras.Status(new CollectStatus(stage, done, grand, name, at, size, doneBytes + at, totalBytes,
+                stage == CollectStage.Downloading ? speed.Add(told, fetched) : 0));
+        }
+        void Add(AppEntry app, string name, string? version, string how)
+        {
+            var size = new FileInfo(Path.Combine(folder, name)).Length;
+            manifest.Items.Add(new SetupManifestItem { Name = app.Name, Publisher = app.Publisher, Version = version, File = name, Size = size });
+            copied++;
+            bytes += size;
+            log("✓ " + app.Name + how + " → " + name);
+        }
+
+        // What there is to download, so the whole size is known from the start; what an earlier package downloaded comes first.
+        var downloads = extras?.Downloads;
+        IReadOnlyDictionary<string, InstallerInfo> infos = new Dictionary<string, InstallerInfo>();
+        if (downloads != null && wingetApps.Count > 0)
+        {
+            void Checked(int n) => extras!.Status?.Invoke(new CollectStatus(CollectStage.Checking, n, wingetApps.Count, "", 0, 0, 0, 0, 0));
+            Checked(0);
+            downloads.Cache.Prune();
+            infos = await downloads.ResolveAsync(wingetApps, Checked, ct);
+            wingetApps = wingetApps.OrderBy(a => infos.TryGetValue(a.PackageId!, out var i) && downloads.Cache.Find(a.PackageId!, i.Sha256) != null ? 0 : 1).ToList();
+            totalBytes += wingetApps.Sum(a => infos.TryGetValue(a.PackageId!, out var i) && !i.Archive ? i.Size : 0);
+        }
+
+        foreach (var p in picks)
         {
             ct.ThrowIfCancellationRequested();
-            var p = picks[i];
-            progress(i, picks.Count, p.App.Name);
+            progress(done, grand, p.App.Name);
+            Tell(CollectStage.Copying, p.App.Name);
             var name = UniqueName(Path.GetFileName(p.SourcePath), used);
             try
             {
@@ -283,11 +315,7 @@ public static class SetupCollector
                 await using (var src = new FileStream(p.SourcePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 20, true))
                 await using (var dst = new FileStream(dest, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 20, true))
                     await src.CopyToAsync(dst, 1 << 20, ct);
-                var size = new FileInfo(dest).Length;
-                manifest.Items.Add(new SetupManifestItem { Name = p.App.Name, Publisher = p.App.Publisher, Version = p.App.Version, File = name, Size = size });
-                copied++;
-                bytes += size;
-                log("✓ " + p.App.Name + " → " + name);
+                Add(p.App, name, p.App.Version, "");
             }
             catch (OperationCanceledException) { TryDelete(Path.Combine(folder, name)); throw; }
             catch (Exception ex)
@@ -296,33 +324,86 @@ public static class SetupCollector
                 failed++;
                 log("✗ " + p.App.Name + ": " + ex.Message);
             }
+            done++;
+            doneBytes += p.Size;
         }
-        // winget apps: let winget download the installer into a scratch folder, keep the installer only.
-        for (int i = 0; i < wingetApps.Count; i++)
+
+        foreach (var app in wingetApps)
         {
             ct.ThrowIfCancellationRequested();
-            var app = wingetApps[i];
-            progress(picks.Count + i, grand, app.Name);
-            var tmp = Path.Combine(folder, ".winget-" + i);
+            progress(done, grand, app.Name);
+            var info = infos.GetValueOrDefault(app.PackageId!);
+            long expected = info is { Archive: false } ? info.Size : 0;
+            try
+            {
+                if (info is { Archive: true }) throw new NotSupportedException(extras!.ArchiveText ?? info.Extension);
+                if (info == null || !await FromDownloadAsync(app, info)) await FromWingetAsync(app);
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex) { failed++; log("✗ " + app.Name + ": " + ex.Message); }
+            done++;
+            doneBytes += expected;
+        }
+
+        // True = the installer is in the package; false = winget itself should try.
+        async Task<bool> FromDownloadAsync(AppEntry app, InstallerInfo info)
+        {
+            var id = app.PackageId!;
+            for (int round = 0; round < 2; round++) // twice: a damaged kept file is downloaded again
+            {
+                var kept = downloads!.Cache.Find(id, info.Sha256);
+                bool fresh = kept == null;
+                if (kept == null)
+                {
+                    long before = -1, size = info.Size;
+                    Tell(CollectStage.Downloading, app.Name, 0, size);
+                    try
+                    {
+                        kept = await downloads.DownloadAsync(id, info, (at, all) =>
+                        {
+                            if (before < 0 || at < before) before = at; // what was there already is not speed
+                            fetched += at - before;
+                            before = at;
+                            if (all > 0 && all != size) { totalBytes += all - size; size = all; }
+                            Tell(CollectStage.Downloading, app.Name, at, size, now: false);
+                        }, ct);
+                    }
+                    catch (Exception ex) when (ex is HttpRequestException or HttpIOException or NotSupportedException || (ex is OperationCanceledException && !ct.IsCancellationRequested))
+                    {
+                        return false;
+                    }
+                    finally { totalBytes += info.Size - size; }
+                }
+                else Tell(CollectStage.Copying, app.Name);
+                var name = UniqueName(SafeFileName(app.Name + (info.Version is { Length: > 0 } v ? "_" + v : "")) + Path.GetExtension(kept), used);
+                if (await SetupDownloader.CopyCheckedAsync(kept, Path.Combine(folder, name), info.Sha256, ct))
+                {
+                    Add(app, name, info.Version ?? app.Version, fresh ? " (winget)" : " (↺)");
+                    return true;
+                }
+                used.Remove(name);
+            }
+            return false;
+        }
+
+        // winget downloads into a scratch folder; only the installer is kept.
+        async Task FromWingetAsync(AppEntry app)
+        {
+            Tell(CollectStage.Downloading, app.Name);
+            var tmp = Path.Combine(folder, ".winget-" + done);
             try
             {
                 if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
                 int code = await extras!.Runner!.RunAsync("winget", WingetDownloadArgs(app.PackageId!, tmp), _ => { }, ct);
+                // Only the top folder: what the package depends on lands in a folder below and may be bigger than the app.
                 var file = Directory.Exists(tmp)
-                    ? Directory.EnumerateFiles(tmp, "*", SearchOption.AllDirectories).Where(SetupFinder.IsSetupFile)
-                        .OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault()
+                    ? Directory.EnumerateFiles(tmp).Where(SetupFinder.IsSetupFile).OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault()
                     : null;
-                if (file == null) { failed++; log($"✗ {app.Name}: winget {code}"); continue; }
+                if (file == null) throw new InvalidDataException("winget " + code);
                 var name = UniqueName(Path.GetFileName(file), used);
                 File.Move(file, Path.Combine(folder, name));
-                var size = new FileInfo(Path.Combine(folder, name)).Length;
-                manifest.Items.Add(new SetupManifestItem { Name = app.Name, Publisher = app.Publisher, Version = app.Version, File = name, Size = size });
-                copied++;
-                bytes += size;
-                log("✓ " + app.Name + " (winget) → " + name);
+                Add(app, name, app.Version, " (winget)");
             }
-            catch (OperationCanceledException) { throw; }
-            catch (Exception ex) { failed++; log("✗ " + app.Name + ": " + ex.Message); }
             finally { try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { } }
         }
 
@@ -351,9 +432,42 @@ public static class SetupCollector
         var zipPath = folder.TrimEnd('\\') + ".zip";
         log("zip: " + zipPath);
         TryDelete(zipPath);
-        await Task.Run(() => ZipFile.CreateFromDirectory(folder, zipPath, CompressionLevel.Fastest, includeBaseDirectory: false), ct);
+        doneBytes = 0;
+        try { await ZipAsync(folder, zipPath, (at, all) => { totalBytes = all; Tell(CollectStage.Zipping, "", at, all, now: false); }, ct); }
+        catch { TryDelete(zipPath); throw; }
         try { Directory.Delete(folder, recursive: true); } catch { /* the zip is complete; a leftover folder is harmless */ }
         return new CollectResult(zipPath, copied, failed, new FileInfo(zipPath).Length, true);
+    }
+
+    private static string SafeFileName(string name)
+    {
+        var bad = Path.GetInvalidFileNameChars();
+        var s = new string(name.Select(c => bad.Contains(c) ? '_' : c).ToArray()).Trim(' ', '.');
+        return s.Length == 0 ? "setup" : s.Length > 100 ? s[..100] : s;
+    }
+
+    /// <summary>Packs the folder without compressing: installers are compressed already, trying again takes minutes and saves nothing.</summary>
+    private static async Task ZipAsync(string folder, string zipPath, Action<long, long> progress, CancellationToken ct)
+    {
+        var files = new DirectoryInfo(folder).EnumerateFiles("*", SearchOption.AllDirectories).ToList();
+        long all = files.Sum(f => f.Length), at = 0;
+        var buffer = new byte[1 << 20];
+        await using var output = new FileStream(zipPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 20, true);
+        using var archive = new ZipArchive(output, ZipArchiveMode.Create);
+        foreach (var f in files)
+        {
+            var entry = archive.CreateEntry(Path.GetRelativePath(folder, f.FullName).Replace('\\', '/'), CompressionLevel.NoCompression);
+            entry.LastWriteTime = f.LastWriteTime.Year is >= 1980 and <= 2107 ? f.LastWriteTime : new DateTime(1980, 1, 1);
+            await using var src = new FileStream(f.FullName, FileMode.Open, FileAccess.Read, FileShare.Read, 0, true);
+            await using var dst = entry.Open();
+            int n;
+            while ((n = await src.ReadAsync(buffer, ct)) > 0)
+            {
+                await dst.WriteAsync(buffer.AsMemory(0, n), ct);
+                at += n;
+                progress(at, all);
+            }
+        }
     }
 
     internal static string UniqueName(string name, HashSet<string> used)

@@ -124,6 +124,8 @@ public sealed class SetupsViewModel : ObservableObject
     private Func<string>? _message;
     private bool _messageIsError;
     private CancellationTokenSource? _cts;
+    private CollectStatus? _status;
+    private long _keptBytes;
 
     /// <param name="manualApps">The apps installed by hand (scans the PC first if needed).</param>
     /// <param name="defaultRoots">Downloads, Package Cache and registered install sources.</param>
@@ -149,13 +151,14 @@ public sealed class SetupsViewModel : ObservableObject
         ChooseTargetCommand = new RelayCommand(_ => ChooseTarget(), _ => !IsBusy);
         CollectCommand = new RelayCommand(async _ => await CollectAsync(), _ => !IsBusy && HasWork);
         CancelCommand = new RelayCommand(_ => _cts?.Cancel(), _ => IsBusy);
+        ClearKeptCommand = new RelayCommand(async _ => await ClearKeptAsync(), _ => !IsBusy);
         ClearSearchCommand = new RelayCommand(_ => SearchText = "");
 
         L.CultureChanged += () =>
         {
             foreach (var r in Items) r.RaiseTexts();
             foreach (var w in WingetItems) w.RaiseTexts();
-            RaiseCounts(); Raise(nameof(ProgressText)); Raise(nameof(Message));
+            RaiseCounts(); Raise(nameof(ProgressText)); Raise(nameof(Message)); Raise(nameof(KeptText));
         };
     }
 
@@ -269,6 +272,25 @@ public sealed class SetupsViewModel : ObservableObject
     /// <summary>Runs "winget download".</summary>
     public IProcessRunner? Runner { get; set; }
     public Func<bool> WingetAvailable { get; set; } = () => true;
+    /// <summary>Downloads the winget installers and keeps them for the next package; null = "winget download" does it every time.</summary>
+    public SetupDownloader? Downloads { get; set; }
+    public ICommand ClearKeptCommand { get; }
+    public bool HasKept => _keptBytes > 0;
+    public string KeptText => L.Format("SuKept", SetupRowViewModel.SizeText(_keptBytes));
+
+    private async Task ReadKeptAsync()
+    {
+        if (Downloads is not { } d) return;
+        _keptBytes = await Task.Run(d.Cache.Size);
+        Raise(nameof(HasKept)); Raise(nameof(KeptText));
+    }
+
+    private async Task ClearKeptAsync()
+    {
+        if (Downloads is not { } d) return;
+        await Task.Run(d.Cache.Clear);
+        await ReadKeptAsync();
+    }
     public bool CanIncludeWinget => WingetApps != null && Runner != null;
     /// <summary>Also let winget download the installers of the ticked winget apps (Store apps cannot be downloaded).</summary>
     public bool IncludeWinget { get => _includeWinget; set { if (Set(ref _includeWinget, value)) CommandManager.InvalidateRequerySuggested(); } }
@@ -318,10 +340,37 @@ public sealed class SetupsViewModel : ObservableObject
 
     public int Done { get => _done; private set { if (Set(ref _done, value)) { Raise(nameof(ProgressText)); Raise(nameof(Percent)); } } }
     public int Total { get => _total; private set { if (Set(ref _total, value)) { Raise(nameof(ProgressText)); Raise(nameof(Percent)); Raise(nameof(ShowProgress)); } } }
-    public double Percent => _total == 0 ? 0 : _done * 100.0 / _total;
+    public double Percent => _status is { TotalBytes: > 0 } s ? Math.Min(100, s.Bytes * 100.0 / s.TotalBytes) : _total == 0 ? 0 : _done * 100.0 / _total;
     public bool ShowProgress => IsCollecting || _total > 0;
-    public string ProgressText => !IsBusy ? "" : IsScanning ? L["SuScanning"]
-        : L.Format(_currentName.Length > 0 ? "SuCopyingNow" : "SuCopying", Done, Total, _currentName);
+    public string ProgressText => !IsBusy ? "" : IsScanning ? L["SuScanning"] : StatusText ?? L.Format(_currentName.Length > 0 ? "SuCopyingNow" : "SuCopying", Done, Total, _currentName);
+
+    /// <summary>The steps that take a while say how far they are: sizes, speed, time left.</summary>
+    private string? StatusText
+    {
+        get
+        {
+            if (_status is not { } s) return null;
+            static string Size(long b) => SetupRowViewModel.SizeText(b);
+            switch (s.Stage)
+            {
+                case CollectStage.Checking: return L.Format("SuChecking", s.Done, s.Total);
+                case CollectStage.Zipping: return L.Format("SuZipping", Size(s.FileBytes), Size(s.FileSize));
+                case CollectStage.Downloading:
+                    var text = L.Format("SuDownloading", s.Done + 1, s.Total, s.Name);
+                    if (s.FileSize > 0) text += "  ·  " + L.Format("SuOf", Size(s.FileBytes), Size(s.FileSize));
+                    if (s.TotalBytes > 0) text += "  ·  " + L.Format("SuOfAll", Size(s.Bytes), Size(s.TotalBytes));
+                    if (s.Speed > 1000) text += "  ·  " + L.Format("SuSpeed", Size((long)s.Speed));
+                    return s.Left is { } left ? text + "  ·  " + BackupViewModel.LeftText(left) : text;
+                default: return null;
+            }
+        }
+    }
+
+    private void SetStatus(CollectStatus? s)
+    {
+        _status = s;
+        Raise(nameof(ProgressText)); Raise(nameof(Percent));
+    }
 
     public string Message => _message?.Invoke() ?? "";
     public bool HasMessage => _message != null;
@@ -372,6 +421,7 @@ public sealed class SetupsViewModel : ObservableObject
             _scanned = true;
             Done = 0; Total = 0;
             await LoadWingetAppsAsync();
+            await ReadKeptAsync();
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
@@ -454,6 +504,7 @@ public sealed class SetupsViewModel : ObservableObject
         ClearLog();
         SetMessage(null);
         Done = 0; Total = picks.Count; _currentName = "";
+        SetStatus(null);
         using var cts = new CancellationTokenSource();
         _cts = cts;
         IsCollecting = true;
@@ -465,7 +516,8 @@ public sealed class SetupsViewModel : ObservableObject
             var r = await SetupCollector.CollectAsync(picks, folder, Zip, list,
                 (d, t, name) => _post(() => { _currentName = name; Total = t; Done = d; Raise(nameof(ProgressText)); }),
                 l => _post(() => AppendLog(l)), cts.Token,
-                new CollectExtras(winget, Runner, profile, _includeSelf ? _selfExe?.Invoke() : null));
+                new CollectExtras(winget, Runner, profile, _includeSelf ? _selfExe?.Invoke() : null,
+                    Downloads, s => _post(() => { if (IsCollecting) SetStatus(s); }), L["SuArchive"]));
             SetMessage(() => L.Format(r.Zipped ? "SuDoneZip" : "SuDone", r.Copied, SetupRowViewModel.SizeText(r.Bytes), r.Output), r.Failed > 0);
         }
         catch (OperationCanceledException) { SetMessage(() => L["SuCancelled"], true); }
@@ -479,6 +531,8 @@ public sealed class SetupsViewModel : ObservableObject
             _cts = null;
             _currentName = "";
             IsCollecting = false;
+            SetStatus(null);
+            await ReadKeptAsync();
         }
     }
 
