@@ -416,6 +416,9 @@ Tools come from winget, packages from pip and npm. This can take a while.</value
   <data name="BkTargetNeeded" xml:space="preserve"><value>Choose the folder for the backup first; the scan starts after that.</value></data>
   <data name="BkTargetNoDrive" xml:space="preserve"><value>This folder is not on a drive. Choose a folder on a disk with a letter.</value></data>
   <data name="BkTargetForeign" xml:space="preserve"><value>{0} already contains: {1}.\n\nTreat these as part of the backup? (Yes: files with the same name are updated, files missing on this PC move to _Silinenler.)\n\nNo creates a new {2} folder inside.</value></data>
+  <data name="BkTargetFound" xml:space="preserve"><value>The backup was moved; found it here: {0}</value></data>
+  <data name="BkTargetInside" xml:space="preserve"><value>The folder you chose already has a backup inside:\n{0}\n\nContinue with it?\n\nYes: only new and changed files are written. No: the folder you chose gets a full backup.</value></data>
+  <data name="BkTargetAround" xml:space="preserve"><value>The folder you chose is inside a backup, so that backup is used: {0}</value></data>
   <data name="BkTargetMove" xml:space="preserve"><value>This disk already has a backup:\n{0}\n\nMove it to the new folder?\n{1}\n\nYes: it only changes place, nothing is copied again. No: the new folder gets a full backup, the old one stays.</value></data>
   <data name="BkTargetMoved" xml:space="preserve"><value>Backup moved: {0}</value></data>
   <data name="BkTargetMoveFailed" xml:space="preserve"><value>The backup could not be moved: {0}</value></data>

@@ -24,7 +24,7 @@ File contents are raw bytes, not frames. Unknown JSON fields are ignored.
 
 One `main` connection for the whole session and 1 to 4 `worker` connections for files. Every connection starts with:
 
-    > {"t":"hello","v":1,"key":"<k>","device":"<random uuid kept by the app>","name":"POCO F6","role":"main"|"worker"}
+    > {"t":"hello","v":1,"key":"<k>","device":"<random uuid kept by the app>","name":"My phone","role":"main"|"worker"}
     < {"t":"welcome","pc":"DESKTOP","target":"D:\\Photos","free":123456}
     < {"t":"error","code":"version"|"key"|"device"|"full"}        then the server closes
 

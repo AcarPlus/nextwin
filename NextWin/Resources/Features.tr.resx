@@ -416,6 +416,9 @@ Araçlar winget'ten, paketler pip ve npm'den gelir. Biraz sürebilir.</value></d
   <data name="BkTargetNeeded" xml:space="preserve"><value>Yedeğin yazılacağı klasörü seçmeden tarama başlamaz.</value></data>
   <data name="BkTargetNoDrive" xml:space="preserve"><value>Bu klasör bir sürücüde değil. Harfi olan bir diskte klasör seç.</value></data>
   <data name="BkTargetForeign" xml:space="preserve"><value>{0} içinde zaten şu klasörler var: {1}.\n\nBunlar yedeğin parçası sayılsın mı? (Evet: aynı adlı dosyalar güncellenir, bilgisayarda olmayanlar _Silinenler'e taşınır.)\n\nHayır dersen içinde yeni bir {2} klasörü açılır.</value></data>
+  <data name="BkTargetFound" xml:space="preserve"><value>Yedek taşınmış, yeni yerinde bulundu: {0}</value></data>
+  <data name="BkTargetInside" xml:space="preserve"><value>Seçtiğin klasörün içinde zaten bir yedek var:\n{0}\n\nOnunla devam edilsin mi?\n\nEvet: yalnız yeni ve değişen dosyalar yazılır. Hayır: seçtiğin klasörde baştan yedek alınır.</value></data>
+  <data name="BkTargetAround" xml:space="preserve"><value>Seçtiğin klasör bir yedeğin içinde, o yedek kullanılıyor: {0}</value></data>
   <data name="BkTargetMove" xml:space="preserve"><value>Bu diskte zaten bir yedek var:\n{0}\n\nYeni klasöre taşınsın mı?\n{1}\n\nEvet: yalnız yeri değişir, yeniden kopyalanmaz. Hayır: yeni klasörde baştan yedek alınır, eskisi yerinde kalır.</value></data>
   <data name="BkTargetMoved" xml:space="preserve"><value>Yedek taşındı: {0}</value></data>
   <data name="BkTargetMoveFailed" xml:space="preserve"><value>Yedek taşınamadı: {0}</value></data>

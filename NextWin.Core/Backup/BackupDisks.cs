@@ -83,6 +83,38 @@ public static class BackupDisks
         HasMarker(backupRoot) ? Array.Empty<string>()
             : targets.Where(t => Directory.Exists(Path.Combine(backupRoot, t)) && Directory.EnumerateFileSystemEntries(Path.Combine(backupRoot, t)).Any()).ToList();
 
+    /// <summary>
+    /// Looks for a backup by its marker, nearest folders first (read-only): the one with <paramref name="id"/>, or any when that
+    /// is null. Somebody may have moved the backup folder in Explorer. Gives up after <paramref name="maxFolders"/> folders.
+    /// </summary>
+    public static string? Find(string start, string? id, int maxDepth, int maxFolders = 5000, CancellationToken ct = default)
+    {
+        var options = new EnumerationOptions { AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.System };
+        var queue = new Queue<(string Path, int Depth)>();
+        queue.Enqueue((start, 0));
+        for (int seen = 0; queue.Count > 0 && seen < maxFolders && !ct.IsCancellationRequested; seen++)
+        {
+            var (dir, depth) = queue.Dequeue();
+            if (HasMarker(dir))
+            {
+                if (id == null || ReadId(dir) == id) return dir;
+                continue; // another backup: nothing of ours inside it
+            }
+            if (depth == maxDepth) continue;
+            try { foreach (var d in Directory.EnumerateDirectories(dir, "*", options)) queue.Enqueue((d, depth + 1)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+        return null;
+    }
+
+    /// <summary>The backup that a folder lies in ("...\Backup\Projects" was picked instead of "...\Backup"), or null.</summary>
+    public static string? Around(string folder)
+    {
+        for (var d = Path.GetDirectoryName(folder.TrimEnd('\\')); d != null; d = Path.GetDirectoryName(d))
+            if (HasMarker(d)) return d;
+        return null;
+    }
+
     /// <summary>True when the backup can move by renaming: same drive, neither folder inside the other, no name in the way.</summary>
     public static bool CanMove(string from, string to)
     {

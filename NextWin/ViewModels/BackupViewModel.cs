@@ -151,7 +151,11 @@ public sealed class BackupViewModel : ObservableObject
         if (_options.Folders.Count == 0 && _options.Source.Trim().Length > 0) BackupFolders.Add(_options.Folders, _options.Source, out _);
         RebuildFolders();
 
-        RefreshDisksCommand = new RelayCommand(_ => RefreshDisks(), _ => !IsBusy);
+        RefreshDisksCommand = new RelayCommand(async _ =>
+        {
+            RefreshDisks();
+            if (await FindMovedAsync() is { } found) SetMessage(() => L.Format("BkTargetFound", found));
+        }, _ => !IsBusy);
         AddFolderCommand = new RelayCommand(_ =>
         {
             if (_dialogs?.PickFolders(_options.Folders.LastOrDefault()?.Path ?? "") is { Count: > 0 } picked) AddFolders(picked);
@@ -218,8 +222,9 @@ public sealed class BackupViewModel : ObservableObject
         Disks.Clear();
         foreach (var d in list) Disks.Add(new BackupDiskRow(d));
         var pick = Disks.FirstOrDefault(r => r.Disk.Root == keep)
-                   ?? (BackupDisks.Preferred(list, _options.DiskId) is { } p ? Disks.First(r => r.Disk == p) : null)
+                   ?? Disks.FirstOrDefault(r => IsLastBackup(r.Disk))
                    ?? (_options.TargetFolder != null ? Disks.FirstOrDefault(r => SameRoot(r.Disk.Root, _options.TargetRoot)) : null)
+                   ?? (BackupDisks.Preferred(list, null) is { } p ? Disks.First(r => r.Disk == p) : null)
                    ?? (Disks.Count == 1 ? Disks[0] : null);
         if (pick != _selected) SelectedDisk = pick;
         else { Raise(nameof(LastBackupText)); Raise(nameof(TargetText)); }
@@ -250,6 +255,29 @@ public sealed class BackupViewModel : ObservableObject
         return list;
     }
 
+    /// <summary>The disk carries the backup that was last written (or chosen).</summary>
+    private bool IsLastBackup(BackupDisk d) => _options.DiskId is { } id && d.HasBackup && BackupDisks.ReadId(d.BackupRoot) == id;
+
+    /// <summary>
+    /// The last backup is not where it was: it may have been moved in Explorer. Looks for it on the disks (read-only) and goes
+    /// on with it there; otherwise everything would count as new. Returns where it was found.
+    /// </summary>
+    private async Task<string?> FindMovedAsync()
+    {
+        if (IsBusy || _options.DiskId is not { } id || Disks.Count == 0 || Disks.Any(r => IsLastBackup(r.Disk))) return null;
+        var roots = Disks.Select(r => r.Disk.Root).ToList();
+        string? found;
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        _cts = cts;
+        IsScanning = true;
+        try { found = await Task.Run(() => roots.Select(r => BackupDisks.Find(r, id, 5, ct: cts.Token)).FirstOrDefault(f => f != null)); }
+        finally { _cts = null; IsScanning = false; }
+        if (found == null) return null;
+        var root = roots.First(r => BackupFolders.Contains(r, found));
+        SaveTarget(root, BackupDisks.FolderFor(root, found));
+        return found;
+    }
+
     /// <summary>Asks for the backup folder. An existing backup on the same drive can move along (renamed, not copied).</summary>
     private bool ChangeTarget()
     {
@@ -265,6 +293,14 @@ public sealed class BackupViewModel : ObservableObject
             SetMessage(() => L.Format("BkFolderOnDisk", own.Path), true);
             return false;
         }
+        // A folder inside a backup means that backup; a folder around one probably does too (a new one would copy everything again).
+        string? instead = null;
+        if (!BackupDisks.HasMarker(picked))
+        {
+            if (BackupDisks.Around(picked) is { } around && BackupFolders.Contains(root, around)) picked = instead = around;
+            else if (BackupDisks.Find(picked, null, 3, 1000) is { } inside && !SameRoot(inside, old.BackupRoot)
+                     && _dialogs.Confirm(Lines("BkTargetInside", inside), false)) picked = inside;
+        }
         var folder = BackupDisks.FolderFor(root, picked);
         // The folder holds something called like one of our folders and is not a backup: use a new folder in it unless told otherwise.
         if (BackupDisks.ForeignFolders(Path.Combine(root, folder), _options.Folders.Select(f => f.Target)) is { Count: > 0 } foreign
@@ -273,7 +309,7 @@ public sealed class BackupViewModel : ObservableObject
         var to = Path.Combine(root, folder);
         if (string.Equals(to, old.BackupRoot, StringComparison.OrdinalIgnoreCase)) { SaveTarget(root, folder); return true; }
 
-        Func<string>? message = null;
+        Func<string>? message = instead == null ? null : () => L.Format("BkTargetAround", instead);
         bool error = false;
         if (old.HasBackup && BackupDisks.CanMove(old.BackupRoot, to)
             && _dialogs.Confirm(Lines("BkTargetMove", old.BackupRoot, to), false))
@@ -299,6 +335,7 @@ public sealed class BackupViewModel : ObservableObject
     {
         _options.TargetRoot = root;
         _options.TargetFolder = folder;
+        _options.DiskId = BackupDisks.ReadId(Path.Combine(root, folder)); // a new folder has none until its first backup
         _save(_options);
         ResetScan();
         SelectedDisk = null;
@@ -322,7 +359,9 @@ public sealed class BackupViewModel : ObservableObject
         if (_started || IsBusy) return;
         _started = true;
         RefreshDisks();
+        var found = await FindMovedAsync();
         if (_selected?.Disk.HasBackup == true) await ScanAsync();
+        if (found != null && !MessageIsError) SetMessage(() => L.Format("BkTargetFound", found));
     }
 
     // ---- folders ----

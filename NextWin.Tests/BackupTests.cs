@@ -382,6 +382,72 @@ public class BackupTests
     }
 
     [Fact]
+    public async Task A_backup_moved_in_explorer_is_found_again_and_a_folder_chosen_on_purpose_stays()
+    {
+        using var dir = new TempDir();
+        var src = dir.File("Projects");
+        Projects(src);
+        var diskRoot = dir.File("usb") + "\\";
+        var otherRoot = dir.File("usb2") + "\\";
+        Directory.CreateDirectory(diskRoot);
+        BackupDisk Disk(string r) => new(r, "", 1L << 40, 1L << 40, true, BackupDisks.HasMarker(BackupDisks.BackupRootOf(r)));
+        var disks = () => (IReadOnlyList<BackupDisk>)new[] { otherRoot, diskRoot }.Where(Directory.Exists).Select(Disk).ToList();
+        string? pick = BackupDisks.BackupRootOf(diskRoot);
+        bool answer = true;
+        var dialogs = new YesDialogs { Pick = _ => pick, Answer = _ => answer };
+        var options = new BackupOptions { Source = src };
+        BackupViewModel Start() => new(disks, NewPc(new List<string>()), options, null, dialogs) { FlushDisk = _ => true };
+
+        Directory.CreateDirectory(pick);
+        var vm = Start();
+        await vm.EnsureStartedAsync();
+        await vm.ScanAsync();
+        await vm.BackupAsync();
+        options.TargetRoot = options.TargetFolder = null; // as 1.3.1 left it: it knew no chosen folder
+
+        // moved by hand: found by its id, nothing counts as new
+        var moved = Path.Combine(diskRoot, @"Arsiv\PC\Yedek");
+        Directory.CreateDirectory(Path.GetDirectoryName(moved)!);
+        Directory.Move(pick, moved);
+        var id = options.DiskId;
+        vm = Start();
+        await vm.EnsureStartedAsync();
+        Assert.Equal(moved, vm.TargetText);
+        Assert.True(vm.ShowUpToDate);
+        Assert.Contains(moved, vm.Message);
+        Assert.Equal(id, options.DiskId);
+        Assert.Empty(dialogs.Asked);
+
+        // a folder inside the backup means the backup itself
+        pick = Path.Combine(moved, "Projects");
+        vm.ChangeTargetCommand.Execute(null);
+        Assert.Equal(moved, vm.TargetText);
+        Assert.Empty(dialogs.Asked);
+
+        // a folder around a backup the list does not know: asks, "yes" goes on with that backup
+        options.TargetFolder = "Baska";
+        vm = Start();
+        vm.RefreshDisks();
+        Assert.Equal(Path.Combine(diskRoot, "Baska"), vm.TargetText);
+        pick = Path.Combine(diskRoot, "Arsiv");
+        vm.ChangeTargetCommand.Execute(null);
+        Assert.Equal(moved, vm.TargetText);
+        Assert.Single(dialogs.Asked);
+
+        // a new folder chosen on purpose ("no" to moving) is kept after a restart, also next to a disk with an old backup
+        answer = false;
+        pick = Path.Combine(diskRoot, "Yeni");
+        Directory.CreateDirectory(pick);
+        vm.ChangeTargetCommand.Execute(null);
+        Assert.Null(options.DiskId);
+        BackupDisks.Mark(BackupDisks.BackupRootOf(otherRoot), DateTime.Now);
+        vm = Start();
+        await vm.EnsureStartedAsync();
+        Assert.Equal(pick, vm.TargetText);
+        Assert.False(vm.HasScanned);
+    }
+
+    [Fact]
     public void Copy_keeps_times_and_attributes_of_small_and_large_files_and_empty_ones()
     {
         using var dir = new TempDir();

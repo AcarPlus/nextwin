@@ -25,7 +25,8 @@ UI languages: Turkish and English (switchable at runtime).
   apps you pick from a curated list (nothing ticked for you, system parts never listed, reinstall
   from the Store).
 - **Back up files:** copies one or more folders to a folder you choose on a USB disk, by hand (never in the background):
-  it shows what changed first and writes only new and changed files; deleted files are kept for
+  it shows what changed first and writes only new and changed files (a backup you moved to another folder of the disk
+  is found again); deleted files are kept for
   30 days. Virtual environments, node_modules and build output are skipped, but every backup records
   the environment (Python versions and packages of each .venv, global packages, node projects, tool
   versions). After a reset, copy the folder back and let NextWin reinstall the missing tools,
